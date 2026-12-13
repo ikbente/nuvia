@@ -31,7 +31,7 @@ OUTPUT = ROOT / "Nuvia/Resources/FoodPhotos"
 FOODS = ROOT / "NuviaCore/Sources/NuviaCore/Resources/foods.json"
 HEADERS = {"User-Agent": "Nuvia/1.0"}
 ACCEPTED = re.compile(r"^(cc0|cc[ -]by(-sa)?([ -][0-9.]+.*)?|public domain|pd\b.*|no restrictions)$", re.I)
-SIZES = {"dish": (640, 480), "ingredient": (480, 360)}
+SIZES = {"dish": (800, 600), "ingredient": (640, 480)}
 
 
 def fetch(url):
@@ -56,12 +56,12 @@ def text(value):
 
 
 def describe(files):
-    """Licence, author and a 960-pixel address for every file, 50 at a time."""
+    """Licence, author and a 1280-pixel address for every file, 50 at a time."""
     found = {}
     for start in range(0, len(files), 50):
         query = urllib.parse.urlencode({
             "action": "query", "format": "json", "formatversion": 2, "prop": "imageinfo",
-            "iiprop": "url|size|extmetadata", "iiurlwidth": 960,
+            "iiprop": "url|size|extmetadata", "iiurlwidth": 1280,
             "iiextmetadatafilter": "LicenseShortName|LicenseUrl|Artist|Attribution",
             "titles": "|".join(files[start:start + 50]),
         })

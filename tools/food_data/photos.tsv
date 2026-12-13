@@ -13,12 +13,12 @@ arugula	File:Eruca sativa.jpg	exact
 asparagus	File:Steam-boiling green asparagus.jpg	exact
 avocado	File:Avocado Hass - single and halved.jpg	exact
 bacon	File:Flickr - cyclonebill - Bacon (1).jpg	exact
-bagel	File:Bagel-Plain-Alt.jpg	exact
+bagel	File:Plain bagel (2884521776).jpg	exact
 baguette	File:Baguettes, Paris, France - panoramio.jpg	exact
 baklava-cevizli	File:Baklava(RobertK).jpg	exact
 baklava-fistikli	File:Baklava(1).png	exact
 balsamic-vinegar	File:Balsamic vinegar (drops).jpg	exact
-banana	File:Banana on black background.jpg	exact
+banana	File:HK fruit yellow bananas December 2021 01.jpg	exact	0.5,0.5,1
 barbecue-sauce	File:BBQ Sauce Cookbook.png	exact
 basque-chicken	File:Poulet basquaise 01.jpg	exact
 beef-burgundy	File:Boeuf Bourguignon 2022.jpg	exact
@@ -27,13 +27,13 @@ beef-cubes	File:Raw beef slices.jpg	similar
 beef-mince	File:Hackfleisch-1.jpg	exact
 beef-mince-cooked	File:Pleskavitsa.JPG	similar	0.45,0.6,1.7
 beef-mince-lean	File:Hackfleisch-1.jpg	similar
-beer	File:Beer mug transparent.png	exact
-beer-alcohol-free	File:Beer mug transparent.png	similar
-beer-light	File:Beer mug transparent.png	similar
+beer	File:Pilsner Urquell mug.jpg	exact
+beer-alcohol-free	File:Glass of low-alcohol beer at Korjaamo.jpg	similar	0.5,0.62,1
+beer-light	File:Glass of low-alcohol beer at Korjaamo.jpg	similar	0.5,0.62,1
 beetroot-cooked	File:Roasted beetroot.jpg	exact
 biber-dolmasi-etli	File:Speca te mbushura me mish.JPG	similar
 biber-dolmasi-zeytinyagli	File:Farshirovannyi peretz.jpg	similar
-black-beans-cooked	File:Black beans (1126927794).jpg	similar
+black-beans-cooked	File:Black beans, cheese, tortilla close-up.jpg	similar	0.55,0.65,1.2
 black-olives	File:2019-11-28 14 33 54 A bowl of olives laid out for Thanksgiving Dinner in the Parkway Village section of Ewing Township, Mercer County, New Jersey.jpg	exact
 blanquette	File:Blanquette de veau à l'ancienne 04.jpg	exact
 blueberries	File:Dish of blueberries.jpg	exact
@@ -43,7 +43,7 @@ borek-patatesli	File:Potato bourekas.jpg	similar
 borek-peynirli	File:Tiropita Greek dish.jpg	similar
 bread-crusty	File:Weißbrot-1.jpg	exact
 bread-rye	File:Essene Bread 70pct Rye Sproud 30pct Spelt cut.JPG	exact
-bread-white	File:Fresh made bread 06.jpg	exact
+bread-white	File:Tin Loaf - one slash in the crust.jpg	exact
 bread-whole-wheat	File:Whole wheat options.jpg	exact
 breadcrumbs	File:011221-Spicy-IMG 3990.jpg	exact
 brie	File:Brie 01.jpg	exact
@@ -53,9 +53,9 @@ brownie	File:Ultimate Vegan Brownies with walnuts, mjune 2010.jpg	exact
 brussels-sprouts	File:Brussels sprout closeup.jpg	exact
 bulgur	File:Bulgur pattern.jpg	exact
 bulgur-cooked	File:Şehriyeli bulgur and a drumstick.jpg	similar	0.42,0.5,1.5
-bulgur-pilavi	File:Şehriyeli bulgur and a drumstick.jpg	exact
+bulgur-pilavi	File:Şehriyeli bulgur and a drumstick.jpg	exact	0.42,0.45,1.35
 burrito	File:Shredded pork burrito.jpg	exact
-butter	File:2023 Masło w maselniczce.jpg	exact
+butter	File:2023 Masło w maselniczce.jpg	exact	0.50,0.50,1.15
 cabbage	File:Brassica oleracea2.jpg	exact
 cacik	File:Cacik-1.jpg	exact
 caesar-dressing	File:Ranch dressing.jpg	similar
@@ -64,18 +64,18 @@ camembert	File:Camembert de Normandie (AOP) 11.jpg	exact
 caramels	File:Caramels.jpg	exact
 carrot	File:Carrots on Display.jpg	exact
 cashew	File:CashewSnack.jpg	exact
-cauliflower	File:Chou-fleur 02.jpg	exact
+cauliflower	File:Cauliflower heads on a shelf.jpg	exact
 celery	File:Celery 1.jpg	exact
-cereal-bar	File:Three protein bars, two cut in half.jpg	similar
+cereal-bar	File:Three protein bars, two cut in half.jpg	similar	0.50,0.45,1.15
 cereal-bar-fruit	File:Flapjacks.jpg	similar
 cheddar	File:Somerset-Cheddar.jpg	exact
 cheese-souffle	File:French Cheese Souffle (4522555015).jpg	exact
-cheeseburger	File:Cheeseburger.jpg	exact
+cheeseburger	File:Cheeseburger on Plate.jpg	exact	0.5,0.5,1.1
 cheesecake	File:Baked cheesecake with raspberries and blueberries.jpg	exact
 cherry	File:Bing Cherries (USDA ARS).jpg	exact
-chia	File:Seed of chia (Salvia hispanica)Salvia hispanica group.jpg	exact
-chicken-breast	File:Raw chicken slices.jpg	exact
-chicken-breast-cooked	File:Grilled Chicken Breast with Sauteed Vegetables.jpg	exact
+chia	File:Mexican chia seeds (2).jpg	exact
+chicken-breast	File:Raw chicken slices.jpg	exact	0.50,0.50,1.20
+chicken-breast-cooked	File:Grilled Chicken Breast with Sauteed Vegetables.jpg	exact	0.54,0.65,1.50
 chicken-curry	File:IndianChickenCurry.jpg	exact
 chicken-nuggets	File:Chicken Nuggets.jpg	exact
 chicken-thigh	File:Raw chicken thighs.jpg	exact
@@ -84,37 +84,37 @@ chickpeas-cooked	File:Chickpeas - The Coconut Island 2025-10-05.jpg	exact
 chili-con-carne	File:Bowl of chili.jpg	exact
 chocolate-fondant	File:Chocolate Fondant.jpg	exact
 chocolate-mousse	File:Lafare - Bistrot de Pays 6.jpg	exact
-chop-suey	File:Chopsueywithrice.jpg	exact
+chop-suey	File:Chopsueywithrice.jpg	exact	0.50,0.50,1.15
 choucroute	File:Choucroute alsacienne garnie.JPG	exact
-cider	File:Cider from norman cave.JPG	exact
+cider	File:Cider from norman cave.JPG	exact	0.45,0.55,1.60
 club-sandwich	File:Club sandwich.png	exact
-cocoa-powder	File:Cocoa-powder-1883108.jpg	exact
+cocoa-powder	File:Cocoa-powder-1883108.jpg	exact	0.50,0.50,1.35
 coconut	File:Noix de coco 3.jpg	exact
 coconut-milk	File:Cononut milk.JPG	exact
 coconut-oil	File:Coconut oil 2.jpg	exact
-coconut-water	File:Young Coconut Drink.jpg	exact
-cod-cooked	File:Baked cod fillet.jpg	similar
+coconut-water	File:Coconut Drink, Pangandaran.JPG	exact
+cod-cooked	File:Cuisine of Spain-Bacalo al horno 001.JPG	exact
 coffee	File:Latte and dark coffee.jpg	exact	0.77,0.5,1.8
 coffee-milk	File:Café au lait.jpg	exact
 cola	File:Glass cola.jpg	exact
 coleslaw	File:2015-12-20 Spitzkohlsalat mit Möhren anagoria.JPG	exact
-cookie	File:Choco chip cookie.png	exact
+cookie	File:Chocolate chip cookies on cutting board.jpg	exact	0.42,0.6,1.25
 coq-au-vin	File:Gourmet coq au vin.jpg	exact
 cordon-bleu	File:Cordonbleu.jpg	exact
 cornflakes	File:Kellogg's Corn Flakes, with milk.jpg	exact
-cornstarch	File:Cornstarch mixed with water.jpg	similar
+cornstarch	File:Cornstarch mixed with water.jpg	similar	0.50,0.45,1.45
 cottage-cheese	File:Cottagecheese200px.jpg	exact
 couscous-cooked	File:Algerian Couscous from Biskra.jpg	similar
 couscous-meat	File:MoroccanCouscous.jpg	exact
-crackers	File:Saltine-Crackers.JPG	exact
-cranberries-dried	File:Dried-Cranberries.png	exact
+crackers	File:Nabisco Original Premium saltine crackers 2.jpg	exact
+cranberries-dried	File:Dried cranberries.jpg	exact
 cream	File:Small creamer with cream (cropped).jpg	exact
-cream-cheese	File:Philly cream cheese.jpg	exact
+cream-cheese	File:Modern Kitchen strawberry cream cheese 2.jpg	similar	0.5,0.5,1
 creme-brulee	File:2014 0531 Crème brûlée Doi Mae Salong (cropped).jpg	exact
 creme-caramel	File:Cremecaramel.jpg	exact
-creme-fraiche	File:Crème d'Isigny 2.JPG	exact
+creme-fraiche	File:Crème d'Isigny 2.JPG	exact	0.56,0.55,1.40
 crepe	File:Crepes dsc07085.jpg	exact
-crepe-chocolate	File:Chocolate-Coconut Crêpe Paris.jpg	exact
+crepe-chocolate	File:Chocolate-Coconut Crêpe Paris.jpg	exact	0.46,0.55,1.25
 crepe-ham-cheese	File:GaletteCidre.JPG	exact
 crepe-sugar	File:Crêpe au sucre au Bouchon breton (octobre 2021).jpg	exact
 crisps	File:Potato-Chips.jpg	exact
@@ -125,33 +125,33 @@ cucumber	File:Australia Cucumbers for sale at store.jpg	exact
 currants	File:Grape Rasins plus Zante Currants.jpg	exact	0.77,0.5,1.8
 curry-sauce	File:A plate of Japanese katsu curry in Osaka, Japan.jpg	similar	0.72,0.5,1.5
 dark-chocolate	File:Green and Black's dark chocolate bar 2.jpg	exact
-dates	File:Phoenix (botanical) финики.jpg	exact
-dill	File:Fresh Dill Leaves.JPG	exact
+dates	File:Świeży daktyl MEDJOOL.jpg	exact	0.5,0.5,1.2
+dill	File:Fresh Dill Leaves.JPG	exact	0.60,0.50,1.20
 doner-ekmek-arasi	File:Döner Kebab, Berlin, 2010 (01).jpg	exact
-doner-et	File:Donernoprato.jpg	exact	0.4,0.5,1.4
-doner-et-durum	File:Rolled kebab.jpg	similar
+doner-et	File:Döner kebab at the office.jpg	similar	0.42,0.5,1.2
+doner-et-durum	File:Dürüm of Ali Baba Tauberbischofsheim.jpg	exact
 doner-tavuk-durum	File:Tavuklu dürüm.jpg	similar	0.55,0.12,2
-donut	File:Glazed-Donut.jpg	exact
-donut-jam	File:Jelly-Donut.jpg	exact
+donut	File:Glazed wedding doughnut (15273067290).jpg	exact
+donut-jam	File:Berliner Pfannkuchen 5.jpg	exact	0.5,0.5,1.15
 dried-apricots	File:Ab food 04.jpg	exact
 dried-figs	File:Smokvicaa.png	exact
-dried-mint	File:Menthae piperitae folium 008182.jpg	exact
+dried-mint	File:Menthae piperitae folium 008182.jpg	exact	0.50,0.50,1.25
 dry-sausage	File:Saucisson 04.JPG	exact
-duck-breast	File:Magret de pato - listo para ser cortado.jpg	exact
+duck-breast	File:Magret de pato - listo para ser cortado.jpg	exact	0.50,0.50,1.20
 duck-parmentier	File:Hachis parmentier 01.jpg	similar
 dumplings	File:HK SYP 西營盤 Sai Ying Pun Kwan Yick Building 名星海鮮酒家 Star Seafood Restaurant food 吞麵 Wonton dim sum October 2020 SS2 01.jpg	exact
 eclair	File:Two Safeway Chocolate Eclairs (19043880936).jpg	exact
 edamame	File:Edamame by Zesmerelda in Chicago.jpg	exact
-egg	File:6-Pack-Chicken-Eggs.jpg	exact
-egg-boiled	File:Vajíčka na tvrdo.jpg	exact
+egg	File:Spiral of Brown Eggs.jpg	exact	0.5,0.8,1.5
+egg-boiled	File:Vajíčka na tvrdo.jpg	exact	0.50,0.50,1.25
 egg-fried	File:Fried Egg 2.jpg	exact
 egg-white	File:Blancs d'oeufs battus.jpg	similar
 eggplant	File:Eleven long purple eggplants.jpg	exact
 emmental	File:Emmental (fromage) 01.jpg	exact
 endive	File:Endive p1160063.jpg	exact
 energy-drink	File:Red Bull Special Editions.jpg	exact
-espresso	File:Tazzina di caffè a Ventimiglia.jpg	exact
-ezogelin-corbasi	File:Ezogelin soup, bread, and water.jpg	exact
+espresso	File:Tazzina di caffè a Ventimiglia.jpg	exact	0.50,0.41,1.20
+ezogelin-corbasi	File:Ezogelin soup, bread, and water.jpg	exact	0.50,0.68,1.50
 fajitas	File:Chicken fajita platter, Lone Star Texas Grill, Windsor, Ontario, 2025-06-14 03.jpg	exact
 falafel	File:Falafels 2.jpg	exact
 fennel	File:Fenouil.jpg	exact
@@ -159,25 +159,25 @@ feta	File:Feta Greece 2.jpg	exact
 figs	File:Figs.jpg	exact
 fish-breaded	File:Fishfinger classic fried 2.jpg	exact
 flaxseed	File:Brown Flax Seeds.jpg	exact
-floating-island	File:Ujuvad saarekesed.jpg	exact
+floating-island	File:Ujuvad saarekesed.jpg	exact	0.50,0.48,1.30
 flour	File:All-Purpose Flour (4107895947).jpg	exact
-foie-gras	File:Foie gras IMGP2349.jpg	exact
+foie-gras	File:Foie gras tranche.jpg	exact	0.5,0.5,1
 fondue	File:Fondue dish.jpg	exact	0.65,0.75,1.3
 fried-chicken	File:Fried Chicken (Unsplash).jpg	exact
 fried-rice	File:Yeung Chow Fried Rice.jpg	exact
 fries	File:Fries 2.jpg	exact
-fromage-blanc	File:Fromage-blanc1 cropped.jpg	exact
-fromage-blanc-0	File:Fromage-blanc1 cropped.jpg	similar
+fromage-blanc	File:Fromage-blanc1 cropped.jpg	exact	0.70,0.72,1.70
+fromage-blanc-0	File:Fromage-blanc1 cropped.jpg	similar	0.70,0.72,1.70
 fruit-cake	File:Bara Brith (3320696816).jpg	exact
 fruit-jelly	File:Pâtes de fruits.JPG	exact
 fruit-nectar	File:Orange juice 1.jpg	similar
 garlic	File:Garlic bulbs and cloves.jpg	exact
-gazpacho	File:Gaspacho.jpg	exact
-gherkin	File:Pickle.jpg	exact
+gazpacho	File:Gaspacho.jpg	exact	0.53,0.50,1.20
+gherkin	File:Whole pickled cucumbers in a glass bowl.jpg	exact
 ginger-ale	File:Vernors ginger ale.jpg	exact
-gnocchi	File:Gnocchi with truffle.jpg	exact
+gnocchi	File:Gnocchi with truffle.jpg	exact	0.50,0.52,1.25
 goat-cheese	File:Chèvre affiné crémeux.jpg	exact
-granola-bar	File:Granola bar.jpg	exact
+granola-bar	File:Homemade granola bars (9276339927).jpg	exact	0.5,0.5,1
 grape-leaves	File:Pickled grape leaves.jpg	exact
 grapefruit	File:Grapefruits - whole-halved-segments.jpg	exact
 grapes	File:Grapes, Rostov-on-Don, Russia.jpg	exact
@@ -192,36 +192,36 @@ gruyere	File:Gruyere alpage th wa.jpg	exact
 guacamole	File:El tango guacamole.jpg	exact
 ham-cured	File:Prosciutto di Parma, Tagliere, Italia.jpg	exact
 ham-turkey	File:Ham from turkey, tomatoes and cucumber.JPG	exact
-hamburger	File:RedDot Burger.jpg	exact
+hamburger	File:RedDot Burger.jpg	exact	0.43,0.50,1.15
 hard-candy	File:HardCandy.jpg	exact
-hash-browns	File:Mmm... sliders and deep fried hash browns (7958927842).jpg	exact	0.5,0.5,1.6
-haydari	File:Haydari in a square plate.jpg	exact
+hash-browns	File:Hash browns on white plate.jpg	exact
+haydari	File:Haydari in a square plate.jpg	exact	0.50,0.55,1.15
 hazelnut	File:Hazelnuts (Corylus avellana) - whole with kernels (cropped2).jpg	exact
 hazelnut-spread	File:Nutella for breakfast - Flickr - love.jsc.jpg	exact
 honey	File:Runny hunny.jpg	exact	0.4,0.6,1
 hot-chocolate	File:After The St. Patrick's Parade Late Lunch @ Lemon, Dawson Street, Dublin, Rep. Of Ireland A Fine Tradition! (6992614913).jpg	exact
 hot-dog	File:Hot dog allemand.jpg	exact
 hummus	File:Lebanese style hummus.jpg	exact
-ice-cream	File:A bowl of Ice cream.jpg	exact
+ice-cream	File:A bowl of Ice cream.jpg	exact	0.46,0.60,1.20
 iced-tea	File:Iced Tea from flickr.jpg	exact
-imam-bayildi	File:İmam bayıldı AvL.JPG	exact
+imam-bayildi	File:İmam bayıldı AvL.JPG	exact	0.47,0.50,1.30
 iskender	File:İskender Kebap.jpg	exact
 jam	File:Az-Strawberry jam, making by e-citizen (moonsun1981).JPG	exact
 kabak-dolmasi-etli	File:Kousa Mahshi.jpg	similar
 kadayif	File:Cevizli Çubuk Burma Kadayıf.jpg	exact
 kale	File:Boerenkool.jpg	exact
-karniyarik	File:Meal in Turkey.jpg	exact
+karniyarik	File:Meal in Turkey.jpg	exact	0.55,0.55,1.35
 kasar	File:Ardahan peyniri.jpg	similar
 kebab-pita	File:Döner Kebab, Berlin, 2010 (01).jpg	exact
 kefir	File:Kefir in a glass.JPG	exact
 ketchup	File:Ketchup 20160918 181342 (cropped).jpg	exact
 kidney-beans-cooked	File:Kidney beans (already cooked).jpg	exact
-kiwi	File:Kiwi (Actinidia chinensis) 1 Luc Viatour.jpg	exact
+kiwi	File:Kiwifruit cross section.jpg	exact
 kofte-izgara	File:İnegöl köfte.jpg	exact
-kofte-izmir	File:Izmir köfte.jpg	exact
+kofte-izmir	File:Izmir kofte and cacık.jpg	exact	0.42,0.5,1.2
 kunefe	File:Künefe 20230904.jpg	exact
-kuru-fasulye	File:Kuru Fasulye...JPG	exact
-kuru-fasulye-etli	File:Etli kuru fasulye.jpg	exact
+kuru-fasulye	File:Kuru Fasulye...JPG	exact	0.52,0.50,1.25
+kuru-fasulye-etli	File:Etli kuru fasulye.jpg	exact	0.50,0.40,1.25
 lahana-sarma-etli	File:Golubtci 025.jpg	similar
 lahana-sarma-zeytinyagli	File:Kalam dolmasi Azerbaijan.jpg	similar
 lahmacun	File:Lahmacun.jpg	exact
@@ -230,15 +230,15 @@ lamb-mince	File:Hackfleisch-1.jpg	similar
 lasagna	File:Lasagne - stonesoup.jpg	exact
 leek	File:Leek.jpg	exact
 lemon	File:Lemon, Lemon tree, Florence, Italy.jpg	exact
-lemon-juice	File:Zitronenpresse-mit-zitrone.jpg	exact
-lentils-cooked	File:Liat Portal for Foodie Disorder - Cooked Lentils with Caramelized Onions.jpg	exact
+lemon-juice	File:Zitronenpresse-mit-zitrone.jpg	exact	0.50,0.50,1.30
+lentils-cooked	File:Liat Portal for Foodie Disorder - Cooked Lentils with Caramelized Onions.jpg	exact	0.52,0.50,1.15
 lettuce	File:Starr 070730-7911 Lactuca sativa.jpg	exact
 lokum-fistikli	File:Turkish delight from Istanbul.jpg	exact	0.2,0.6,2
 lokum-sade	File:Turkish Delight.JPG	exact
 lychee	File:Lychee fruits and seed.jpg	exact
 mac-and-cheese	File:Original Mac n Cheese .jpg	exact
-macadamia	File:Macadamia nuts, with one cracked and exposing the nut.jpg	exact
-mackerel-smoked	File:Maquereau fumé Luc Viatour edit.jpg	exact
+macadamia	File:Macadamia nuts, with one cracked and exposing the nut.jpg	exact	0.41,0.50,1.25
+mackerel-smoked	File:Smoked mackerel-01.jpg	exact
 mandarin	File:Mandarine.jpg	exact
 mango	File:Mangos - single and halved.jpg	exact
 manti-sade	File:Uzbek Manti (bright).jpg	similar
@@ -251,22 +251,22 @@ mayonnaise	File:Mayonnaise (1).jpg	exact
 melon	File:Melon cantaloup dit de Cavaillon.jpg	exact
 menemen	File:Menemen in a sahan.jpg	exact
 menemen-peynirli	File:Menemen in a sahan.jpg	similar
-mercimek-corbasi	File:Mercimek soup Istanbul.jpg	exact
+mercimek-corbasi	File:Mercimek soup Istanbul.jpg	exact	0.50,0.50,1.25
 merguez	File:Merguez grilled.jpg	exact
-milk	File:Glass of Milk (33657535532).jpg	exact
-milk-2	File:Milk 001.JPG	exact
+milk	File:Glass of milk.jpg	exact	0.4,0.55,1.4
+milk-2	File:Glass of milk.jpg	similar	0.4,0.55,1.4
 milk-chocolate	File:Milka Alpine Milk Chocolate bar 100g with chunks broken off.jpg	exact
-milk-skimmed	File:Milk 001.JPG	exact
+milk-skimmed	File:Glass of milk.jpg	similar	0.4,0.55,1.4
 milkshake	File:Freak shake - froozo, Pune - Maharashtra.jpg	exact
-mixed-nuts	File:Mixed nuts small white1.jpg	exact
+mixed-nuts	File:Mixed nuts small wood1.jpg	exact
 moussaka	File:MussakasMeMelitsanesKePatates01.JPG	exact
 mozzarella	File:Mozzarella di bufala3.jpg	similar
 mozzarella-fresh	File:Mozzarella di bufala3.jpg	exact
 muesli	File:Dorset Cereals muesli.jpg	exact
-muffin-blueberry	File:BlueberryMuffin.jpg	exact
+muffin-blueberry	File:Blueberry muffins - ND0 3639 (8694455448).jpg	exact	0.45,0.55,1.1
 mushroom	File:Agaricus bisporus G4.JPG	exact
 mussels-wine	File:Normandy '10- Saint-Vaast-la-Hougue (4826863803).jpg	exact
-mustard	File:Dijon mustard on a spoon - 20051218.jpg	exact
+mustard	File:Dijon mustard on a spoon - 20051218.jpg	exact	0.50,0.60,1.30
 nectarine	File:Autumn Red peaches.jpg	similar
 nem	File:Cha gio re.jpg	exact
 nicoise-salad	File:Salade niçoise (7545098258).jpg	exact
@@ -284,36 +284,36 @@ orange-juice	File:Orangejuice.jpg	exact	0.5,0.4,1
 orange-soda	File:Orangeade.jpg	exact
 paella	File:01 Paella Valenciana original.jpg	exact
 pain-au-chocolat	File:Pain au chocolat Luc Viatour.jpg	exact
-pancakes	File:Foodiesfeed.com pouring-honey-on-pancakes-with-walnuts.jpg	exact	0.5,0.65,1
+pancakes	File:Foodiesfeed.com pouring-honey-on-pancakes-with-walnuts.jpg	exact	0.50,0.65,1.15
 panini	File:Italian Sandwich.jpeg	exact
 parmesan	File:Parmigiano Reggiano, Italien, Europäische Union.jpg	exact
 parsley	File:Petroselinum crispum 003.JPG	exact
 pasta	File:(Pasta) by David Adam Kess (pic.2).jpg	exact
 pasta-bolognese	File:Tagliatelle al ragù (image modified).jpg	exact
 pasta-carbonara	File:Espaguetis carbonara.jpg	exact
-pasta-cooked	File:A Pasta dishes with Freshly Black truffles slices and mixed mushrooms asparagus.jpg	similar
+pasta-cooked	File:Spaghetti, cooked, in bowl.jpg	exact
 pasta-whole-cooked	File:Whole Wheat Spaghetti with Peanut Sauce (3117323152).jpg	similar
-pastis	File:Pastis 005.jpg	exact
+pastis	File:Diluted pastis in a whisky glass.jpg	exact	0.55,0.55,1
 patlican-dolmasi-etli	File:Kabak ve patlıcan dolma.jpg	exact
 peach	File:Autumn Red peaches.jpg	exact
 peanut-butter	File:PeanutButter.jpg	exact
-peanuts	File:Roasted Peanuts (2019).jpg	exact
-pear	File:Pear DS.jpg	exact
-peas	File:Peas.jpg	exact
+peanuts	File:Dry Roasted Virginia Peanuts.jpg	exact	0.48,0.6,1
+pear	File:D'anjou pear.jpg	exact	0.5,0.5,1
+peas	File:Peas (484346231).jpg	exact
 pecan	File:Pecan halves with centimeter scale.jpg	exact
 pecan-pie	File:Pecan pie, November 2010.jpg	exact
-pesto	File:BasilPesto.JPG	exact
-petit-suisse	File:Petit-suisse assiette.jpg	exact
+pesto	File:BasilPesto.JPG	exact	0.50,0.55,1.25
+petit-suisse	File:Petit-suisse assiette.jpg	exact	0.50,0.55,1.70
 phyllo	File:Bananas Wrapped in Phyllo with Chocolate Sauce 2of4.jpg	similar
 pide-kiymali	File:Türkisches Pide mit Hackfleisch (hier Sojahack und Paprika).jpg	similar
 pide-kusbasili	File:Pide with cheese and veal.jpg	similar
 pide-peynirli	File:Kaşarlı pide in Ankara, Turkey.jpg	exact
-pine-nuts	File:Jat (pine nut) (Pinus koraiensis).jpg	exact
+pine-nuts	File:Shelled pine nuts.jpg	exact
 pineapple	File:A pineapple seller.jpg	exact	0.68,0.65,1.5
 pirinc-pilavi	File:Pilav.JPG	exact
-pirinc-pilavi-sehriyeli	File:Pilaf of Turkey (as accompany dish).jpg	exact
+pirinc-pilavi-sehriyeli	File:Pilaf of Turkey (as accompany dish).jpg	exact	0.48,0.50,1.50
 pistachio	File:Pistachio vera.jpg	exact
-pita	File:Pita Bread.jpg	exact
+pita	File:Pita Bread.jpg	exact	0.45,0.55,1.30
 pizza-chicken	File:Chicken Pizza made in Uganda.jpg	exact
 pizza-ham	File:2014 Pizza con funghi e prosciutto cotto e mozzarella di bufala.jpg	exact
 pizza-margherita	File:Neapolitan pizza at Trappica (48701940197).jpg	exact
@@ -327,16 +327,16 @@ pork-loin	File:Schweinsbraten-1.jpg	exact
 porridge	File:Oatmeal porridge 1-minute with additional ingredients.jpg	exact
 potato	File:Patates.jpg	exact
 potato-boiled	File:Boiled potatoes with fennel - preparation.jpg	exact	0.27,0.5,1.8
-potato-gratin	File:Gratin dauphinois.jpg	exact
+potato-gratin	File:Gratin dauphinois.jpg	exact	0.52,0.65,1.20
 potato-salad	File:Potato salad (1).jpg	exact
 poutine	File:Food at WIkimanian 2017 02.jpg	exact
 prawn-crackers	File:Fried Krupuk Udang.JPG	exact
 pretzels	File:BrezelnSalz02 (cropped).JPG	exact
-profiteroles	File:Paris 2e - Rue Vivienne - Restaurant Le Vaudeville - Profiteroles au chocolat.jpg	exact
-protein-powder	File:Optimus nutrition gold standard whey protein with creatine monohydrate.jpg	exact
+profiteroles	File:Paris 2e - Rue Vivienne - Restaurant Le Vaudeville - Profiteroles au chocolat.jpg	exact	0.42,0.55,1.25
+protein-powder	File:Whey Protein Scoop (49935767168).jpg	similar
 puffed-rice	File:Puffed rice.JPG	exact
 pulled-pork	File:Pulled pork while pulling.JPG	exact
-pumpkin-cooked	File:Cucurbita moschata Butternut 2012 G2.jpg	similar
+pumpkin-cooked	File:Roasted Butternut Squash (140490429).jpeg	similar
 pumpkin-pie	File:Pumpkin Pie.jpg	exact
 pumpkin-seeds	File:Pumpkin seeds of Chinese origin, photographed in West Bengal, India, on December 2, 2023.jpg	exact
 quesadilla	File:Dinner at Friendlys restaurant quesedillas.jpg	exact
@@ -344,14 +344,14 @@ quiche-lorraine	File:Quiche de Lorraine.jpg	exact
 quinoa-cooked	File:Quinoa cuit.JPG	exact
 raclette	File:Raclette (6300310978).jpg	exact
 radish	File:Radish 3371103037 4ab07db0bf o.jpg	exact
-raisins	File:Raisins.jpg	exact
+raisins	File:2023 Rodzynki (2).jpg	exact
 rapeseed-oil	File:Canola Oil (4107885913) Cropped.jpg	exact
 raspberries	File:Raspberries (Rubus idaeus).jpg	exact
 ratatouille	File:Ratatouille 001.jpg	exact
 ravioli	File:Flickr - cyclonebill - Ravioli med skinke og asparges i mascarponecreme.jpg	similar
-reblochon	File:Reblochon 11.jpg	exact
-red-lentils	File:Sušená půlená červená čočka.jpg	exact
-red-pepper	File:Red bell pepper.jpg	exact
+reblochon	File:Reblochon 11.jpg	exact	0.50,0.70,1.20
+red-lentils	File:Red lentils - jules (cropped).jpg	exact	0.5,0.5,1
+red-pepper	File:Red bell peppers for sale at Safeway.jpg	exact
 revani	File:Basboosa.jpg	similar
 rice	File:White rice on a brown table.jpg	exact
 rice-basmati-cooked	File:Cooked white rice.jpg	similar
@@ -359,10 +359,10 @@ rice-brown-cooked	File:Bowl of Cooked Brown Rice.jpg	similar
 rice-cake	File:Puffed Rice Cakes.jpg	exact
 rice-cooked	File:Cooked white rice.jpg	exact
 rice-noodles-cooked	File:A bawl of rice noodles.jpg	exact
-rice-pudding	File:Kheer with condensed milk..JPG	similar
-ricotta	File:Ricotte fresche.jpg	exact
+rice-pudding	File:Kheer with condensed milk..JPG	similar	0.53,0.60,1.25
+ricotta	File:Ricotta pugliese.jpg	exact
 rillettes	File:Rillettes.jpg	exact
-risotto	File:Risotto-alla-zucca.jpg	exact
+risotto	File:Risotto-alla-zucca.jpg	exact	0.55,0.50,1.30
 roast-beef	File:Rostas (ready and served).JPG	exact
 roast-chicken	File:Max's Roasted Chicken - Evan Swigart.jpg	exact
 roquefort	File:Wikicheese - Roquefort - 20150417 - 003.jpg	exact
@@ -370,7 +370,7 @@ salami	File:Salame di Sauris.jpg	exact
 salmon	File:Atlantic Salmon.png	exact
 salmon-cooked	File:Grilled plated salmon fillet.jpg	exact
 salmon-smoked	File:Flickr - cyclonebill - Laksemadder.jpg	exact
-samosa	File:Samosachutney.jpg	exact
+samosa	File:Samosachutney.jpg	exact	0.50,0.50,1.15
 sandwich-chicken	File:Chicken salad sandwich 01.jpg	exact
 sandwich-ham-butter	File:Sandwich jambon-beurre.jpg	exact
 sandwich-ham-cheese	File:Mmm...hot ham and cheese with homemade mustard (4970848133).jpg	exact
@@ -378,28 +378,28 @@ sandwich-salmon	File:*this* is a bagel.jpg	similar
 sandwich-tuna	File:Pan-bagnat002.jpg	similar
 sardines-oil	File:2006 sardines can open.jpg	exact
 sausage-pork	File:Saucisse de Toulouse.jpg	similar
-savoury-cake	File:Cake au jambon.jpg	exact	0.6,0.5,1.4
+savoury-cake	File:Cake au jambon.jpg	exact	0.60,0.54,1.82
 scrambled-eggs	File:Scrambed eggs.jpg	exact	0.5,0.7,1
 semolina	File:Sa semolina far.jpg	exact
-sesame	File:Graines de sésame blond et noir.jpg	exact	0.5,0.3,1
-shallot	File:Shallots - sliced and whole.jpg	exact
+sesame	File:Graines de sésame blond et noir.jpg	exact	0.50,0.32,1.35
+shallot	File:Shallot (Sambar Onion) (2).JPG	exact
 shepherds-pie	File:Hachis parmentier 01.jpg	exact
-shortbread	File:Malcolms Scottish shortbread (7519979640).jpg	exact
+shortbread	File:Malcolms Scottish shortbread (7519979640).jpg	exact	0.50,0.50,1.25
 shrimp-cooked	File:A bowl of boiled shrimp.jpg	exact
 sigara-boregi	File:Sigara Böreği.JPG	exact
 sis-kebap-kuzu	File:Kuzu şiş at Ankara.jpg	exact
 sis-kebap-tavuk	File:Tavuk Şiş.jpg	exact
 sorbet	File:Sorbets.jpg	similar
-soup-chicken	File:Chicken Noodle Soup.jpg	exact
+soup-chicken	File:Chicken Noodle Soup.jpg	exact	0.50,0.50,1.15
 soup-miso	File:Miso Soup 001.jpg	exact
-soup-mushroom	File:Cream Mushroom soup 2.jpg	exact
+soup-mushroom	File:Cream Mushroom soup 2.jpg	exact	0.43,0.53,1.20
 soup-onion	File:Zwiebelsuppe-RZ.jpg	exact
-soup-pumpkin	File:Kürbissuppe mit Kernöl.JPG	exact
+soup-pumpkin	File:Kürbissuppe mit Kernöl.JPG	exact	0.43,0.53,1.70
 soup-tomato	File:Tomato soup, plant-based (44040252791).jpg	exact
 soup-vegetable	File:Vegetable udon noodle soup.jpg	similar
 soy-drink	File:004-soymilk.jpg	exact
-soy-sauce	File:Soy sauce 2.jpg	exact
-spinach	File:774Spinach leaves 01.jpg	exact
+soy-sauce	File:Bowl of soy sauce.jpg	exact
+spinach	File:Liat Portal for Foodie Disorder - Fresh spinach from San Francisco farmers market.jpg	exact
 spinach-cooked	File:Creamed Spinach with Nueske's Bacon.jpg	similar
 split-peas-cooked	File:Pea puree.jpg	similar
 spring-roll	File:Homemade spring rolls (7010969349).jpg	exact
@@ -410,48 +410,48 @@ stuffed-tomatoes	File:Tomates farcies maison de Mina Biennier.jpg	exact
 su-boregi	File:Su Böreği.JPG	exact
 sugar	File:Sucre blanc cassonade complet rapadura.jpg	exact	0.25,0.25,2
 sunflower-oil	File:Sunflower oil and sunflower.jpg	exact
-sunflower-seeds	File:Sunflower Seeds Kaldari.jpg	exact
+sunflower-seeds	File:Guazi (sunflower seeds).jpg	exact
 surimi	File:Kanikama.jpg	exact
 sushi	File:Golden Maki Rainbow Roll sushi.jpg	exact
 sutlac	File:Sütlaç (Hamsiköy).jpg	exact
 sweet-potato	File:Ipomoea batatas 006.JPG	exact
 sweetcorn	File:Sweet Corns.jpg	exact
 syrup	File:Grenadinesyrup.jpg	exact
-tabbouleh	File:Tabouleh 1.JPG	exact
+tabbouleh	File:Tabouleh 1.JPG	exact	0.48,0.50,1.40
 taco-shell	File:NCI Visuals Food Taco.jpg	similar
 tahini	File:Tahina.JPG	exact	0.72,0.65,1.8
 tarhana-corbasi	File:Tarhana soup in Ankara.jpg	exact
 tartiflette	File:Une tartiflette sortie du four.jpg	exact
-tea	File:Herbal tea for refreshing moment.jpg	similar
+tea	File:Herbal tea for refreshing moment.jpg	similar	0.56,0.45,1.50
 tea-green	File:Tea leaves steeping in a zhong čaj 05.jpg	exact
-tiramisu	File:Tiramisu - Raffaele Diomede.jpg	exact
+tiramisu	File:Tiramisu - Raffaele Diomede.jpg	exact	0.45,0.50,1.35
 tofu	File:Japanese SilkyTofu (Kinugoshi Tofu).JPG	exact
 tofu-smoked	File:Japanese SilkyTofu (Kinugoshi Tofu).JPG	similar
-tomato	File:Tomato je.jpg	exact
-tomato-paste	File:Tomato paste on spoon.jpg	exact
+tomato	File:Liat Portal for Foodie Disorder - Tomatoes on the Vine.jpg	exact	0.5,0.75,1
+tomato-paste	File:Tomato Industrial Museum D. Nomikos - Santorini tomato paste.jpg	exact
 tortilla-corn	File:Tortillas de maiz blanco (México) 01.jpg	exact
-tortilla-wheat	File:NCI flour tortillas.jpg	exact
+tortilla-wheat	File:Stacks of corn tortillas and flour tortillas, with the top one folded, top view.jpg	exact	0.27,0.5,1.75
 trout-cooked	File:Baked trout.jpg	exact
 tuna	File:Tuna can (2).jpg	exact
 tuna-oil	File:Tuna can (2).jpg	similar
 turkey-cooked	File:Thanksgiving Turkey.jpg	exact
 turnip-cooked	File:Turnip 2622027.jpg	similar
 vinegar	File:Raisinvinegar.jpg	exact
-vodka	File:Monopolowa Baczewski.JPG	exact
+vodka	File:Vodka glass in Baku, Azerbaijan.jpg	similar	0.32,0.62,1.5
 waffle	File:Waffles.png	exact
 walnut	File:Walnuts - whole and open with halved kernel.jpg	exact
-water	File:Glass of water ouside.jpg	exact
+water	File:Glass of water ouside.jpg	exact	0.50,0.50,1.20
 watermelon	File:Watermelon seedless.jpg	exact
 whisky	File:Whiskyhogmanay2010.jpg	exact
 white-beans	File:White beans2.jpg	exact
 white-cheese	File:White cheese from Turkey.jpg	exact
-white-chocolate	File:White chocolate with rose petals.jpg	exact
+white-chocolate	File:White chocolate with rose petals.jpg	exact	0.55,0.50,1.15
 whole-wheat-flour	File:Whole wheat grain flour being scooped.jpg	exact
-wine-red	File:Red wine in glass in restaurant.jpg	exact
-wine-white	File:Montana Marlborough Sauvignon blanc in Iittala Glass.jpg	exact
-yaprak-sarma-etli	File:Crimean Tatar sarma.jpg	similar
+wine-red	File:Outdoor wine dinner (Unsplash).jpg	exact	0.35,0.55,1.1
+wine-white	File:Montana Marlborough Sauvignon blanc in Iittala Glass.jpg	exact	0.42,0.55,1.20
+yaprak-sarma-etli	File:Crimean Tatar sarma.jpg	similar	0.62,0.50,1.20
 yaprak-sarma-zeytinyagli	File:Yaprak sarma, Kayseri style.jpg	exact
-yayla-corbasi	File:Yayla çorbası.jpg	exact
+yayla-corbasi	File:Yayla çorbası.jpg	exact	0.50,0.42,1.35
 yogurt	File:Joghurt.jpg	exact
 yogurt-fruit	File:Obstjoghurt01.jpg	exact
-zucchini	File:CSA-Striped-Zucchini.jpg	exact
+zucchini	File:Courgettes (7232533258).jpg	exact
