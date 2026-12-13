@@ -9,7 +9,8 @@
 id = "yaprak-sarma-zeytinyagli"
 name = "Zeytinyağlı yaprak sarma"
 detail = "Vine leaves with rice and olive oil, no meat"
-aliases = ["sarma", "stuffed grape leaves", "stuffed vine leaves", "yalancı sarma", "yalancı dolma", "dolmades"]
+detail_fr = "Feuilles de vigne au riz et à l’huile d’olive, sans viande"
+aliases = ["sarma", "stuffed grape leaves", "stuffed vine leaves", "yalancı sarma", "yalancı dolma", "dolmades", "feuilles de vigne farcies", "dolmas"]
 category = "main"
 cooked = 1400
 servings = [["plate of 6", 120], ["piece", 20]]
@@ -19,7 +20,8 @@ ingredients = { grape-leaves = 250, rice = 250, onion = 400, olive-oil = 120, pi
 id = "yaprak-sarma-etli"
 name = "Etli yaprak sarma"
 detail = "Vine leaves with minced beef and rice"
-aliases = ["sarma", "etli sarma", "kıymalı sarma", "meat sarma", "stuffed grape leaves with meat", "stuffed vine leaves"]
+detail_fr = "Feuilles de vigne au bœuf haché et au riz"
+aliases = ["sarma", "etli sarma", "kıymalı sarma", "meat sarma", "stuffed grape leaves with meat", "stuffed vine leaves", "feuilles de vigne farcies à la viande"]
 category = "main"
 cooked = 1250
 servings = [["plate of 8", 160], ["piece", 20]]
@@ -29,7 +31,8 @@ ingredients = { grape-leaves = 250, beef-mince = 300, rice = 150, onion = 150, t
 id = "lahana-sarma-etli"
 name = "Etli lahana sarması"
 detail = "Cabbage rolls with minced beef and rice"
-aliases = ["sarma", "etli sarma", "kıymalı lahana sarması", "cabbage rolls", "stuffed cabbage", "lahana dolması"]
+detail_fr = "Roulés de chou au bœuf haché et au riz"
+aliases = ["sarma", "etli sarma", "kıymalı lahana sarması", "cabbage rolls", "stuffed cabbage", "lahana dolması", "chou farci", "cigares au chou"]
 category = "main"
 cooked = 1750
 servings = [["plate of 5", 250], ["piece", 50]]
@@ -39,7 +42,8 @@ ingredients = { cabbage = 900, beef-mince = 300, rice = 150, onion = 150, tomato
 id = "lahana-sarma-zeytinyagli"
 name = "Zeytinyağlı lahana sarması"
 detail = "Cabbage rolls with rice and olive oil, no meat"
-aliases = ["sarma", "zeytinyağlı sarma", "cabbage rolls", "stuffed cabbage", "vegetarian"]
+detail_fr = "Roulés de chou au riz et à l’huile d’olive, sans viande"
+aliases = ["sarma", "zeytinyağlı sarma", "cabbage rolls", "stuffed cabbage", "vegetarian", "chou farci", "végétarien"]
 category = "main"
 cooked = 1800
 servings = [["plate of 5", 200], ["piece", 40]]
@@ -49,7 +53,8 @@ ingredients = { cabbage = 900, rice = 250, onion = 350, olive-oil = 110, pine-nu
 id = "biber-dolmasi-etli"
 name = "Etli biber dolması"
 detail = "Peppers stuffed with minced beef and rice"
-aliases = ["dolma", "biber dolma", "kıymalı biber dolması", "stuffed peppers"]
+detail_fr = "Poivrons farcis au bœuf haché et au riz"
+aliases = ["dolma", "biber dolma", "kıymalı biber dolması", "stuffed peppers", "poivrons farcis"]
 category = "main"
 cooked = 1700
 servings = [["plate of 2", 240], ["piece", 120]]
@@ -59,7 +64,8 @@ ingredients = { green-pepper = 800, beef-mince = 300, rice = 150, onion = 150, t
 id = "biber-dolmasi-zeytinyagli"
 name = "Zeytinyağlı biber dolması"
 detail = "Peppers stuffed with rice and olive oil, no meat"
-aliases = ["dolma", "biber dolma", "stuffed peppers", "vegetarian"]
+detail_fr = "Poivrons farcis au riz et à l’huile d’olive, sans viande"
+aliases = ["dolma", "biber dolma", "stuffed peppers", "vegetarian", "poivrons farcis", "végétarien"]
 category = "main"
 cooked = 1850
 servings = [["plate of 2", 240], ["piece", 120]]
@@ -69,7 +75,8 @@ ingredients = { green-pepper = 800, rice = 250, onion = 350, olive-oil = 100, pi
 id = "patlican-dolmasi-etli"
 name = "Etli patlıcan dolması"
 detail = "Eggplants stuffed with minced beef and rice"
-aliases = ["dolma", "kuru patlıcan dolması", "stuffed eggplant", "stuffed aubergine"]
+detail_fr = "Aubergines farcies au bœuf haché et au riz"
+aliases = ["dolma", "kuru patlıcan dolması", "stuffed eggplant", "stuffed aubergine", "aubergines farcies"]
 category = "main"
 cooked = 1800
 servings = [["plate of 2", 240], ["piece", 120]]
@@ -79,7 +86,8 @@ ingredients = { eggplant = 900, beef-mince = 300, rice = 150, onion = 150, tomat
 id = "kabak-dolmasi-etli"
 name = "Etli kabak dolması"
 detail = "Zucchini stuffed with minced beef and rice"
-aliases = ["dolma", "stuffed zucchini", "stuffed courgette"]
+detail_fr = "Courgettes farcies au bœuf haché et au riz"
+aliases = ["dolma", "stuffed zucchini", "stuffed courgette", "courgettes farcies"]
 category = "main"
 cooked = 1850
 servings = [["plate of 2", 240], ["piece", 120]]
@@ -90,7 +98,8 @@ ingredients = { zucchini = 1000, beef-mince = 300, rice = 150, onion = 150, toma
 id = "lahmacun"
 name = "Lahmacun"
 detail = "Thin flatbread with minced meat and vegetables"
-aliases = ["turkish pizza", "lahmajun", "lahmacoun"]
+detail_fr = "Galette fine à la viande hachée et aux légumes"
+aliases = ["turkish pizza", "lahmajun", "lahmacoun", "pizza turque"]
 category = "dough"
 cooked = 1300
 servings = [["piece", 130]]
@@ -100,7 +109,8 @@ ingredients = { flour = 500, beef-mince = 150, lamb-mince = 150, onion = 200, to
 id = "pide-kiymali"
 name = "Kıymalı pide"
 detail = "Boat-shaped flatbread with minced beef"
-aliases = ["pide", "turkish pizza", "minced meat pide"]
+detail_fr = "Pain plat en forme de barque au bœuf haché"
+aliases = ["pide", "turkish pizza", "minced meat pide", "pizza turque", "pide à la viande"]
 category = "dough"
 cooked = 1300
 servings = [["whole pide", 325], ["half pide", 160], ["slice", 55]]
@@ -110,7 +120,8 @@ ingredients = { flour = 500, beef-mince = 350, onion = 150, tomato = 150, green-
 id = "pide-peynirli"
 name = "Peynirli pide"
 detail = "Boat-shaped flatbread with white cheese and kaşar"
-aliases = ["pide", "kaşarlı pide", "cheese pide", "turkish pizza"]
+detail_fr = "Pain plat en forme de barque au fromage en saumure et au kaşar"
+aliases = ["pide", "kaşarlı pide", "cheese pide", "turkish pizza", "pizza turque", "pide au fromage"]
 category = "dough"
 cooked = 1200
 servings = [["whole pide", 300], ["half pide", 150], ["slice", 50]]
@@ -120,7 +131,8 @@ ingredients = { flour = 500, white-cheese = 250, kasar = 150, egg = 100, butter 
 id = "pide-kusbasili"
 name = "Kuşbaşılı pide"
 detail = "Boat-shaped flatbread with beef cubes"
-aliases = ["pide", "etli pide", "beef pide", "turkish pizza"]
+detail_fr = "Pain plat en forme de barque aux dés de bœuf"
+aliases = ["pide", "etli pide", "beef pide", "turkish pizza", "pizza turque", "pide au bœuf"]
 category = "dough"
 cooked = 1300
 servings = [["whole pide", 325], ["half pide", 160], ["slice", 55]]
@@ -130,7 +142,8 @@ ingredients = { flour = 500, beef-cubes = 400, tomato = 150, green-pepper = 100,
 id = "borek-peynirli"
 name = "Peynirli börek"
 detail = "Baked layered pastry with white cheese"
-aliases = ["börek", "tepsi böreği", "kol böreği", "cheese borek", "burek"]
+detail_fr = "Feuilleté au four au fromage"
+aliases = ["börek", "tepsi böreği", "kol böreği", "cheese borek", "burek", "feuilleté au fromage", "bourek"]
 category = "dough"
 cooked = 1450
 servings = [["slice", 150]]
@@ -140,7 +153,8 @@ ingredients = { flour = 500, white-cheese = 400, milk = 250, yogurt = 100, egg =
 id = "borek-kiymali"
 name = "Kıymalı börek"
 detail = "Baked layered pastry with minced beef"
-aliases = ["börek", "etli börek", "kol böreği", "minced meat borek", "burek"]
+detail_fr = "Feuilleté au four au bœuf haché"
+aliases = ["börek", "etli börek", "kol böreği", "minced meat borek", "burek", "feuilleté à la viande", "bourek"]
 category = "dough"
 cooked = 1500
 servings = [["slice", 150]]
@@ -150,7 +164,8 @@ ingredients = { flour = 500, beef-mince = 400, onion = 200, milk = 250, yogurt =
 id = "borek-ispanakli"
 name = "Ispanaklı börek"
 detail = "Baked layered pastry with spinach and white cheese"
-aliases = ["börek", "kol böreği", "spinach borek", "burek", "spanakopita"]
+detail_fr = "Feuilleté au four aux épinards et au fromage"
+aliases = ["börek", "kol böreği", "spinach borek", "burek", "spanakopita", "feuilleté aux épinards", "bourek"]
 category = "dough"
 cooked = 1650
 servings = [["slice", 150]]
@@ -160,7 +175,8 @@ ingredients = { flour = 500, spinach = 700, white-cheese = 150, onion = 150, mil
 id = "borek-patatesli"
 name = "Patatesli börek"
 detail = "Baked layered pastry with potato"
-aliases = ["börek", "kol böreği", "potato borek", "burek"]
+detail_fr = "Feuilleté au four aux pommes de terre"
+aliases = ["börek", "kol böreği", "potato borek", "burek", "feuilleté aux pommes de terre", "bourek"]
 category = "dough"
 cooked = 1650
 servings = [["slice", 150]]
@@ -170,7 +186,8 @@ ingredients = { flour = 500, potato = 700, onion = 150, milk = 250, yogurt = 100
 id = "sigara-boregi"
 name = "Sigara böreği"
 detail = "Fried pastry rolls with white cheese"
-aliases = ["börek", "kalem böreği", "cheese rolls", "cigarette borek"]
+detail_fr = "Rouleaux de pâte frits au fromage"
+aliases = ["börek", "kalem böreği", "cheese rolls", "cigarette borek", "cigares au fromage", "bourek", "brick"]
 category = "dough"
 cooked = 820
 servings = [["piece", 30], ["plate of 4", 120]]
@@ -180,7 +197,8 @@ ingredients = { flour = 300, white-cheese = 300, parsley = 30, sunflower-oil = 8
 id = "su-boregi"
 name = "Su böreği"
 detail = "Boiled layered pastry with white cheese and butter"
-aliases = ["börek", "water borek", "peynirli su böreği"]
+detail_fr = "Feuilleté de pâte bouillie au fromage et au beurre"
+aliases = ["börek", "water borek", "peynirli su böreği", "feuilleté au fromage", "bourek"]
 category = "dough"
 cooked = 2000
 servings = [["slice", 180]]
@@ -190,7 +208,8 @@ ingredients = { flour = 600, egg = 300, white-cheese = 400, butter = 200, parsle
 id = "manti-yogurtlu"
 name = "Mantı, yoğurtlu"
 detail = "Turkish dumplings with yogurt and butter sauce"
-aliases = ["mantı", "turkish dumplings", "turkish ravioli", "kayseri mantısı"]
+detail_fr = "Raviolis turcs, sauce au yaourt et au beurre"
+aliases = ["mantı", "turkish dumplings", "turkish ravioli", "kayseri mantısı", "raviolis turcs"]
 category = "dough"
 cooked = 1800
 servings = [["plate", 350], ["small plate", 250]]
@@ -200,7 +219,8 @@ ingredients = { flour = 400, egg = 50, beef-mince = 200, onion = 100, yogurt = 6
 id = "manti-sade"
 name = "Mantı, sossuz"
 detail = "Boiled dumplings without sauce"
-aliases = ["mantı", "sade mantı", "turkish dumplings", "turkish ravioli"]
+detail_fr = "Raviolis turcs bouillis, sans sauce"
+aliases = ["mantı", "sade mantı", "turkish dumplings", "turkish ravioli", "raviolis turcs"]
 category = "dough"
 cooked = 1150
 servings = [["plate", 220]]
@@ -211,7 +231,8 @@ ingredients = { flour = 400, egg = 50, beef-mince = 200, onion = 100 }
 id = "menemen"
 name = "Menemen"
 detail = "Eggs scrambled with tomato and pepper"
-aliases = ["turkish scrambled eggs", "melemen"]
+detail_fr = "Œufs brouillés à la tomate et au poivron"
+aliases = ["turkish scrambled eggs", "melemen", "œufs brouillés turcs"]
 category = "main"
 cooked = 700
 servings = [["plate", 250], ["small pan", 350]]
@@ -221,7 +242,8 @@ ingredients = { egg = 250, tomato = 400, green-pepper = 150, olive-oil = 30 }
 id = "menemen-peynirli"
 name = "Peynirli menemen"
 detail = "Eggs scrambled with tomato, pepper and white cheese"
-aliases = ["menemen", "cheese menemen", "turkish scrambled eggs"]
+detail_fr = "Œufs brouillés à la tomate, au poivron et au fromage"
+aliases = ["menemen", "cheese menemen", "turkish scrambled eggs", "œufs brouillés turcs"]
 category = "main"
 cooked = 790
 servings = [["plate", 250], ["small pan", 350]]
@@ -231,7 +253,8 @@ ingredients = { egg = 250, tomato = 400, green-pepper = 150, olive-oil = 30, whi
 id = "kofte-izgara"
 name = "Izgara köfte"
 detail = "Grilled meatballs"
-aliases = ["köfte", "kuru köfte", "meatballs", "kofta", "kufte"]
+detail_fr = "Boulettes de viande grillées"
+aliases = ["köfte", "kuru köfte", "meatballs", "kofta", "kufte", "boulettes de viande", "kefta"]
 category = "main"
 cooked = 530
 fat_loss = 0.15
@@ -242,7 +265,8 @@ ingredients = { beef-mince = 500, breadcrumbs = 30, onion = 80, egg = 50, parsle
 id = "kofte-izmir"
 name = "İzmir köfte"
 detail = "Meatballs with potato in tomato sauce"
-aliases = ["köfte", "sulu köfte", "meatballs in sauce", "kofta"]
+detail_fr = "Boulettes et pommes de terre à la sauce tomate"
+aliases = ["köfte", "sulu köfte", "meatballs in sauce", "kofta", "boulettes en sauce", "kefta"]
 category = "main"
 cooked = 1650
 servings = [["plate", 300]]
@@ -252,7 +276,8 @@ ingredients = { beef-mince = 500, breadcrumbs = 30, onion = 80, egg = 50, potato
 id = "iskender"
 name = "İskender kebap"
 detail = "Döner over pide with tomato sauce, butter and yogurt"
-aliases = ["iskender kebab", "bursa kebabı", "alexander kebab"]
+detail_fr = "Döner sur pain pide, sauce tomate, beurre et yaourt"
+aliases = ["iskender kebab", "bursa kebabı", "alexander kebab", "kebab iskender"]
 category = "main"
 cooked = 520
 fat_loss = 0.1
@@ -263,7 +288,8 @@ ingredients = { beef-cubes = 150, lamb-mince = 65, pita = 100, yogurt = 120, tom
 id = "doner-et"
 name = "Et döner, sade"
 detail = "Beef and lamb döner, meat only"
-aliases = ["döner kebap", "doner kebab", "donair", "yaprak döner", "beef doner", "shawarma"]
+detail_fr = "Döner de bœuf et d’agneau, viande seule"
+aliases = ["döner kebap", "doner kebab", "donair", "yaprak döner", "beef doner", "shawarma", "viande de kebab", "kebab"]
 category = "main"
 cooked = 690
 fat_loss = 0.2
@@ -274,7 +300,8 @@ ingredients = { beef-cubes = 650, lamb-mince = 350 }
 id = "doner-tavuk"
 name = "Tavuk döner, sade"
 detail = "Chicken döner, meat only"
-aliases = ["döner kebap", "doner kebab", "chicken doner", "chicken kebab", "shawarma"]
+detail_fr = "Döner de poulet, viande seule"
+aliases = ["döner kebap", "doner kebab", "chicken doner", "chicken kebab", "shawarma", "kebab au poulet", "viande de kebab"]
 category = "main"
 cooked = 740
 servings = [["portion", 120], ["large portion", 180]]
@@ -284,7 +311,8 @@ ingredients = { chicken-thigh = 1000, sunflower-oil = 40, yogurt = 50 }
 id = "doner-et-durum"
 name = "Et döner dürüm"
 detail = "Beef and lamb döner wrap with salad, no sauce"
-aliases = ["döner kebap", "doner kebab wrap", "durum", "beef wrap", "yufka"]
+detail_fr = "Galette roulée au döner de bœuf et d’agneau, crudités, sans sauce"
+aliases = ["döner kebap", "doner kebab wrap", "durum", "beef wrap", "yufka", "galette kebab", "dürüm"]
 category = "main"
 cooked = 250
 fat_loss = 0.2
@@ -295,7 +323,8 @@ ingredients = { flour = 65, beef-cubes = 94, lamb-mince = 51, tomato = 30, lettu
 id = "doner-tavuk-durum"
 name = "Tavuk döner dürüm"
 detail = "Chicken döner wrap with salad, no sauce"
-aliases = ["döner kebap", "doner kebab wrap", "durum", "chicken wrap", "yufka"]
+detail_fr = "Galette roulée au döner de poulet, crudités, sans sauce"
+aliases = ["döner kebap", "doner kebab wrap", "durum", "chicken wrap", "yufka", "galette kebab poulet", "dürüm"]
 category = "main"
 cooked = 250
 servings = [["wrap", 250]]
@@ -305,7 +334,8 @@ ingredients = { flour = 65, chicken-thigh = 135, sunflower-oil = 8, yogurt = 7, 
 id = "doner-ekmek-arasi"
 name = "Ekmek arası döner"
 detail = "Beef and lamb döner in bread with salad, no sauce"
-aliases = ["döner kebap", "doner kebab sandwich", "yarım ekmek döner", "broodje doner"]
+detail_fr = "Pain au döner de bœuf et d’agneau, crudités, sans sauce"
+aliases = ["döner kebap", "doner kebab sandwich", "yarım ekmek döner", "broodje doner", "sandwich kebab", "kebab"]
 category = "main"
 cooked = 290
 fat_loss = 0.2
@@ -316,7 +346,8 @@ ingredients = { bread-crusty = 125, beef-cubes = 94, lamb-mince = 51, tomato = 3
 id = "adana-kebap"
 name = "Adana kebap"
 detail = "Spiced minced lamb skewer, meat only"
-aliases = ["adana kebab", "urfa kebap", "urfa kebab", "acılı kebap", "minced lamb kebab", "kofte kebab"]
+detail_fr = "Brochette d’agneau haché épicé, viande seule"
+aliases = ["adana kebab", "urfa kebap", "urfa kebab", "acılı kebap", "minced lamb kebab", "kofte kebab", "brochette d’agneau haché"]
 category = "main"
 cooked = 740
 fat_loss = 0.3
@@ -327,7 +358,8 @@ ingredients = { lamb-mince = 900, red-pepper = 120, garlic = 5 }
 id = "sis-kebap-kuzu"
 name = "Kuzu şiş"
 detail = "Grilled lamb cubes, meat only"
-aliases = ["şiş kebap", "shish kebab", "sis kebab", "çöp şiş", "lamb skewer"]
+detail_fr = "Dés d’agneau grillés, viande seule"
+aliases = ["şiş kebap", "shish kebab", "sis kebab", "çöp şiş", "lamb skewer", "brochette d’agneau", "chiche-kebab"]
 category = "main"
 cooked = 700
 fat_loss = 0.2
@@ -338,7 +370,8 @@ ingredients = { lamb-leg = 1000, olive-oil = 25, onion = 50 }
 id = "sis-kebap-tavuk"
 name = "Tavuk şiş"
 detail = "Grilled chicken breast cubes, meat only"
-aliases = ["şiş kebap", "chicken shish", "shish kebab", "sis kebab", "şiş tavuk", "chicken skewer"]
+detail_fr = "Dés de blanc de poulet grillés, viande seule"
+aliases = ["şiş kebap", "chicken shish", "shish kebab", "sis kebab", "şiş tavuk", "chicken skewer", "brochette de poulet"]
 category = "main"
 cooked = 750
 servings = [["skewer", 120]]
@@ -348,7 +381,8 @@ ingredients = { chicken-breast = 1000, olive-oil = 25, yogurt = 50, tomato-paste
 id = "kuru-fasulye"
 name = "Kuru fasulye, etsiz"
 detail = "White bean stew without meat"
-aliases = ["kuru fasulye", "white beans", "bean stew", "fasulye", "vegetarian"]
+detail_fr = "Ragoût de haricots blancs, sans viande"
+aliases = ["kuru fasulye", "white beans", "bean stew", "fasulye", "vegetarian", "haricots blancs à la tomate", "végétarien"]
 category = "main"
 cooked = 1750
 servings = [["plate", 250], ["small plate", 180]]
@@ -358,7 +392,8 @@ ingredients = { white-beans = 400, onion = 150, sunflower-oil = 50, tomato-paste
 id = "kuru-fasulye-etli"
 name = "Etli kuru fasulye"
 detail = "White bean stew with beef"
-aliases = ["kuru fasulye", "white beans with meat", "bean stew", "fasulye"]
+detail_fr = "Ragoût de haricots blancs au bœuf"
+aliases = ["kuru fasulye", "white beans with meat", "bean stew", "fasulye", "haricots blancs à la viande"]
 category = "main"
 cooked = 1950
 servings = [["plate", 250], ["small plate", 180]]
@@ -368,7 +403,8 @@ ingredients = { white-beans = 400, beef-cubes = 300, onion = 150, butter = 25, s
 id = "imam-bayildi"
 name = "İmam bayıldı"
 detail = "Eggplant with onion, tomato and olive oil"
-aliases = ["stuffed eggplant", "stuffed aubergine", "zeytinyağlı patlıcan", "vegetarian"]
+detail_fr = "Aubergine à l’oignon, à la tomate et à l’huile d’olive"
+aliases = ["stuffed eggplant", "stuffed aubergine", "zeytinyağlı patlıcan", "vegetarian", "aubergine farcie", "végétarien"]
 category = "main"
 cooked = 1350
 servings = [["piece", 220]]
@@ -378,7 +414,8 @@ ingredients = { eggplant = 1000, onion = 400, tomato = 300, garlic = 30, olive-o
 id = "karniyarik"
 name = "Karnıyarık"
 detail = "Fried eggplant with minced beef"
-aliases = ["stuffed eggplant", "stuffed aubergine", "patlıcan"]
+detail_fr = "Aubergine frite au bœuf haché"
+aliases = ["stuffed eggplant", "stuffed aubergine", "patlıcan", "aubergine farcie"]
 category = "main"
 cooked = 1500
 servings = [["piece", 250]]
@@ -389,7 +426,8 @@ ingredients = { eggplant = 1000, beef-mince = 300, onion = 200, tomato = 250, gr
 id = "mercimek-corbasi"
 name = "Mercimek çorbası"
 detail = "Red lentil soup"
-aliases = ["lentil soup", "kırmızı mercimek çorbası", "süzme mercimek"]
+detail_fr = "Soupe de lentilles corail"
+aliases = ["lentil soup", "kırmızı mercimek çorbası", "süzme mercimek", "soupe de lentilles"]
 category = "soup"
 cooked = 1800
 servings = [["bowl", 250], ["large bowl", 350]]
@@ -399,7 +437,8 @@ ingredients = { red-lentils = 200, onion = 100, carrot = 80, flour = 15, butter 
 id = "ezogelin-corbasi"
 name = "Ezogelin çorbası"
 detail = "Red lentil soup with bulgur and rice"
-aliases = ["ezo gelin", "ezogelin soup", "bride soup", "lentil bulgur soup"]
+detail_fr = "Soupe de lentilles corail au boulgour et au riz"
+aliases = ["ezo gelin", "ezogelin soup", "bride soup", "lentil bulgur soup", "soupe de lentilles"]
 category = "soup"
 cooked = 1700
 servings = [["bowl", 250], ["large bowl", 350]]
@@ -409,7 +448,8 @@ ingredients = { red-lentils = 120, bulgur = 40, rice = 40, onion = 100, tomato-p
 id = "yayla-corbasi"
 name = "Yayla çorbası"
 detail = "Yogurt soup with rice and mint"
-aliases = ["yogurt soup", "yoğurt çorbası", "yoğurtlu çorba"]
+detail_fr = "Soupe au yaourt, au riz et à la menthe"
+aliases = ["yogurt soup", "yoğurt çorbası", "yoğurtlu çorba", "soupe au yaourt"]
 category = "soup"
 cooked = 1500
 servings = [["bowl", 250], ["large bowl", 350]]
@@ -419,7 +459,8 @@ ingredients = { yogurt = 500, rice = 80, egg = 50, flour = 25, butter = 30, drie
 id = "tarhana-corbasi"
 name = "Tarhana çorbası"
 detail = "Soup of fermented dried yogurt and wheat"
-aliases = ["tarhana soup", "uşak tarhanası"]
+detail_fr = "Soupe de blé et de yaourt fermentés et séchés"
+aliases = ["tarhana soup", "uşak tarhanası", "soupe tarhana"]
 category = "soup"
 cooked = 1100
 servings = [["bowl", 250], ["large bowl", 350]]
@@ -430,7 +471,8 @@ ingredients = { flour = 75, yogurt = 50, onion = 15, red-pepper = 20, tomato = 2
 id = "bulgur-pilavi"
 name = "Bulgur pilavı"
 detail = "Bulgur with tomato, pepper and onion"
-aliases = ["bulgur pilaf", "domatesli bulgur pilavı", "cracked wheat"]
+detail_fr = "Boulgour à la tomate, au poivron et à l’oignon"
+aliases = ["bulgur pilaf", "domatesli bulgur pilavı", "cracked wheat", "pilaf de boulgour"]
 category = "side"
 cooked = 1080
 servings = [["portion", 180], ["tbsp", 25]]
@@ -440,7 +482,8 @@ ingredients = { bulgur = 300, onion = 100, tomato = 200, green-pepper = 50, toma
 id = "pirinc-pilavi"
 name = "Pirinç pilavı"
 detail = "Rice cooked with butter"
-aliases = ["rice pilaf", "pilav", "sade pilav", "turkish rice"]
+detail_fr = "Riz cuit au beurre"
+aliases = ["rice pilaf", "pilav", "sade pilav", "turkish rice", "riz pilaf"]
 category = "side"
 cooked = 800
 servings = [["portion", 180], ["tbsp", 25]]
@@ -450,7 +493,8 @@ ingredients = { rice = 300, butter = 40 }
 id = "pirinc-pilavi-sehriyeli"
 name = "Şehriyeli pirinç pilavı"
 detail = "Rice with orzo, cooked with butter"
-aliases = ["pilav", "rice pilaf with orzo", "turkish rice", "vermicelli rice"]
+detail_fr = "Riz aux vermicelles, cuit au beurre"
+aliases = ["pilav", "rice pilaf with orzo", "turkish rice", "vermicelli rice", "riz pilaf", "riz aux vermicelles"]
 category = "side"
 cooked = 800
 servings = [["portion", 180], ["tbsp", 25]]
@@ -460,7 +504,8 @@ ingredients = { rice = 260, pasta = 45, butter = 40 }
 id = "cacik"
 name = "Cacık"
 detail = "Diluted yogurt with cucumber and mint"
-aliases = ["tzatziki", "yogurt with cucumber", "jajik"]
+detail_fr = "Yaourt allongé au concombre et à la menthe"
+aliases = ["tzatziki", "yogurt with cucumber", "jajik", "tzatziki", "concombre au yaourt"]
 category = "side"
 cooked = 1010
 servings = [["bowl", 200]]
@@ -470,7 +515,8 @@ ingredients = { yogurt = 500, cucumber = 300, olive-oil = 10, garlic = 5, dried-
 id = "haydari"
 name = "Haydari"
 detail = "Thick strained yogurt with herbs and garlic"
-aliases = ["yogurt dip", "meze", "süzme yoğurt mezesi"]
+detail_fr = "Yaourt égoutté épais aux herbes et à l’ail"
+aliases = ["yogurt dip", "meze", "süzme yoğurt mezesi", "sauce au yaourt", "mezzé"]
 category = "side"
 cooked = 495
 servings = [["portion", 80], ["tbsp", 20]]
@@ -481,7 +527,8 @@ ingredients = { strained-yogurt = 400, white-cheese = 60, olive-oil = 20, garlic
 id = "baklava-fistikli"
 name = "Fıstıklı baklava"
 detail = "Baklava with pistachio"
-aliases = ["baklava", "pistachio baklava", "baklawa", "antep baklavası"]
+detail_fr = "Baklava à la pistache"
+aliases = ["baklava", "pistachio baklava", "baklawa", "antep baklavası", "baklava pistache"]
 category = "dessert"
 cooked = 2300
 servings = [["piece", 45], ["portion of 3", 135]]
@@ -491,7 +538,8 @@ ingredients = { flour = 500, butter = 350, pistachio = 400, cornstarch = 50, egg
 id = "baklava-cevizli"
 name = "Cevizli baklava"
 detail = "Baklava with walnut"
-aliases = ["baklava", "walnut baklava", "baklawa", "ev baklavası"]
+detail_fr = "Baklava aux noix"
+aliases = ["baklava", "walnut baklava", "baklawa", "ev baklavası", "baklava noix"]
 category = "dessert"
 cooked = 2300
 servings = [["piece", 45], ["portion of 3", 135]]
@@ -501,7 +549,8 @@ ingredients = { flour = 500, butter = 350, walnut = 400, cornstarch = 50, egg = 
 id = "sutlac"
 name = "Sütlaç"
 detail = "Rice pudding"
-aliases = ["fırın sütlaç", "turkish rice pudding"]
+detail_fr = "Riz au lait"
+aliases = ["fırın sütlaç", "turkish rice pudding", "riz au lait turc"]
 category = "dessert"
 cooked = 1080
 servings = [["bowl", 180]]
@@ -511,7 +560,8 @@ ingredients = { milk = 1000, rice = 80, sugar = 130, cornstarch = 20 }
 id = "kunefe"
 name = "Künefe"
 detail = "Shredded pastry with melted cheese and syrup"
-aliases = ["kunafa", "knafeh", "kanafeh", "künefe peynirli"]
+detail_fr = "Cheveux d’ange au fromage fondu et au sirop"
+aliases = ["kunafa", "knafeh", "kanafeh", "künefe peynirli", "kunafa", "knafé"]
 category = "dessert"
 cooked = 1030
 servings = [["portion", 150]]
@@ -521,7 +571,8 @@ ingredients = { flour = 250, butter = 120, mozzarella = 250, sugar = 250, pistac
 id = "lokum-sade"
 name = "Lokum, sade"
 detail = "Turkish delight without nuts"
-aliases = ["lokum", "turkish delight", "güllü lokum", "rose"]
+detail_fr = "Loukoum sans fruits à coque"
+aliases = ["lokum", "turkish delight", "güllü lokum", "rose", "loukoum"]
 category = "dessert"
 cooked = 1300
 servings = [["piece", 15]]
@@ -531,7 +582,8 @@ ingredients = { sugar = 1000, cornstarch = 150 }
 id = "lokum-fistikli"
 name = "Fıstıklı lokum"
 detail = "Turkish delight with pistachio"
-aliases = ["lokum", "turkish delight", "antep fıstıklı lokum"]
+detail_fr = "Loukoum à la pistache"
+aliases = ["lokum", "turkish delight", "antep fıstıklı lokum", "loukoum"]
 category = "dessert"
 cooked = 1550
 servings = [["piece", 15]]
@@ -541,7 +593,8 @@ ingredients = { sugar = 1000, cornstarch = 150, pistachio = 250 }
 id = "revani"
 name = "Revani"
 detail = "Semolina cake in syrup"
-aliases = ["ravani", "semolina cake", "basbousa", "irmik tatlısı"]
+detail_fr = "Gâteau de semoule au sirop"
+aliases = ["ravani", "semolina cake", "basbousa", "irmik tatlısı", "gâteau de semoule"]
 category = "dessert"
 cooked = 1500
 servings = [["slice", 120]]
@@ -551,8 +604,173 @@ ingredients = { semolina = 180, flour = 120, egg = 200, yogurt = 200, sunflower-
 id = "kadayif"
 name = "Cevizli kadayıf"
 detail = "Shredded pastry with walnut and syrup"
-aliases = ["kadayıf", "tel kadayıf", "kataifi", "kadaif"]
+detail_fr = "Cheveux d’ange aux noix et au sirop"
+aliases = ["kadayıf", "tel kadayıf", "kataifi", "kadaif", "kadaïf"]
 category = "dessert"
 cooked = 1610
 servings = [["piece", 80], ["portion of 2", 160]]
 ingredients = { flour = 420, butter = 200, walnut = 200, sugar = 500 }
+
+# ---------- International dishes without a suitable value in the public tables
+[[dish]]
+id = "ratatouille"
+name = "Ratatouille"
+detail = "Stewed eggplant, zucchini, pepper and tomato with olive oil"
+detail_fr = "Aubergine, courgette, poivron et tomate mijotés à l’huile d’olive"
+aliases = ["vegetable stew", "légumes du sud", "caponata", "vegetarian", "végétarien"]
+category = "side"
+cooked = 1150
+servings = [["portion", 200]]
+ingredients = { eggplant = 350, zucchini = 350, red-pepper = 200, tomato = 400, onion = 150, olive-oil = 50, garlic = 8 }
+
+[[dish]]
+id = "crepe"
+name = "Crêpe, plain"
+name_fr = "Crêpe nature"
+detail = "Thin pancake of flour, milk and egg, without filling"
+detail_fr = "Crêpe fine de farine, lait et œuf, sans garniture"
+aliases = ["crepe", "crêpes", "french pancake", "pancake", "galette"]
+category = "dessert"
+cooked = 800
+servings = [["piece", 55]]
+ingredients = { flour = 250, milk = 500, egg = 150, butter = 40 }
+
+[[dish]]
+id = "crepe-sugar"
+name = "Crêpe with sugar"
+name_fr = "Crêpe au sucre"
+detail = "Thin pancake with butter and sugar"
+detail_fr = "Crêpe fine au beurre et au sucre"
+aliases = ["crepe", "crêpe beurre sucre", "sweet pancake"]
+category = "dessert"
+cooked = 940
+servings = [["piece", 65]]
+ingredients = { flour = 250, milk = 500, egg = 150, butter = 80, sugar = 100 }
+
+[[dish]]
+id = "crepe-chocolate"
+name = "Crêpe with chocolate hazelnut spread"
+name_fr = "Crêpe à la pâte à tartiner"
+detail = "Thin pancake with chocolate hazelnut spread"
+detail_fr = "Crêpe fine à la pâte à tartiner chocolat noisettes"
+aliases = ["crepe", "crêpe nutella", "crêpe au chocolat", "chocolate crepe", "sweet pancake"]
+category = "dessert"
+cooked = 1100
+servings = [["piece", 75]]
+ingredients = { flour = 250, milk = 500, egg = 150, butter = 40, hazelnut-spread = 300 }
+
+[[dish]]
+id = "guacamole"
+name = "Guacamole"
+detail = "Mashed avocado with tomato, onion and lemon"
+detail_fr = "Purée d’avocat à la tomate, à l’oignon et au citron"
+aliases = ["avocado dip", "purée d’avocat", "vegetarian", "végétarien"]
+category = "side"
+cooked = 400
+servings = [["portion", 60], ["tbsp", 15]]
+ingredients = { avocado = 300, tomato = 60, onion = 25, lemon-juice = 15 }
+
+[[dish]]
+id = "poutine"
+name = "Poutine"
+detail = "Fries with fresh cheese curds and brown gravy"
+detail_fr = "Frites, fromage en grains et sauce brune"
+aliases = ["frites sauce fromage", "cheese fries", "cheese curds", "fromage en grains"]
+category = "main"
+cooked = 600
+servings = [["portion", 400], ["small portion", 250]]
+# Gravy as thickened broth; curds as fresh mozzarella-type cheese of similar composition.
+ingredients = { fries = 350, mozzarella = 120, flour = 10, butter = 10 }
+
+[[dish]]
+id = "croque-monsieur"
+name = "Croque-monsieur"
+detail = "Toasted sandwich with ham, cheese and white sauce"
+detail_fr = "Sandwich grillé au jambon, au fromage et à la béchamel"
+aliases = ["croque monsieur", "grilled ham and cheese", "toasted sandwich", "croque"]
+category = "sandwich"
+cooked = 190
+servings = [["piece", 190]]
+ingredients = { bread-white = 60, ham-cooked = 45, emmental = 45, butter = 8, milk = 40, flour = 3 }
+
+[[dish]]
+id = "grilled-cheese"
+name = "Grilled cheese sandwich"
+name_fr = "Sandwich au fromage grillé"
+detail = "White bread fried in butter with cheddar"
+detail_fr = "Pain de mie doré au beurre et au cheddar"
+aliases = ["grilled cheese", "cheese toastie", "toasted cheese"]
+category = "sandwich"
+cooked = 120
+servings = [["sandwich", 120]]
+ingredients = { bread-white = 60, cheddar = 50, butter = 14 }
+
+[[dish]]
+id = "club-sandwich"
+name = "Club sandwich"
+detail = "Toast with chicken, bacon, tomato, lettuce and mayonnaise"
+detail_fr = "Pain grillé, poulet, bacon, tomate, laitue et mayonnaise"
+aliases = ["club", "chicken sandwich", "sandwich au poulet", "blt"]
+category = "sandwich"
+cooked = 275
+servings = [["sandwich", 275]]
+ingredients = { bread-white = 84, chicken-breast-cooked = 80, bacon = 16, tomato = 50, lettuce = 20, mayonnaise = 25 }
+
+[[dish]]
+id = "caesar-salad"
+name = "Chicken Caesar salad"
+name_fr = "Salade César au poulet"
+detail = "Romaine lettuce with chicken, parmesan, croutons and dressing"
+detail_fr = "Laitue romaine, poulet, parmesan, croûtons et sauce"
+aliases = ["caesar salad", "salade caesar", "salad", "salade"]
+category = "main"
+cooked = 300
+servings = [["plate", 300]]
+ingredients = { lettuce = 130, chicken-breast-cooked = 90, caesar-dressing = 35, parmesan = 15, bread-crusty = 30 }
+
+[[dish]]
+id = "greek-salad"
+name = "Greek salad"
+name_fr = "Salade grecque"
+detail = "Tomato, cucumber, pepper, olives and feta with olive oil"
+detail_fr = "Tomate, concombre, poivron, olives et feta à l’huile d’olive"
+aliases = ["salad", "salade", "horiatiki", "feta salad", "vegetarian", "végétarien"]
+category = "side"
+cooked = 400
+servings = [["plate", 300], ["small plate", 150]]
+ingredients = { tomato = 150, cucumber = 100, green-pepper = 30, onion = 20, black-olives = 25, feta = 60, olive-oil = 15 }
+
+[[dish]]
+id = "nicoise-salad"
+name = "Niçoise salad"
+name_fr = "Salade niçoise"
+detail = "Tuna, egg, tomato, green beans, olives and olive oil"
+detail_fr = "Thon, œuf, tomate, haricots verts, olives et huile d’olive"
+aliases = ["nicoise", "salad", "salade", "tuna salad", "salade de thon"]
+category = "main"
+cooked = 350
+servings = [["plate", 350]]
+ingredients = { tuna = 70, egg-boiled = 50, tomato = 90, green-beans-cooked = 60, lettuce = 45, black-olives = 18, olive-oil = 17 }
+
+[[dish]]
+id = "paella"
+name = "Paella"
+detail = "Saffron rice with chicken, shrimp and mussels"
+detail_fr = "Riz au safran, poulet, crevettes et moules"
+aliases = ["paëlla", "spanish rice", "riz espagnol"]
+category = "main"
+cooked = 1500
+servings = [["plate", 350]]
+ingredients = { rice = 350, chicken-thigh = 350, shrimp-cooked = 150, mussels-wine = 150, red-pepper = 150, tomato = 150, peas = 80, onion = 100, olive-oil = 50 }
+
+[[dish]]
+id = "porridge"
+name = "Porridge with milk"
+name_fr = "Porridge au lait"
+detail = "Oats cooked in semi-skimmed milk, unsweetened"
+detail_fr = "Flocons d’avoine cuits au lait demi-écrémé, sans sucre"
+aliases = ["oatmeal", "oats", "gruau", "bouillie d’avoine", "avoine"]
+category = "grain"
+cooked = 280
+servings = [["bowl", 280]]
+ingredients = { oats = 50, milk-2 = 250 }

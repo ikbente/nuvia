@@ -3,32 +3,63 @@ import NuviaCore
 import SwiftData
 import SwiftUI
 
-/// Every food that can be picked: bundled library, the user's foods, and past one-off entries.
-/// Kept in memory and shared, so search never touches the database.
+/// Every food that can be picked: the user's foods and past one-off entries, the built-in
+/// library, and bundled products. Kept in memory and shared, so search never touches the database.
 @MainActor
 @Observable
 final class FoodCatalog {
     private(set) var userItems: [FoodItem] = []
     private var userByID: [String: FoodItem] = [:]
-    private var index = FoodCatalog.libraryIndex
+    /// Products the user already has as their own food, with any corrections.
+    private var ownProducts: Set<String> = []
+    private var userIndex = FoodSearchIndex([])
+    /// Thousands of foods, so it is built once, in the background. Nil until then.
+    private var libraryIndex: FoodSearchIndex?
 
-    private static let libraryIndex = FoodSearchIndex(FoodLibrary.foods.map(\.item))
+    private static var libraryIndexes: [LibraryLanguage: Task<FoodSearchIndex, Never>] = [:]
 
-    func update(_ items: [FoodItem]) {
+    /// Called once the catalog is on screen. Searching works before it finishes, with the user's
+    /// own foods only, and updates by itself afterwards.
+    func loadLibrary() async {
+        let language = L10n.language
+        let task = Self.libraryIndexes[language] ?? Task.detached(priority: .userInitiated) {
+            FoodSearchIndex(FoodLibrary.items(in: language) + ProductLibrary.items(in: language))
+        }
+        Self.libraryIndexes[language] = task
+        libraryIndex = await task.value
+    }
+
+    func update(_ items: [FoodItem], ownBarcodes: [String]) {
+        ownProducts = Set(ownBarcodes.map { Product.idPrefix + $0 })
         guard items != userItems else { return }
         userItems = items
         userByID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        index = FoodSearchIndex(items + FoodLibrary.foods.map(\.item))
+        userIndex = FoodSearchIndex(items)
     }
 
-    func item(_ id: String) -> FoodItem? { userByID[id] ?? FoodLibrary.food(id: id)?.item }
+    func item(_ id: String) -> FoodItem? {
+        userByID[id] ?? FoodLibrary.food(id: id)?.item ?? ProductLibrary.product(id: id, in: L10n.language)?.item
+    }
 
     func search(_ query: String, usage: [String: FoodUsage]) -> [FoodItem] {
-        index.search(query) { id in
+        FoodSearchIndex.search(query, in: [userIndex] + (libraryIndex.map { [$0] } ?? [])) { id in
             guard let used = usage[id] else { return 0 }
             return (used.isFavorite ? 12 : 0) + Double(min(used.useCount, 8))
         }
+        .filter { !ownProducts.contains($0.id) }
     }
+
+    /// `query` with misspelled words replaced by known ones, if there are any.
+    func corrected(_ query: String) -> String? { libraryIndex?.corrected(query) }
+}
+
+extension BuiltInFood {
+    /// The food in the language of the app.
+    var item: FoodItem { item(in: L10n.language) }
+}
+
+extension Product {
+    var item: FoodItem { item(popularity: 0) }
 }
 
 /// Keeps the catalog in step with the database. Attached once, at the root.
@@ -56,15 +87,18 @@ struct CatalogSync: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(catalog)
-            .onChange(of: items, initial: true) { _, items in catalog.update(items) }
+            .task { await catalog.loadLibrary() }
+            .onChange(of: items, initial: true) { _, items in
+                catalog.update(items, ownBarcodes: foods.compactMap(\.barcode))
+            }
     }
 }
 
 extension Food {
     var item: FoodItem {
         FoodItem(
-            id: key, source: .custom, name: name, detail: brand, basis: basis, facts: basisFacts,
-            servings: servings)
+            id: key, source: .custom, name: name, detail: brand, aliases: brand.isEmpty ? [] : [brand], basis: basis,
+            facts: basisFacts, servings: servings)
     }
 }
 

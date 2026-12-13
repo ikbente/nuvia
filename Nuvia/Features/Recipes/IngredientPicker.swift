@@ -68,7 +68,7 @@ struct IngredientPicker: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
-                    if FoodLibrary.food(id: item.id)?.kind != .ingredient, !item.detail.isEmpty {
+                    if !item.detail.isEmpty {
                         Text(item.detail)
                             .font(.footnote)
                             .foregroundStyle(.secondary)

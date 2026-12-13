@@ -94,8 +94,8 @@ struct EntryEditorView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(draft.name)
                             .font(.title2.weight(.semibold))
-                        if let key = draft.foodKey, FoodLibrary.food(id: key)?.kind == .dish {
-                            Text("Estimate based on a typical recipe")
+                        if let key = draft.foodKey, let food = FoodLibrary.food(id: key), food.isEstimate {
+                            Text(food.kind == .dish ? "Estimate based on a typical recipe" : "Average of similar products and recipes")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -179,18 +179,11 @@ struct EntryEditorView: View {
     }
 
     private func saveProduct(_ product: Product) throws -> Food {
-        if let existing = try context.food(barcode: product.barcode) {
-            existing.name = draft.trimmedName
-            existing.basis = draft.basis
-            existing.basisFacts = draft.facts
-            existing.servings = draft.servings
-            return existing
-        }
-        let food = Food(
-            name: draft.trimmedName, brand: product.brand, barcode: product.barcode,
-            isFromOpenFoodFacts: product.isFromOpenFoodFacts, basis: draft.basis, facts: draft.facts,
-            servings: draft.servings)
-        context.insert(food)
+        let food = try context.keep(product)
+        food.name = draft.trimmedName
+        food.basis = draft.basis
+        food.basisFacts = draft.facts
+        food.servings = draft.servings
         return food
     }
 
@@ -202,6 +195,22 @@ struct EntryEditorView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+extension ModelContext {
+    /// The user's own copy of a product, created on first use. It works offline from then on.
+    func keep(_ product: Product) throws -> Food {
+        if let existing = try food(barcode: product.barcode) {
+            if existing.imageURL == nil { existing.imageURL = product.imageURL?.absoluteString }
+            return existing
+        }
+        let food = Food(
+            name: product.name, brand: product.brand, barcode: product.barcode,
+            isFromOpenFoodFacts: product.isFromOpenFoodFacts, imageURL: product.imageURL?.absoluteString,
+            basis: product.basis, facts: product.facts, servings: product.serving.map { [$0] } ?? [])
+        insert(food)
+        return food
     }
 }
 

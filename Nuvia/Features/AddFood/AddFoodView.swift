@@ -40,7 +40,7 @@ struct AddFoodView: View {
     private enum OnlineSearch: Equatable {
         case idle
         case loading(String)
-        case results([Product])
+        case results([Product], corrected: String?)
         case failed(String)
     }
 
@@ -133,8 +133,8 @@ struct AddFoodView: View {
             Section("Favorites") { ForEach(favorites) { row($0, usage) } }
         }
         if recent.isEmpty && favorites.isEmpty {
-            Section("Turkish kitchen") {
-                ForEach(FoodLibrary.foods.filter { $0.kind == .dish }.prefix(12)) { row($0.item, usage) }
+            Section("Ideas") {
+                ForEach(request.meal.ideas.compactMap { catalog.item(FoodLibrary.idPrefix + $0) }) { row($0, usage) }
             }
         }
     }
@@ -170,13 +170,16 @@ struct AddFoodView: View {
         Section {
             switch online {
             case .idle:
-                Button("Search Packaged Foods Online", systemImage: "magnifyingglass") { startOnlineSearch() }
+                Button("Search Open Food Facts", systemImage: "magnifyingglass") { startOnlineSearch() }
             case .loading:
                 HStack(spacing: 12) {
                     ProgressView()
                     Text("Searching Open Food Facts…").foregroundStyle(.secondary)
                 }
-            case .results(let products):
+            case .results(let products, let corrected):
+                if let corrected {
+                    Text("Results for “\(corrected)”").font(.footnote).foregroundStyle(.secondary)
+                }
                 if products.isEmpty { Text("No packaged foods found").foregroundStyle(.secondary) }
                 ForEach(products) { product in
                     Button { path.append(.product(product)) } label: { ProductRow(product: product) }
@@ -187,9 +190,9 @@ struct AddFoodView: View {
                 Button("Try Again", systemImage: "arrow.clockwise") { startOnlineSearch() }
             }
         } header: {
-            Text("Packaged foods")
+            Text("More packaged foods")
         } footer: {
-            if case .results = online { Text("Data: Open Food Facts contributors, ODbL.") }
+            Text("Product data: Open Food Facts contributors, ODbL.")
         }
     }
 
@@ -201,8 +204,9 @@ struct AddFoodView: View {
     private func runOnlineSearch() async {
         guard case .loading(let text) = online else { return }
         do {
-            let results = try await ProductService.shared.search(text)
-            if online == .loading(text) { online = .results(results) }
+            let corrected = catalog.corrected(text)
+            let results = try await ProductService.shared.search(corrected ?? text, language: L10n.language)
+            if online == .loading(text) { online = .results(results, corrected: corrected) }
         } catch is CancellationError {
         } catch {
             if online == .loading(text) { online = .failed(error.localizedDescription) }
@@ -211,7 +215,7 @@ struct AddFoodView: View {
 
     private func row(_ item: FoodItem, _ usage: [String: FoodUsage]) -> some View {
         HStack(spacing: 4) {
-            Button { path.append(.entry(draft(item, usage))) } label: { FoodRow(item: item, usage: usage[item.id]) }
+            Button { path.append(route(item, usage)) } label: { FoodRow(item: item, usage: usage[item.id]) }
                 .buttonStyle(.plain)
             Button { quickAdd(item, usage) } label: {
                 Image(systemName: justAdded[item.id] == nil ? "plus.circle.fill" : "checkmark.circle.fill")
@@ -233,12 +237,38 @@ struct AddFoodView: View {
         EntryDraft(item: item, usage: usage[item.id], meal: request.meal, day: request.day)
     }
 
+    private func route(_ item: FoodItem, _ usage: [String: FoodUsage]) -> Route {
+        if let product = ProductLibrary.product(id: item.id, in: L10n.language) { return .product(product) }
+        return .entry(draft(item, usage))
+    }
+
     private func quickAdd(_ item: FoodItem, _ usage: [String: FoodUsage]) {
         do {
-            try context.log(draft(item, usage))
-            withAnimation { justAdded[item.id, default: 0] += 1 }
+            var draft = draft(item, usage)
+            if let product = ProductLibrary.product(id: item.id, in: L10n.language) {
+                draft.foodKey = try context.keep(product).key
+            }
+            try context.log(draft)
+            // A product is replaced in the list by the user's own copy, which keeps the checkmark.
+            withAnimation { justAdded[draft.foodKey ?? item.id, default: 0] += 1 }
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+}
+
+extension Meal {
+    /// Common foods offered before there is any history.
+    fileprivate var ideas: [String] {
+        switch self {
+        case .breakfast:
+            ["coffee", "croissant", "bread-crusty", "porridge", "yogurt", "egg-boiled", "menemen", "banana", "orange-juice"]
+        case .lunch:
+            ["sandwich-ham-butter", "caesar-salad", "mercimek-corbasi", "quiche-lorraine", "pasta-bolognese", "lahmacun", "greek-salad"]
+        case .dinner:
+            ["roast-chicken", "rice-cooked", "salmon-cooked", "pizza-margherita", "kofte-izgara", "ratatouille", "mashed-potatoes"]
+        case .snacks:
+            ["apple", "banana", "almond", "yogurt", "dark-chocolate", "cookie", "tea"]
         }
     }
 }

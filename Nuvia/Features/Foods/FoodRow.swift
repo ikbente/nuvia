@@ -50,24 +50,20 @@ struct FoodRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var isEstimate: Bool { FoodLibrary.food(id: item.id)?.kind == .dish }
+    private var isEstimate: Bool { FoodLibrary.food(id: item.id)?.isEstimate == true }
 
-    private var subtitle: String {
-        switch FoodLibrary.food(id: item.id)?.kind {
-        case .ingredient: ""
-        default: item.detail
-        }
-    }
+    private var subtitle: String { item.detail }
 }
 
 extension BuiltInFood.Category {
     var title: LocalizedStringKey {
         switch self {
         case .main: "Main dishes"
-        case .dough: "Pide, börek and mantı"
+        case .dough: "Pizza, pastries and dumplings"
+        case .sandwich: "Sandwiches and wraps"
         case .soup: "Soups"
         case .side: "Sides"
-        case .dessert: "Desserts"
+        case .dessert: "Desserts and pastries"
         case .grain: "Grains and pasta"
         case .bread: "Bread"
         case .legume: "Legumes"
@@ -77,7 +73,10 @@ extension BuiltInFood.Category {
         case .protein: "Meat, fish and eggs"
         case .nut: "Nuts and seeds"
         case .fat: "Oils and fats"
+        case .sauce: "Sauces and condiments"
         case .sweet: "Sweeteners and sweets"
+        case .snack: "Snacks"
+        case .drink: "Drinks"
         }
     }
 }

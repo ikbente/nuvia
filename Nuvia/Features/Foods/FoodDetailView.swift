@@ -22,16 +22,23 @@ struct FoodDetailView: View {
     init(item: FoodItem) {
         initialItem = item
         _unit = State(initialValue: item.defaultPortion.unit)
-        let id = item.id
-        _usages = Query(filter: #Predicate<FoodUsage> { $0.foodKey == id })
     }
 
     /// The current version, which changes while this screen is open if the food is edited.
-    private var item: FoodItem { catalog.item(initialItem.id) ?? initialItem }
+    private var item: FoodItem { food?.item ?? catalog.item(initialItem.id) ?? initialItem }
     private var builtIn: BuiltInFood? { FoodLibrary.food(id: item.id) }
-    private var food: Food? { foods.first { $0.key == item.id } }
+    private var food: Food? {
+        initialItem.source == .product
+            ? foods.first { Product.idPrefix + ($0.barcode ?? "") == initialItem.id }
+            : foods.first { $0.key == initialItem.id }
+    }
+    /// A bundled product the user has not added yet.
+    private var product: Product? {
+        food == nil ? ProductLibrary.product(id: initialItem.id, in: L10n.language) : nil
+    }
     private var recipe: Recipe? { recipes.first { $0.key == item.id } }
-    private var isFavorite: Bool { usages.first?.isFavorite ?? false }
+    private var usage: FoodUsage? { usages.first { $0.foodKey == item.id } }
+    private var isFavorite: Bool { usage?.isFavorite ?? false }
 
     /// 1 serving, or 100 of a plain measure.
     private var portion: Portion {
@@ -46,7 +53,7 @@ struct FoodDetailView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name)
                             .font(.title2.weight(.semibold))
-                        if !item.detail.isEmpty && builtIn?.kind != .ingredient {
+                        if !item.detail.isEmpty {
                             Text(item.detail)
                                 .foregroundStyle(.secondary)
                         }
@@ -71,7 +78,10 @@ struct FoodDetailView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(isFavorite ? "Remove Favorite" : "Favorite", systemImage: isFavorite ? "star.fill" : "star") {
-                    perform { try context.usage(for: item.id).isFavorite.toggle() }
+                    perform {
+                        let key = try product.map { try context.keep($0).key } ?? item.id
+                        try context.usage(for: key).isFavorite.toggle()
+                    }
                 }
                 .sensoryFeedback(.selection, trigger: isFavorite)
             }
@@ -79,12 +89,13 @@ struct FoodDetailView: View {
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Add to Diary") {
                 let request = AddFoodRequest(day: .today())
-                logDraft = EntryDraft(item: item, usage: usages.first, meal: request.meal, day: request.day)
+                logDraft = product.map { EntryDraft(product: $0, meal: request.meal, day: request.day) }
+                    ?? EntryDraft(item: item, usage: usage, meal: request.meal, day: request.day)
             }
         }
         .sheet(item: $logDraft) { draft in
             NavigationStack {
-                EntryEditorView(draft: draft, mode: .add) { logDraft = nil }
+                EntryEditorView(draft: draft, mode: .add, product: product) { logDraft = nil }
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Cancel", systemImage: "xmark") { logDraft = nil }.tint(.primary)
@@ -111,13 +122,19 @@ struct FoodDetailView: View {
             } header: {
                 Text("Estimated from this recipe")
             } footer: {
-                Text("Recipes differ between homes and restaurants, especially in oil, butter and meat, so treat these values as estimates. Ingredient values come from USDA FoodData Central; the finished weight is an assumption. Carbs exclude fibre.")
+                Text("Recipes differ between homes and restaurants, especially in oil, butter and meat, so treat these values as estimates. Ingredient values come from USDA FoodData Central and the Ciqual table; the finished weight is an assumption. Carbs exclude fibre.")
             }
         } else {
             Section("Source") {
-                Text("USDA FoodData Central: \(builtIn.item.detail). Carbs exclude fibre, as on European labels.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(builtIn.source == .ciqual ? "ANSES-Ciqual table 2020: \(builtIn.record ?? "")" : "USDA FoodData Central: \(builtIn.record ?? "")")
+                    if builtIn.isEstimate {
+                        Text("An average for this kind of dish, so treat it as an estimate.")
+                    }
+                    Text("Carbs exclude fibre, as on European labels.")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
         }
     }
@@ -171,6 +188,12 @@ struct FoodDetailView: View {
                         Text("Diary entries you already logged stay as they are.")
                     }
             }
+        } else if let product {
+            Section {
+                LabeledContent("Barcode", value: product.barcode)
+            } footer: {
+                Text("Based on data from Open Food Facts contributors, available under the Open Database License. Compare with the label.")
+            }
         } else if item.source == .builtIn {
             Section {
                 if let builtIn, builtIn.composition != nil {
@@ -185,7 +208,7 @@ struct FoodDetailView: View {
 
     private func delete(_ model: any PersistentModel) {
         perform {
-            for usage in usages { context.delete(usage) }
+            if let usage { context.delete(usage) }
             context.delete(model)
         }
         dismiss()

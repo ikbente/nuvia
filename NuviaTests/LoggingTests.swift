@@ -42,12 +42,30 @@ import Testing
         #expect(entry.dayKey == 20_261_212)
     }
 
-    @Test func catalogFindsUserFoodsAndLibrary() throws {
+    @Test func catalogFindsUserFoodsAndLibrary() async throws {
         let catalog = FoodCatalog()
         let food = Food(name: "Annemin böreği", basis: .per100g, facts: .zero)
-        catalog.update([food.item])
+        catalog.update([food.item], ownBarcodes: [])
         #expect(catalog.search("annemin boregi", usage: [:]).first?.id == food.key)
         #expect(catalog.item("builtin:cacik") != nil)
         #expect(catalog.item("custom:missing") == nil)
+
+        await catalog.loadLibrary()
+        let nutella = try #require(catalog.search("nutela", usage: [:]).first)
+        #expect(nutella.source == .product)
+        // Once kept, the user's own copy takes its place.
+        catalog.update([food.item], ownBarcodes: [String(nutella.id.dropFirst(Product.idPrefix.count))])
+        #expect(!catalog.search("nutella", usage: [:]).contains { $0.id == nutella.id })
+    }
+
+    @Test func keepsAProductOnce() throws {
+        let context = try Store.inMemory().mainContext
+        let product = try #require(ProductLibrary.product(barcode: "8000500082379", in: .english))
+        let first = try context.keep(product)
+        first.name = "My spread"
+        #expect(try context.keep(product).id == first.id)
+        #expect(first.name == "My spread", "corrections are not overwritten")
+        #expect(first.imageURL != nil)
+        #expect(first.isFromOpenFoodFacts)
     }
 }

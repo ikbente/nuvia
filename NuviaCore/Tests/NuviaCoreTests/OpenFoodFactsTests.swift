@@ -14,7 +14,7 @@ import Testing
         {"hits":[
         {"code":"4056489018353","brands":["xx:milbona"],"serving_quantity":250.0,"serving_quantity_unit":"ml",
         "nutrition_data_per":"100ml","nutriments":{"energy-kcal_100g":38.4,"fat_100g":1.92,"carbohydrates_100g":2.4,
-        "proteins_100g":2.4},"product_name":"Ayran"},
+        "proteins_100g":2.4,"fiber_100g":0.5},"product_name":"Ayran","unique_scans_n":50},
         {"code":"1","product_name":"No energy","nutriments":{}},
         {"code":"2","nutriments":{"energy-kcal_100g":10}},
         {"code":7,"product_name":"Unreadable code"},
@@ -38,8 +38,10 @@ import Testing
     }
 
     @Test func keepsOnlyUsableSearchResults() throws {
-        let results = try OpenFoodFacts.searchResults(from: search)
+        let results = try OpenFoodFacts.searchResults(from: search, query: "")
         #expect(results.map(\.name) == ["Ayran", "Only kJ"])
+        #expect(results[0].fiber == 0.5)
+        #expect(results[1].fiber == nil)
         #expect(results[0].basis == .per100ml)
         #expect(results[0].brand == "Milbona")
         #expect(results[1].calories == 100)
@@ -47,8 +49,35 @@ import Testing
         #expect(!results[1].isComplete)
     }
 
+    /// The real product used to come 21st, behind rarely scanned ones and other flavours.
+    @Test func ranksTheMeantProductFirst() throws {
+        func hit(_ code: String, _ name: String, _ brand: String, scans: Int) -> String {
+            """
+            {"code":"\(code)","product_name":"\(name)","product_name_fr":"\(name) FR","brands":["xx:\(brand)"],
+            "unique_scans_n":\(scans),"nutriments":{"energy-kcal_100g":500}}
+            """
+        }
+        let hits = [
+            hit("1", "Crêpes au Nutella", "x", scans: 3), hit("2", "Biscuits noisette", "Nutella", scans: 900),
+            hit("3", "Nutella", "Ferrero", scans: 4_000), hit("4", "Pâte à tartiner", "y", scans: 5_000),
+        ]
+        let data = Data("{\"hits\":[\(hits.joined(separator: ","))]}".utf8)
+        let results = try OpenFoodFacts.searchResults(from: data, query: "nutella", language: .french)
+        #expect(results.first?.name == "Nutella FR")
+        #expect(!results.contains { $0.barcode == "4" }, "does not mention the word")
+        #expect(try OpenFoodFacts.searchResults(from: data, query: "nutella").first?.name == "Nutella")
+    }
+
+    @Test func buildsImageAddresses() throws {
+        let small = try #require(URL(string: "https://images.openfoodfacts.org/images/products/301/front_en.4.200.jpg"))
+        #expect(Product.image(small, .large).absoluteString.hasSuffix("/301/front_en.4.400.jpg"))
+        #expect(Product.image(small, .small) == small)
+        let other = try #require(URL(string: "https://images.openfoodfacts.org/x.jpg"))
+        #expect(Product.image(other, .large) == other)
+    }
+
     @Test func throwsOnGarbage() {
-        #expect(throws: (any Error).self) { try OpenFoodFacts.searchResults(from: Data("<html>".utf8)) }
+        #expect(throws: (any Error).self) { try OpenFoodFacts.searchResults(from: Data("<html>".utf8), query: "") }
     }
 
     @Test func requestsCarryOnlyTheQuery() throws {
@@ -56,7 +85,7 @@ import Testing
         let url = try #require(request.url)
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         #expect(items.first { $0.name == "q" }?.value == "süt tam yağlı")
-        #expect(Set(items.map(\.name)) == ["q", "page_size", "fields"])
+        #expect(Set(items.map(\.name)) == ["q", "page_size", "fields", "langs", "sort_by"])
         #expect(request.value(forHTTPHeaderField: "User-Agent") == "Nuvia/1.0")
         #expect(OpenFoodFacts.productRequest(barcode: "3017620422003").url?.path.hasSuffix("/3017620422003.json") == true)
     }

@@ -12,15 +12,20 @@ public struct FoodItem: Identifiable, Hashable, Sendable {
     public let id: String
     public var source: Source
     public var name: String
-    /// English description, brand, or recipe summary.
+    /// Description, brand, or recipe summary.
     public var detail: String
     public var aliases: [String]
+    /// More text that can be searched but is not shown.
+    public var keywords: String
+    /// 0...1 among packaged products, to rank similar ones.
+    public var popularity: Double
     public var basis: NutritionBasis
     public var facts: NutritionFacts
     public var servings: [PortionUnit]
 
     public init(
         id: String, source: Source, name: String, detail: String = "", aliases: [String] = [],
+        keywords: String = "", popularity: Double = 0,
         basis: NutritionBasis, facts: NutritionFacts, servings: [PortionUnit] = []
     ) {
         self.id = id
@@ -28,6 +33,8 @@ public struct FoodItem: Identifiable, Hashable, Sendable {
         self.name = name
         self.detail = detail
         self.aliases = aliases
+        self.keywords = keywords
+        self.popularity = popularity
         self.basis = basis
         self.facts = facts
         self.servings = servings

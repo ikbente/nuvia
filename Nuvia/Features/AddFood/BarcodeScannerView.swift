@@ -131,7 +131,7 @@ struct BarcodeScannerView: View {
         do {
             if let food = try context.food(barcode: barcode) {
                 onResult(.own(food.item))
-            } else if let product = try await ProductService.shared.product(barcode: barcode) {
+            } else if let product = try await ProductService.shared.product(barcode: barcode, language: L10n.language) {
                 onResult(.product(product))
             } else {
                 phase = .notFound(barcode)

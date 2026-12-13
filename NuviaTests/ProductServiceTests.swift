@@ -47,6 +47,17 @@ final class StubProtocol: URLProtocol {
         #expect(StubProtocol.count == 1)
     }
 
+    @Test func answersOfflineFromSearchCacheAndBundle() async throws {
+        let hits = Data("""
+            {"hits":[{"code":"1","product_name":"Ayran","nutriments":{"energy-kcal_100g":38}}]}
+            """.utf8)
+        StubProtocol.respond = { _ in (200, hits) }
+        #expect(try await makeService().search("ayran").count == 1)
+        StubProtocol.respond = { _ in throw URLError(.notConnectedToInternet) }
+        #expect(try await makeService().search("Ayran").count == 1)
+        #expect(try await makeService().product(barcode: "8000500082379")?.name.contains("Nutella") == true)
+    }
+
     @Test func reportsUnknownAndOffline() async throws {
         StubProtocol.respond = { _ in (404, Data("{\"status\":0}".utf8)) }
         #expect(try await makeService().product(barcode: "96385074") == nil)

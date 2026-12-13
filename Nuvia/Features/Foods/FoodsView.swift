@@ -67,7 +67,7 @@ struct FoodsView: View {
                 Button("Create Your First Food", systemImage: "plus") { newFood = .create }
             }
         }
-        Section("Turkish kitchen") { categories(BuiltInFood.Category.dishes) }
+        Section("Dishes") { categories(BuiltInFood.Category.dishes) }
         Section("Basic foods") { categories(BuiltInFood.Category.ingredients) }
     }
 
@@ -102,7 +102,9 @@ private struct CategoryView: View {
     var body: some View {
         List {
             FoodLinks(
-                items: FoodLibrary.foods.filter { $0.category == category }.map(\.item), usage: usages.byKey)
+                items: FoodLibrary.foods.filter { $0.category == category }.map(\.item)
+                    .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending },
+                usage: usages.byKey)
         }
         .scrollContentBackground(.hidden)
         .background(Color.page)

@@ -1,0 +1,408 @@
+# Foods with values from a public table. `usda:` = USDA FoodData Central (SR Legacy), `ciqual:` = ANSES-Ciqual 2020.
+# Run extract_food_values.py after adding a source number, then build_food_db.py.
+# id	source	category	English name	French name	aliases in any language (; separated)	servings (label=grams; ...)
+# ---------- Basic foods
+flour	usda:169761	grain	Wheat flour	Farine de blé	un;buğday unu;all-purpose flour;farine	tbsp=8;cup=125
+whole-wheat-flour	usda:168893	grain	Whole wheat flour	Farine de blé complète	tam buğday unu;farine complète	tbsp=8;cup=120
+semolina	usda:168933	grain	Semolina, dry	Semoule de blé, sèche	irmik;semoule	tbsp=11;cup=167
+bulgur	usda:170688	grain	Bulgur, dry	Boulgour, sec	bulgur wheat;boulghour	tbsp=10;cup=140
+bulgur-cooked	usda:170287	grain	Bulgur, cooked plain	Boulgour, cuit nature	haşlanmış bulgur;boulghour	cup=182
+rice	usda:169760	grain	White rice, dry	Riz blanc, cru	pirinç;baldo;osmancık;riz	tbsp=13;cup=195
+rice-cooked	usda:168930	grain	White rice, cooked plain	Riz blanc, cuit nature	haşlanmış pirinç;riz	cup=186
+pasta	usda:168927	grain	Pasta, dry	Pâtes, crues	makarna;erişte;şehriye;orzo;spaghetti;noodles;pâtes;spaghettis;nouilles	plate=80
+pasta-cooked	usda:168928	grain	Pasta, cooked plain	Pâtes, cuites nature	haşlanmış makarna;spaghetti;pâtes;spaghettis;nouilles	plate=220
+oats	usda:172989	grain	Rolled oats, dry	Flocons d’avoine	yulaf ezmesi;oatmeal;porridge;avoine;gruau;bouillie	tbsp=8;cup=80
+cornstarch	usda:169698	grain	Starch	Amidon de maïs	nişasta;corn starch;cornflour;maïzena;fécule	tbsp=8
+breadcrumbs	usda:174928	grain	Breadcrumbs, dry	Chapelure	galeta unu;panure	tbsp=7
+bread-white	usda:174924	bread	White bread	Pain de mie blanc	beyaz ekmek;ekmek;toast;pain blanc;toast	slice=28
+bread-crusty	usda:172675	bread	Crusty white bread	Pain blanc croustillant	somun ekmek;ekmek;french bread;pain;miche	slice=35;quarter loaf=65
+bread-whole-wheat	usda:172688	bread	Whole wheat bread	Pain complet	tam buğday ekmeği;kepekli ekmek;pain de blé entier	slice=32
+pita	usda:174915	bread	Pita bread	Pain pita	pide ekmeği;gobit;lavaş;pita	piece=60
+phyllo	usda:172791	bread	Phyllo dough	Pâte filo	yufka;filo;feuille de brick;pâte phyllo	sheet=19
+red-lentils	usda:174284	legume	Red lentils, dry	Lentilles corail, sèches	kırmızı mercimek;lentilles rouges	tbsp=12;cup=192
+green-lentils	usda:172420	legume	Green lentils, dry	Lentilles vertes, sèches	yeşil mercimek;lentilles	tbsp=12;cup=192
+lentils-cooked	usda:172421	legume	Lentils, cooked plain	Lentilles, cuites nature	haşlanmış mercimek;lentilles	cup=198
+white-beans	usda:175202	legume	White beans, dry	Haricots blancs, secs	kuru fasulye;haricot;haricots blancs;cocos	cup=202
+chickpeas	usda:173756	legume	Chickpeas, dry	Pois chiches, secs	nohut;garbanzo;pois chiches	cup=200
+chickpeas-cooked	usda:173757	legume	Chickpeas, cooked plain	Pois chiches, cuits nature	haşlanmış nohut;garbanzo;pois chiches	cup=164
+kidney-beans-cooked	usda:173740	legume	Kidney beans, cooked plain	Haricots rouges, cuits nature	barbunya;haşlanmış fasulye;haricots rouges	cup=177
+olive-oil	usda:171413	fat	Olive oil	Huile d’olive	zeytinyağı;huile	tsp=4.5;tbsp=13.5
+sunflower-oil	usda:171025	fat	Sunflower oil	Huile de tournesol	ayçiçek yağı;vegetable oil;sıvı yağ;huile;huile végétale	tsp=4.5;tbsp=13.6
+butter	usda:173430	fat	Butter	Beurre	tereyağı;tereyagi;beurre doux	tsp=5;tbsp=14
+mayonnaise	usda:171009	fat	Mayonnaise	Mayonnaise	mayonez;mayo	tbsp=14
+onion	usda:170000	vegetable	Onion	Oignon	soğan;oignons	medium=110
+garlic	usda:169230	vegetable	Garlic	Ail	sarımsak;gousse d’ail	clove=3
+tomato	usda:170457	vegetable	Tomato	Tomate	domates;tomates	medium=123
+tomato-paste	usda:170459	vegetable	Tomato paste	Concentré de tomate	domates salçası;salça;biber salçası;pâte de tomate	tbsp=16
+green-pepper	usda:170427	vegetable	Green pepper	Poivron vert	yeşil biber;sivri biber;çarliston;piment vert	medium=119
+red-pepper	usda:170108	vegetable	Red pepper	Poivron rouge	kırmızı biber;kapya;piment rouge	medium=119
+eggplant	usda:169228	vegetable	Eggplant	Aubergine	patlıcan;aubergine;aubergines	medium=300
+zucchini	usda:169291	vegetable	Zucchini	Courgette	kabak;courgette;courgettes	medium=196
+spinach	usda:168462	vegetable	Spinach	Épinards	ıspanak;épinards crus	cup=30
+leek	usda:169246	vegetable	Leek	Poireau	pırasa;poireaux	medium=89
+cabbage	usda:169975	vegetable	White cabbage	Chou blanc	beyaz lahana;kapuska;chou	cup=89
+grape-leaves	usda:169393	vegetable	Vine leaves in brine	Feuilles de vigne en saumure	asma yaprağı;yaprak;grape leaves;feuilles de vigne	leaf=4
+green-beans	usda:169961	vegetable	Green beans	Haricots verts, crus	taze fasulye;haricots verts	cup=100
+okra	usda:169260	vegetable	Okra	Gombo	bamya;gombos	cup=100
+peas	usda:170419	vegetable	Green peas	Petits pois	bezelye;pois verts	cup=145
+carrot	usda:170393	vegetable	Carrot	Carotte	havuç;carottes	medium=61
+potato	usda:170026	vegetable	Potato, raw	Pomme de terre, crue	patates;patate	medium=213
+potato-boiled	usda:170438	vegetable	Potato, boiled	Pomme de terre, à l’eau	haşlanmış patates;patate;pommes vapeur	medium=136
+cucumber	usda:168409	vegetable	Cucumber	Concombre	salatalık;hıyar;concombres	medium=200
+lettuce	usda:169247	vegetable	Romaine lettuce	Laitue romaine	marul;salad;salade;laitue	cup=47
+mushroom	usda:169251	vegetable	Mushrooms	Champignons	mantar;champignons de Paris	cup=70
+broccoli	usda:170379	vegetable	Broccoli	Brocoli	brokoli;brocolis	cup=91
+cauliflower	usda:169986	vegetable	Cauliflower	Chou-fleur	karnabahar;choux-fleurs	cup=107
+parsley	usda:170416	vegetable	Parsley	Persil	maydanoz;persil frais	tbsp=4
+dill	usda:172233	vegetable	Dill	Aneth	dereotu;aneth frais	tbsp=2
+dried-mint	usda:172239	vegetable	Mint, dried	Menthe séchée	nane;kuru nane;menthe	tsp=0.5
+black-olives	usda:169094	vegetable	Black olives	Olives noires	siyah zeytin;olives	piece=3.2
+green-olives	usda:169096	vegetable	Green olives	Olives vertes	yeşil zeytin;olives	piece=3
+apple	usda:171688	fruit	Apple	Pomme	elma;pommes	medium=182
+banana	usda:173944	fruit	Banana	Banane	muz;bananes	medium=118
+orange	usda:169097	fruit	Orange	Orange	portakal;oranges	medium=131
+mandarin	usda:169105	fruit	Mandarin	Mandarine	mandalina;tangerine;clémentine	medium=88
+pear	usda:169118	fruit	Pear	Poire	armut;poires	medium=178
+peach	usda:169928	fruit	Peach	Pêche	şeftali;pêches	medium=150
+grapes	usda:174683	fruit	Grapes	Raisin	üzüm;raisins	cup=151
+strawberry	usda:167762	fruit	Strawberries	Fraises	çilek;fraise	cup=144
+cherry	usda:171719	fruit	Cherries	Cerises	kiraz;cerise	cup=138
+watermelon	usda:167765	fruit	Watermelon	Pastèque	karpuz;melon d’eau	slice=280
+pomegranate	usda:169134	fruit	Pomegranate seeds	Graines de grenade	nar;grenade	cup=174
+kiwi	usda:168153	fruit	Kiwi	Kiwi	kivi;kiwis	piece=69
+avocado	usda:171705	fruit	Avocado	Avocat	avokado;avocats	half=100
+lemon-juice	usda:167747	fruit	Lemon juice	Jus de citron	limon suyu;citron pressé	tbsp=15
+raisins	usda:168164	fruit	Raisins	Raisins secs	kuru üzüm;raisins	tbsp=9
+currants	usda:171724	fruit	Currants, dried	Raisins de Corinthe	kuş üzümü;raisins secs	tbsp=9
+dried-figs	usda:174665	fruit	Figs, dried	Figues sèches	kuru incir;figues séchées	piece=8
+dried-apricots	usda:173941	fruit	Apricots, dried	Abricots secs	kuru kayısı;abricots séchés	piece=7
+dates	usda:168191	fruit	Dates	Dattes	hurma;datte	piece=24
+milk	usda:171265	dairy	Whole milk	Lait entier	süt;tam yağlı süt;lait	cup=244
+milk-2	usda:171267	dairy	Semi-skimmed milk	Lait demi-écrémé	yarım yağlı süt;2% milk;lait;lait 2 %	cup=244
+yogurt	usda:171284	dairy	Yogurt, whole milk	Yaourt nature, lait entier	yoğurt;yogurt;yaourt;yogourt	bowl=200;tbsp=15
+strained-yogurt	usda:171304	dairy	Strained yogurt, whole milk	Yaourt grec, lait entier	süzme yoğurt;greek yogurt;yaourt à la grecque;yogourt grec	bowl=200;tbsp=18
+white-cheese	usda:173420	dairy	White cheese (as feta)	Fromage en saumure (type feta)	beyaz peynir;feta	slice=30
+kasar	usda:171241	dairy	Kaşar (as gouda)	Kaşar (type gouda)	kaşar peyniri;gouda;yellow cheese;gouda;fromage jaune	slice=25
+mozzarella	usda:170846	dairy	Mozzarella, low moisture	Mozzarella, peu humide	mozarella;künefe peyniri;mozzarella	slice=28
+cream-cheese	usda:173418	dairy	Cream cheese	Fromage frais à tartiner	krem peynir;labne;fromage à la crème	tbsp=14.5
+cream	usda:170859	dairy	Whipping cream	Crème entière liquide	krema;kaymak;crème fleurette;crème à fouetter	tbsp=15
+egg	usda:171287	protein	Egg	Œuf	yumurta;œufs	medium=44;large=50
+beef-mince	usda:174036	protein	Minced beef 20% fat, raw	Bœuf haché 20 % MG, cru	dana kıyma;kıyma;ground beef;steak haché;viande hachée	portion=125
+beef-mince-lean	usda:174030	protein	Minced beef 10% fat, raw	Bœuf haché 10 % MG, cru	yağsız kıyma;lean ground beef;steak haché maigre;viande hachée	portion=125
+beef-cubes	usda:170810	protein	Beef cubes, raw	Bœuf en cubes, cru	kuşbaşı;dana kuşbaşı;stewing beef;bœuf à braiser	portion=125
+lamb-mince	usda:174370	protein	Minced lamb, raw	Agneau haché, cru	kuzu kıyma;ground lamb;viande hachée d’agneau	portion=125
+lamb-leg	usda:174313	protein	Lamb leg, lean, raw	Gigot d’agneau maigre, cru	kuzu but;kuzu kuşbaşı;gigot;agneau	portion=125
+chicken-breast	usda:171077	protein	Chicken breast, raw	Blanc de poulet, cru	tavuk göğsü;tavuk;filet de poulet;poitrine de poulet	portion=150
+chicken-thigh	usda:173627	protein	Chicken thigh without skin, raw	Haut de cuisse de poulet sans peau, cru	tavuk but;cuisse de poulet	portion=125
+egg-boiled	usda:173424	protein	Egg, boiled	Œuf dur	haşlanmış yumurta;œuf à la coque;œuf mollet	medium=44;large=50
+egg-fried	usda:173423	protein	Egg, fried	Œuf au plat	sahanda yumurta;œuf sur le plat;œuf frit	piece=46
+beef-mince-cooked	usda:171798	protein	Minced beef patty, cooked	Steak haché, cuit	burger;hamburger köftesi;galette de bœuf;steak haché	patty=85
+chicken-breast-cooked	usda:171477	protein	Chicken breast, cooked	Blanc de poulet, cuit	ızgara tavuk göğsü;tavuk;grilled chicken;filet de poulet grillé;poitrine de poulet	portion=120
+salmon-cooked	usda:175168	protein	Salmon, cooked	Saumon, cuit	ızgara somon;pavé de saumon	fillet=110
+salmon	usda:175167	protein	Salmon, raw	Saumon, cru	somon;pavé de saumon	fillet=125
+sea-bass	usda:175142	protein	Sea bass, raw	Bar, cru	levrek;fish;balık;loup de mer;poisson	fillet=125
+tuna	usda:173709	protein	Tuna in water, drained	Thon au naturel, égoutté	ton balığı;thon en boîte	can=112
+walnut	usda:170187	nut	Walnuts	Noix	ceviz;cerneaux de noix	handful=30
+pistachio	usda:170184	nut	Pistachios	Pistaches	antep fıstığı;fıstık;pistache	handful=30
+hazelnut	usda:170581	nut	Hazelnuts	Noisettes	fındık;noisette	handful=30
+almond	usda:170567	nut	Almonds	Amandes	badem;amande	handful=30
+pine-nuts	usda:170591	nut	Pine nuts	Pignons de pin	dolmalık fıstık;çam fıstığı;pignons	tbsp=9
+tahini	usda:170189	nut	Tahini	Tahin	tahin;purée de sésame	tbsp=15
+peanut-butter	usda:174266	nut	Peanut butter	Beurre de cacahuète	fıstık ezmesi;beurre d’arachide	tbsp=16
+sesame	usda:170150	nut	Sesame seeds	Graines de sésame	susam;sésame	tbsp=9
+sugar	usda:169655	sweet	Sugar	Sucre	şeker;toz şeker;sucre blanc;sucre en poudre	tsp=4;tbsp=12.5
+honey	usda:169640	sweet	Honey	Miel	bal;miel liquide	tbsp=21
+jam	usda:169641	sweet	Jam	Confiture	reçel;confiture de fraises	tbsp=20
+milk-chocolate	usda:167587	sweet	Milk chocolate	Chocolat au lait	sütlü çikolata;çikolata;chocolat;tablette de chocolat	square=7
+# ---------- Prepared dishes (average values)
+quiche-lorraine	ciqual:25405	dough	Quiche Lorraine	Quiche lorraine	quiche;bacon quiche	slice=150
+pizza-margherita	ciqual:25404	dough	Margherita pizza	Pizza margherita	pizza;cheese pizza;pizza fromage	slice=110;whole pizza=400
+pizza-ham	ciqual:25435	dough	Pizza with ham and cheese	Pizza jambon fromage	pizza;pizza reine;regina	slice=115;whole pizza=420
+pizza-pepperoni	usda:173280	dough	Pepperoni pizza	Pizza pepperoni	pizza;pizza peperoni	slice=100;whole pizza=800
+pizza-chicken	ciqual:26272	dough	Chicken pizza	Pizza au poulet	pizza	slice=115;whole pizza=420
+lasagna	ciqual:25081	main	Lasagne bolognese	Lasagnes à la bolognaise	lasagna;lasagne;lasagnes	portion=300
+pasta-bolognese	ciqual:25085	main	Pasta bolognese	Pâtes à la bolognaise	spaghetti bolognese;spag bol;spaghetti bolognaise	plate=300
+pasta-carbonara	ciqual:25135	main	Pasta carbonara	Pâtes à la carbonara	spaghetti carbonara	plate=300
+mac-and-cheese	usda:173342	main	Macaroni and cheese	Macaroni au fromage	mac and cheese;kraft dinner;gratin de macaronis	portion=200
+ravioli	ciqual:25019	main	Ravioli with meat in tomato sauce	Raviolis à la viande, sauce tomate	ravioli;raviolis	plate=300
+gnocchi	ciqual:25579	main	Gnocchi, cooked	Gnocchis, cuits	gnocchi;gnocchis	plate=200
+risotto	ciqual:25189	main	Cheese risotto	Risotto au fromage	risotto	plate=300
+beef-burgundy	ciqual:25033	main	Beef bourguignon	Bœuf bourguignon	beef burgundy;beef stew;boeuf bourguignon	portion=300
+beef-carrots	ciqual:25065	main	Beef stew with carrots	Bœuf aux carottes	beef stew;ragoût de bœuf	portion=300
+blanquette	ciqual:25001	main	Veal blanquette	Blanquette de veau	veal stew;veau;ragoût de veau	portion=300
+coq-au-vin	ciqual:25121	main	Coq au vin	Coq au vin	chicken in red wine;poulet au vin	portion=250
+shepherds-pie	ciqual:25009	main	Shepherd’s pie	Hachis parmentier	cottage pie;pâté chinois;parmentier	portion=300
+duck-parmentier	ciqual:25195	main	Duck shepherd’s pie	Parmentier de canard	duck pie;hachis parmentier de canard	portion=300
+choucroute	ciqual:25003	main	Sauerkraut with sausage and pork	Choucroute garnie	choucroute;sauerkraut	plate=450
+tartiflette	ciqual:25137	main	Tartiflette	Tartiflette	potato bacon cheese bake;reblochon	portion=300
+fondue	ciqual:25509	main	Cheese fondue	Fondue savoyarde	fondue;fondue suisse;swiss fondue	portion=250
+moussaka	ciqual:25123	main	Moussaka	Moussaka	greek eggplant bake	portion=300
+stuffed-tomatoes	ciqual:25103	main	Stuffed tomatoes	Tomates farcies	tomates farcies;farcis	piece=150
+cordon-bleu	ciqual:25089	main	Cordon bleu	Cordon bleu	escalope cordon bleu;veal cordon bleu	piece=125
+basque-chicken	ciqual:25190	main	Basque chicken	Poulet basquaise	poulet basquaise;chicken with peppers	portion=250
+chicken-curry	ciqual:25174	main	Chicken curry with coconut milk	Poulet au curry et lait de coco	curry;poulet curry;thai curry	portion=250
+couscous-meat	ciqual:25152	main	Couscous with meat and vegetables	Couscous à la viande et aux légumes	couscous royal;couscous garni	plate=400
+chili-con-carne	ciqual:25111	main	Chili con carne	Chili con carne	chili;chilli	bowl=300
+fajitas	ciqual:25460	main	Fajitas	Fajitas	chicken fajita;tex-mex	piece=150
+chop-suey	ciqual:25205	main	Chop suey	Chop suey	chinese stir fry;sauté de légumes au porc	portion=250
+omelette-herbs	ciqual:22509	main	Omelette with herbs	Omelette aux fines herbes	omelette;omelet	omelette=120
+omelette-cheese	ciqual:22506	main	Cheese omelette	Omelette au fromage	omelette;omelet	omelette=140
+scrambled-eggs	ciqual:22502	main	Scrambled eggs	Œufs brouillés	eggs;œufs	portion=120
+roast-chicken	ciqual:36005	main	Roast chicken with skin	Poulet rôti, avec peau	cuisse de poulet;chicken leg;chicken thigh	portion=150
+chicken-nuggets	ciqual:36027	main	Chicken nuggets	Nuggets de poulet	croquettes de poulet;nuggets	piece=18;portion of 6=108
+fried-chicken	usda:170737	main	Fried chicken, breaded	Poulet frit, pané	popcorn chicken;kfc;poulet croustillant	portion=115
+pulled-pork	usda:173344	main	Pulled pork in barbecue sauce	Porc effiloché, sauce barbecue	pulled pork;porc effiloché	portion=150
+fish-breaded	ciqual:26030	main	Breaded fish, fried	Poisson pané, frit	fish and chips;fish sticks;bâtonnets de poisson	portion=100
+sushi	ciqual:25456	main	Sushi and maki	Sushis et makis	sushi;maki;sashimi	piece=25;plate of 8=200
+mussels-wine	ciqual:10082	main	Mussels in white wine	Moules marinières	moules;moules-frites;mussels	plate=300
+falafel	ciqual:25571	main	Falafel	Falafels	falafel;pois chiches	piece=20
+hot-dog	ciqual:25403	sandwich	Hot dog	Hot-dog	hotdog;roteux	piece=130
+hamburger	ciqual:25413	sandwich	Hamburger	Hamburger	burger	piece=110
+cheeseburger	ciqual:25414	sandwich	Cheeseburger	Cheeseburger	burger;hamburger au fromage	piece=125
+burrito	usda:173335	sandwich	Beef and bean burrito	Burrito au bœuf et haricots	burrito;tex-mex	piece=200
+quesadilla	usda:169035	sandwich	Cheese quesadilla	Quesadilla au fromage	quesadilla	piece=180
+sandwich-ham-butter	ciqual:25517	sandwich	Ham and butter baguette	Jambon-beurre	sandwich jambon beurre;ham sandwich;parisien	sandwich=200
+sandwich-ham-cheese	ciqual:25521	sandwich	Ham and cheese baguette	Sandwich jambon emmental	sandwich jambon fromage;ham sandwich;ham and cheese	sandwich=210
+sandwich-chicken	ciqual:25476	sandwich	Chicken sandwich	Sandwich au poulet	chicken sandwich;sandwich poulet crudités	sandwich=220
+sandwich-tuna	ciqual:25490	sandwich	Tuna baguette with salad	Sandwich thon crudités	tuna sandwich;sandwich au thon	sandwich=230
+sandwich-salmon	ciqual:25488	sandwich	Smoked salmon sandwich	Sandwich au saumon fumé	salmon sandwich	sandwich=170
+croque-madame	ciqual:25542	sandwich	Croque-madame	Croque-madame	toasted ham and cheese with egg;croque monsieur	piece=200
+panini	ciqual:25434	sandwich	Panini with ham and mozzarella	Panini jambon cru mozzarella	panini;toasted sandwich	piece=200
+kebab-pita	ciqual:25428	sandwich	Kebab in pita bread	Kebab dans un pain pita	sandwich kebab;döner;grec;gyros	sandwich=300
+samosa	ciqual:25108	dough	Samosa	Samoussa	samosa;samossa	piece=50
+nem	ciqual:25420	dough	Fried egg roll	Nem, pâté impérial	nem;nems;egg roll;rouleau impérial;fried spring roll	piece=50
+dumplings	ciqual:25169	dough	Chinese dumplings	Raviolis chinois	gyoza;dim sum;dumpling;bouchées vapeur	piece=20;plate of 8=160
+spring-roll	ciqual:25419	dough	Fresh spring roll	Rouleau de printemps	spring roll;summer roll;rouleau;vietnamese roll	piece=70
+crepe-ham-cheese	ciqual:25410	dough	Crêpe with ham and cheese	Crêpe jambon fromage	crepe;galette;galette de sarrasin;crêpe salée	piece=150
+savoury-cake	ciqual:7814	dough	Savoury loaf cake	Cake salé	cake salé;cake olives jambon	slice=50
+cheese-souffle	ciqual:25020	main	Cheese soufflé	Soufflé au fromage	souffle	portion=150
+soup-onion	ciqual:25910	soup	Onion soup	Soupe à l’oignon	soupe à l’oignon gratinée;french onion soup	bowl=250
+soup-tomato	ciqual:25914	soup	Tomato soup	Soupe à la tomate	velouté de tomate;potage	bowl=250
+soup-pumpkin	ciqual:25945	soup	Pumpkin soup	Soupe au potiron	velouté de potiron;soupe à la citrouille;potage	bowl=250
+soup-vegetable	ciqual:25969	soup	Vegetable soup	Soupe de légumes	potage;soupe;velouté de légumes	bowl=250
+soup-chicken	ciqual:25908	soup	Chicken noodle soup	Soupe poulet vermicelles	chicken soup;soupe poulet et nouilles;bouillon	bowl=250
+soup-mushroom	ciqual:25912	soup	Mushroom soup	Velouté de champignons	cream of mushroom;crème de champignons;potage	bowl=250
+soup-miso	ciqual:25972	soup	Miso soup	Soupe miso	miso	bowl=200
+gazpacho	ciqual:25967	soup	Gazpacho	Gaspacho	cold tomato soup;gazpacho	bowl=250
+fries	ciqual:4032	side	French fries	Frites	chips;pommes frites;patates frites;fries	portion=130;large portion=180
+mashed-potatoes	ciqual:4047	side	Mashed potatoes	Purée de pommes de terre	purée;patates pilées;mash	portion=200
+potato-gratin	usda:170442	side	Potato gratin	Gratin dauphinois	gratin de pommes de terre;scalloped potatoes;au gratin	portion=200
+hash-browns	usda:169025	side	Hash browns	Galettes de pommes de terre râpées	rösti;roesti;pommes de terre rissolées	portion=100
+fried-rice	ciqual:25088	side	Fried rice	Riz cantonais	riz frit;egg fried rice;cantonese rice	portion=200
+coleslaw	ciqual:26259	side	Coleslaw	Salade de chou (coleslaw)	salade de chou;cole slaw	portion=100
+potato-salad	usda:169269	side	Potato salad	Salade de pommes de terre	piémontaise;salade de patates	portion=150
+tabbouleh	ciqual:25608	side	Tabbouleh	Taboulé	taboulé;tabouleh;couscous salad	portion=150
+hummus	usda:174289	side	Hummus	Houmous	hoummous;houmos;chickpea dip;pois chiches	tbsp=15;portion=50
+onion-rings	usda:169840	side	Onion rings	Rondelles d’oignon frites	rondelles d’oignon;beignets d’oignon	portion=85
+# ---------- Desserts and pastries
+tiramisu	ciqual:19698	dessert	Tiramisu	Tiramisu	coffee dessert	portion=100
+chocolate-mousse	ciqual:39210	dessert	Chocolate mousse	Mousse au chocolat	mousse	portion=80
+creme-brulee	ciqual:39213	dessert	Crème brûlée	Crème brûlée	creme brulee;crème caramélisée	portion=100
+creme-caramel	ciqual:39209	dessert	Crème caramel	Crème caramel	flan;flan caramel;custard;creme caramel	portion=100
+apple-pie	usda:175012	dessert	Apple pie	Tarte aux pommes à l’américaine	tarte aux pommes;apple tart	slice=155
+pumpkin-pie	usda:172788	dessert	Pumpkin pie	Tarte à la citrouille	tarte au potiron	slice=155
+pecan-pie	usda:172786	dessert	Pecan pie	Tarte aux pacanes	tarte aux noix de pécan	slice=122
+chocolate-fondant	ciqual:39234	dessert	Molten chocolate cake	Moelleux au chocolat	fondant au chocolat;lava cake;gâteau au chocolat;chocolate cake	piece=90
+brownie	ciqual:23032	dessert	Brownie	Brownie	brownies;gâteau au chocolat;chocolate cake	piece=50
+cookie	usda:174954	dessert	Chocolate chip cookie	Cookie aux pépites de chocolat	cookies;biscuit aux pépites de chocolat	piece=20;large cookie=60
+donut	ciqual:23880	dessert	Doughnut	Beignet	donut;beigne;beignet;doughnut	piece=60
+donut-jam	ciqual:23881	dessert	Jam doughnut	Beignet à la confiture	donut;boule de berlin;beignet fourré	piece=75
+muffin-blueberry	usda:172767	dessert	Blueberry muffin	Muffin aux myrtilles	muffin aux bleuets;muffin	piece=110
+cheesecake	ciqual:19689	dessert	Cheesecake	Cheesecake	gâteau au fromage	slice=110
+ice-cream	usda:167575	dessert	Vanilla ice cream	Glace à la vanille	crème glacée;ice cream;glace	scoop=50;portion=100
+sorbet	ciqual:39530	dessert	Lemon sorbet	Sorbet au citron	sorbet;glace à l’eau	scoop=50
+eclair	usda:167534	dessert	Éclair with cream filling	Éclair à la crème	éclair au chocolat;eclair;cream puff;chou à la crème	piece=90
+profiteroles	ciqual:23472	dessert	Profiteroles with ice cream	Profiteroles	choux;profiterole	portion=150
+rice-pudding	ciqual:39212	dessert	Rice pudding	Riz au lait	riz au lait;milk rice	portion=120
+floating-island	ciqual:39215	dessert	Floating island	Île flottante	îles flottantes;œufs à la neige	portion=130
+croissant	ciqual:7620	dessert	Butter croissant	Croissant au beurre	croissant;viennoiserie	piece=55
+pain-au-chocolat	ciqual:7730	dessert	Chocolate croissant	Pain au chocolat	chocolatine;pain au chocolat;viennoiserie	piece=65
+brioche	ciqual:7742	dessert	Brioche	Brioche	viennoiserie;sweet bread	slice=35
+waffle	usda:175039	dessert	Waffle	Gaufre	gaufres;belgian waffle;waffles	piece=75
+pancakes	usda:174086	dessert	Pancakes, reduced fat	Pancakes allégés	pancake;crêpes américaines;hotcakes	piece=40
+fruit-cake	ciqual:23909	dessert	Fruit cake	Cake aux fruits	cake;gâteau aux fruits	slice=40
+shortbread	usda:174967	dessert	Shortbread biscuits	Sablés au beurre	sablé;palet breton;petit-beurre;biscuit;cookie	piece=12
+# ---------- Grains and bread
+quinoa-cooked	usda:168917	grain	Quinoa, cooked plain	Quinoa, cuit nature	quinoa	cup=185
+rice-brown-cooked	ciqual:9103	grain	Brown rice, cooked plain	Riz complet, cuit nature	whole grain rice;riz brun	cup=195
+rice-basmati-cooked	ciqual:9125	grain	Basmati rice, cooked plain	Riz basmati, cuit nature	basmati;riz	cup=165
+couscous-cooked	ciqual:9683	grain	Couscous, cooked plain	Semoule de couscous, cuite	semoule;couscous	cup=157
+pasta-whole-cooked	ciqual:9871	grain	Wholemeal pasta, cooked plain	Pâtes complètes, cuites nature	whole wheat pasta;pâtes au blé complet	plate=220
+noodles-cooked	ciqual:9086	grain	Asian noodles, cooked plain	Nouilles asiatiques, cuites nature	noodles;ramen;nouilles chinoises	plate=200
+rice-noodles-cooked	usda:168914	grain	Rice noodles, cooked	Nouilles de riz, cuites	vermicelles de riz;rice vermicelli	cup=176
+cornflakes	ciqual:32005	grain	Cornflakes	Corn flakes	cereal;céréales;pétales de maïs	bowl=30
+muesli	ciqual:32128	grain	Muesli	Muesli	bircher;céréales;cereal	bowl=50
+puffed-rice	ciqual:32006	grain	Puffed rice cereal	Riz soufflé	rice krispies;céréales;cereal	bowl=30
+baguette	ciqual:7001	bread	Baguette	Baguette	french bread;pain;pain français	piece=50;half baguette=125
+bread-rye	ciqual:7125	bread	Rye bread	Pain de seigle	pain noir;seigle	slice=32
+bagel	ciqual:7258	bread	Bagel	Bagel	baguel	piece=90
+tortilla-wheat	ciqual:7815	bread	Wheat tortilla	Tortilla de blé	wrap;galette de blé	piece=62
+tortilla-corn	ciqual:7813	bread	Corn tortilla wrap	Tortilla de maïs	wrap;galette de maïs	piece=40
+taco-shell	usda:172800	bread	Taco shell	Coquille à taco	tacos;taco	piece=13
+rice-cake	usda:169679	bread	Rice cake	Galette de riz soufflé	galettes de riz;rice cakes	piece=9
+# ---------- Legumes and plant protein
+black-beans-cooked	usda:173735	legume	Black beans, cooked plain	Haricots noirs, cuits nature	haricots noirs	cup=172
+flageolets-cooked	ciqual:20513	legume	Flageolet beans, cooked	Flageolets, cuits	flageolets;haricots	cup=170
+split-peas-cooked	usda:172429	legume	Split peas, cooked plain	Pois cassés, cuits nature	pois cassés	cup=196
+edamame	usda:168411	legume	Edamame	Edamame	soybeans;fèves de soja	cup=155
+tofu	ciqual:20904	legume	Tofu, plain	Tofu nature	soya;soja;bean curd	portion=100
+tofu-smoked	ciqual:20912	legume	Smoked tofu	Tofu fumé	tofu;soja	portion=100
+# ---------- Dairy
+milk-skimmed	ciqual:19050	dairy	Skimmed milk	Lait écrémé	fat-free milk;lait 0 %	cup=244;glass=200
+soy-drink	ciqual:18900	dairy	Soy drink, plain	Boisson au soja nature	soy milk;lait de soja	cup=244;glass=200
+almond-drink	ciqual:18107	dairy	Almond drink, unsweetened	Boisson aux amandes sans sucres	almond milk;lait d’amande	cup=244;glass=200
+oat-drink	ciqual:18905	dairy	Oat drink	Boisson à l’avoine	oat milk;lait d’avoine	cup=244;glass=200
+coconut-milk	ciqual:18041	dairy	Coconut milk	Lait de coco	crème de coco;coconut cream	tbsp=15;cup=240
+yogurt-fruit	ciqual:19587	dairy	Fruit yogurt	Yaourt aux fruits	yogourt aux fruits;yoghurt	pot=125
+fromage-blanc	ciqual:19646	dairy	Fromage blanc, 3% fat	Fromage blanc, 3 % MG	fresh cheese;quark;faisselle;skyr	pot=100
+fromage-blanc-0	ciqual:19644	dairy	Fromage blanc, fat free	Fromage blanc, 0 % MG	fresh cheese;quark;skyr	pot=100
+petit-suisse	ciqual:19666	dairy	Petit-suisse	Petit-suisse	fresh cheese	piece=60
+cottage-cheese	usda:172182	dairy	Cottage cheese	Fromage cottage	cottage	portion=110
+ricotta	usda:170851	dairy	Ricotta	Ricotta	fresh cheese	tbsp=15
+creme-fraiche	ciqual:19410	dairy	Crème fraîche, 30% fat	Crème fraîche épaisse, 30 % MG	sour cream;creme fraiche	tbsp=15
+kefir	usda:170904	dairy	Kefir, low fat	Kéfir allégé	fermented milk;lait fermenté	glass=200
+feta	ciqual:12066	dairy	Feta	Feta	greek cheese;fromage	slice=30
+camembert	ciqual:12001	dairy	Camembert	Camembert	fromage;cheese	slice=30
+brie	ciqual:12020	dairy	Brie	Brie	fromage;cheese	slice=30
+emmental	ciqual:12115	dairy	Emmental	Emmental	swiss cheese;fromage suisse;gruyère râpé	slice=30
+reblochon	ciqual:12045	dairy	Reblochon	Reblochon	fromage;cheese	slice=30
+gruyere	ciqual:12114	dairy	Gruyère	Gruyère	gruyere;comté;fromage;cheese	slice=30
+parmesan	ciqual:12120	dairy	Parmesan	Parmesan	parmigiano;fromage râpé	tbsp=5
+goat-cheese	ciqual:12803	dairy	Goat cheese	Fromage de chèvre	chèvre;bûche de chèvre	slice=30
+roquefort	ciqual:12500	dairy	Roquefort	Roquefort	blue cheese;bleu;fromage bleu	slice=30
+cheddar	ciqual:12726	dairy	Cheddar	Cheddar	fromage;cheese	slice=28
+raclette	ciqual:12749	dairy	Raclette cheese	Fromage à raclette	raclette	slice=30
+mozzarella-fresh	ciqual:19590	dairy	Mozzarella, fresh	Mozzarella fraîche	mozzarella;bocconcini	ball=125
+# ---------- Meat, fish and eggs
+steak-grilled	ciqual:6200	protein	Beef steak, grilled	Steak de bœuf, grillé	bifteck;entrecôte;steak	portion=130
+roast-beef	ciqual:6210	protein	Roast beef	Rosbif, rôti	rôti de bœuf;roastbeef	slice=40
+pork-chop	ciqual:28101	protein	Pork chop, grilled	Côte de porc, grillée	côtelette de porc;porc	piece=130
+pork-loin	ciqual:28007	protein	Pork loin, cooked	Rôti de porc, cuit	filet de porc;porc	portion=120
+turkey-cooked	ciqual:36308	protein	Turkey breast, roasted	Escalope de dinde, rôtie	dinde;poitrine de dinde;turkey	portion=120
+duck-breast	ciqual:36206	protein	Duck breast	Magret de canard	magret;canard	portion=150
+ham-cooked	ciqual:28910	protein	Cooked ham	Jambon blanc	jambon;jambon cuit;jambon de paris	slice=40
+ham-cured	ciqual:28812	protein	Dry-cured ham	Jambon cru	prosciutto;jambon de bayonne;jambon sec	slice=15
+ham-turkey	ciqual:28964	protein	Turkey ham	Jambon de dinde	blanc de dinde;turkey slices	slice=30
+bacon	usda:167914	protein	Bacon, cooked	Bacon, cuit	lardons;lard	slice=8
+sausage-pork	ciqual:30701	protein	Pork sausage, cooked	Saucisse de porc, cuite	saucisse;chipolata;sausages	piece=75
+merguez	ciqual:30155	protein	Merguez, cooked	Merguez, cuite	saucisse;lamb sausage	piece=50
+salami	ciqual:30350	protein	Salami	Salami	charcuterie	slice=10
+dry-sausage	ciqual:30300	protein	Dry sausage	Saucisson sec	saucisson;charcuterie	slice=8
+rillettes	ciqual:8000	protein	Pork rillettes	Rillettes de porc	pâté;charcuterie	tbsp=20
+foie-gras	ciqual:8331	protein	Foie gras	Foie gras	pâté de foie	slice=40
+cod-cooked	ciqual:25997	protein	Cod, cooked	Cabillaud, cuit	morue;white fish;poisson blanc	fillet=130
+trout-cooked	ciqual:27007	protein	Trout, steamed	Truite, cuite à la vapeur	poisson;fish	fillet=125
+shrimp-cooked	ciqual:10007	protein	Shrimp, cooked	Crevettes, cuites	prawns;gambas	portion=100;piece=7
+salmon-smoked	ciqual:26037	protein	Smoked salmon	Saumon fumé	saumon;lox	slice=35
+tuna-oil	ciqual:26180	protein	Tuna in sunflower oil, drained	Thon à l’huile, égoutté	thon en boîte;canned tuna	can=112
+sardines-oil	ciqual:26040	protein	Sardines in olive oil, drained	Sardines à l’huile d’olive, égouttées	sardine	can=90
+mackerel-smoked	ciqual:26087	protein	Smoked mackerel	Maquereau fumé	maquereau	fillet=80
+surimi	ciqual:26046	protein	Surimi sticks	Bâtonnets de surimi	crab sticks;goberge;bâtonnets de crabe	piece=17
+egg-white	ciqual:22001	protein	Egg white	Blanc d’œuf	blancs d’œufs;egg whites	piece=33
+protein-powder	usda:173180	protein	Whey protein powder	Protéines de lactosérum en poudre	protein powder;whey;shaker;protéine en poudre	scoop=30
+# ---------- Vegetables and fruit
+beetroot-cooked	ciqual:20003	vegetable	Beetroot, cooked	Betterave rouge, cuite	beets;betteraves	portion=100
+sweetcorn	ciqual:20066	vegetable	Sweetcorn, canned	Maïs doux en conserve	corn;maïs;blé d’Inde	tbsp=15;can=140
+asparagus	ciqual:20299	vegetable	Green asparagus, cooked	Asperges vertes, cuites	asperge	portion=125
+brussels-sprouts	usda:170383	vegetable	Brussels sprouts	Choux de Bruxelles	chou	cup=88
+celery	ciqual:20023	vegetable	Celery	Céleri branche	céleri	stalk=40
+endive	ciqual:20026	vegetable	Belgian endive	Endive	chicon;chicory;endives	piece=100
+artichoke	ciqual:20074	vegetable	Artichoke, steamed	Artichaut, cuit à la vapeur	artichauts	medium=120
+sweet-potato	ciqual:4102	vegetable	Sweet potato, cooked	Patate douce, cuite	patates douces;yam	medium=150
+pumpkin-cooked	ciqual:20292	vegetable	Butternut squash, cooked	Courge butternut, cuite	doubeurre;citrouille;potiron;pumpkin	cup=200
+radish	ciqual:20045	vegetable	Radishes	Radis	radish	piece=5
+kale	usda:168421	vegetable	Kale	Chou kale	chou frisé	cup=21
+arugula	usda:169387	vegetable	Rocket	Roquette	arugula;salade	cup=20
+fennel	ciqual:20028	vegetable	Fennel	Fenouil	fenouils	medium=230
+turnip-cooked	ciqual:20321	vegetable	Turnip, cooked	Navet, cuit	navets	medium=120
+green-beans-cooked	usda:169141	vegetable	Green beans, cooked	Haricots verts, cuits	haricots verts	cup=125
+carrot-cooked	usda:170394	vegetable	Carrots, cooked	Carottes, cuites	carottes	cup=155
+spinach-cooked	ciqual:20336	vegetable	Spinach, cooked	Épinards, cuits	épinard	cup=180
+shallot	ciqual:20097	vegetable	Shallot	Échalote	échalotes	piece=25
+gherkin	ciqual:11004	vegetable	Gherkins	Cornichons	pickles;pickle;cornichon	piece=8
+blueberries	ciqual:13028	fruit	Blueberries	Myrtilles	bleuets;myrtille	cup=148
+raspberries	ciqual:13015	fruit	Raspberries	Framboises	framboise	cup=123
+pineapple	ciqual:13002	fruit	Pineapple	Ananas	ananas frais	slice=85;cup=165
+mango	ciqual:13025	fruit	Mango	Mangue	mangues	medium=200
+melon	ciqual:13026	fruit	Cantaloupe melon	Melon charentais	melon;cantaloup	slice=100
+grapefruit	ciqual:13040	fruit	Grapefruit	Pamplemousse	pomelo	half=125
+plum	usda:169949	fruit	Plum	Prune	prunes;quetsche	piece=66
+lemon	ciqual:13009	fruit	Lemon	Citron	citrons	medium=60
+apricot	ciqual:13000	fruit	Apricot	Abricot	abricots	piece=45
+figs	ciqual:13012	fruit	Figs	Figues	figue	piece=50
+lychee	ciqual:13023	fruit	Lychee	Litchi	litchis;lychees	piece=12
+nectarine	ciqual:13148	fruit	Nectarine	Nectarine	brugnon;nectarines	medium=140
+cranberries-dried	ciqual:13178	fruit	Cranberries, dried	Canneberges séchées	cranberry;canneberge	tbsp=10
+apple-compote	ciqual:13038	fruit	Apple compote	Compote de pommes	compote;applesauce;apple sauce	pot=100
+apple-compote-light	ciqual:13151	fruit	Apple compote, reduced sugar	Compote de pommes allégée en sucres	compote;applesauce	pot=100
+coconut	usda:170169	fruit	Coconut flesh	Noix de coco, chair fraîche	coconut;coco	piece=45
+# ---------- Nuts and seeds
+cashew	usda:170162	nut	Cashews	Noix de cajou	cajou	handful=30
+peanuts	usda:172431	nut	Peanuts, roasted and salted	Cacahuètes grillées salées	arachides;cacahouètes;peanut	handful=30
+pecan	usda:170182	nut	Pecans	Noix de pécan	pacanes	handful=30
+macadamia	usda:170178	nut	Macadamia nuts	Noix de macadamia	macadamia	handful=30
+mixed-nuts	usda:168600	nut	Mixed nuts, salted	Mélange de noix salées	noix mélangées;trail mix	handful=30
+chia	usda:170554	nut	Chia seeds	Graines de chia	chia	tbsp=12
+flaxseed	usda:169414	nut	Flaxseed	Graines de lin	lin;linseed	tbsp=10
+pumpkin-seeds	usda:170556	nut	Pumpkin seeds	Graines de courge	graines de citrouille;pepitas	tbsp=9
+sunflower-seeds	usda:170562	nut	Sunflower seeds	Graines de tournesol	tournesol	tbsp=9
+# ---------- Oils and sauces
+rapeseed-oil	ciqual:17130	fat	Rapeseed oil	Huile de colza	canola oil;huile de canola;vegetable oil	tsp=4.5;tbsp=13.6
+coconut-oil	ciqual:16040	fat	Coconut oil	Huile de coco	huile de coprah	tsp=4.5;tbsp=13.6
+margarine	ciqual:16615	fat	Margarine	Margarine	matière grasse végétale	tsp=5;tbsp=14
+ketchup	ciqual:11008	sauce	Ketchup	Ketchup	tomato sauce;sauce tomate sucrée	tbsp=15
+mustard	ciqual:11013	sauce	Mustard	Moutarde	moutarde de dijon	tsp=5
+soy-sauce	ciqual:11104	sauce	Soy sauce	Sauce soja	sauce soya;shoyu	tbsp=15
+pesto	ciqual:11179	sauce	Pesto	Pesto	sauce au basilic;pesto verde	tbsp=15
+barbecue-sauce	ciqual:11100	sauce	Barbecue sauce	Sauce barbecue	bbq	tbsp=17
+curry-sauce	ciqual:11132	sauce	Curry sauce	Sauce curry	sauce au curry	tbsp=15
+caesar-dressing	usda:169055	sauce	Caesar dressing	Sauce César	vinaigrette césar;salad dressing	tbsp=15
+vinegar	ciqual:11018	sauce	Vinegar	Vinaigre	vinaigre blanc	tbsp=15
+balsamic-vinegar	ciqual:11091	sauce	Balsamic vinegar	Vinaigre balsamique	vinaigre;balsamic	tbsp=15
+# ---------- Sweets and snacks
+dark-chocolate	usda:170273	sweet	Dark chocolate, 70–85%	Chocolat noir, 70–85 %	chocolat;chocolate;tablette	square=10
+white-chocolate	usda:167571	sweet	White chocolate	Chocolat blanc	chocolat	square=7
+hazelnut-spread	usda:168000	sweet	Chocolate hazelnut spread	Pâte à tartiner chocolat noisettes	chocolate spread;pâte à tartiner	tbsp=18
+maple-syrup	usda:169661	sweet	Maple syrup	Sirop d’érable	sirop;érable	tbsp=20
+marshmallows	usda:167995	sweet	Marshmallows	Guimauves	chamallow;guimauve	piece=7
+hard-candy	usda:167990	sweet	Hard candy	Bonbons durs	bonbon;sweets;candies	piece=6
+caramels	usda:167974	sweet	Caramels	Caramels	caramel mou;toffee;bonbon	piece=10
+fruit-jelly	ciqual:31014	sweet	Fruit jellies	Pâtes de fruits	pâte de fruits;bonbon;gummy	piece=12
+cocoa-powder	ciqual:18100	sweet	Cocoa powder, unsweetened	Cacao en poudre, non sucré	cacao;cocoa	tbsp=5
+cereal-bar	ciqual:31106	snack	Cereal bar with chocolate	Barre de céréales au chocolat	granola bar;barre tendre;snack bar	bar=25
+cereal-bar-fruit	ciqual:31113	snack	Cereal bar with fruit	Barre de céréales aux fruits	granola bar;barre tendre;snack bar	bar=25
+granola-bar	usda:167542	snack	Granola bar, plain	Barre de granola nature	barre de céréales;snack bar	bar=21
+crisps	ciqual:4004	snack	Potato crisps	Chips de pommes de terre	chips;potato chips;croustilles;crisps	handful=15;small bag=30
+popcorn	usda:167959	snack	Popcorn, air-popped	Pop-corn nature	maïs soufflé;pop corn	cup=8
+popcorn-caramel	ciqual:9232	snack	Caramel popcorn	Pop-corn au caramel	pop corn sucré;maïs soufflé	cup=35
+crackers	ciqual:38402	snack	Crackers	Biscuits apéritifs (crackers)	biscuits salés;craquelins	piece=4
+pretzels	ciqual:38107	snack	Pretzels	Bretzels	bretzel;mini bretzels	handful=20
+prawn-crackers	ciqual:38104	snack	Prawn crackers	Chips aux crevettes	beignets de crevettes;krupuk	handful=10
+# ---------- Drinks
+water	ciqual:18430	drink	Water	Eau	eau minérale;mineral water;sparkling water	glass=200;bottle=500
+orange-juice	ciqual:2070	drink	Orange juice	Jus d’orange	juice;jus de fruits	glass=200
+apple-juice	ciqual:2074	drink	Apple juice	Jus de pomme	juice;jus de fruits	glass=200
+fruit-nectar	ciqual:2061	drink	Mixed fruit nectar	Nectar multifruits	juice;jus de fruits	glass=200
+cola	ciqual:18018	drink	Cola	Cola	coca;coke;soda;soft drink;boisson gazeuse	can=330;glass=200
+orange-soda	usda:174854	drink	Orange soda	Soda à l’orange	fanta;orangina;boisson gazeuse;liqueur	can=330;glass=200
+ginger-ale	usda:174846	drink	Ginger ale	Soda au gingembre	canada dry;soda;boisson gazeuse	can=330;glass=200
+iced-tea	ciqual:18075	drink	Iced tea, sweetened	Thé glacé sucré	ice tea;thé froid	can=330;glass=200
+energy-drink	usda:171937	drink	Energy drink	Boisson énergisante	red bull;monster	can=250
+syrup	ciqual:18017	sweet	Fruit syrup, undiluted	Sirop de fruits, non dilué	sirop;grenadine;squash	tbsp=20
+coffee	usda:171890	drink	Coffee, black	Café noir	café;filter coffee;americano;café filtre	cup=200
+espresso	ciqual:18071	drink	Espresso	Espresso	café;expresso	cup=40
+coffee-milk	ciqual:18151	drink	Coffee with milk	Café au lait	latte;cappuccino;café crème	cup=200
+tea	ciqual:18154	drink	Tea, without sugar	Thé, sans sucre	thé noir;black tea	cup=200
+tea-green	ciqual:18155	drink	Green tea, without sugar	Thé vert, sans sucre	thé;green tea	cup=200
+hot-chocolate	usda:171277	drink	Hot chocolate	Chocolat chaud	cocoa;cacao;lait au chocolat	mug=250
+milkshake	usda:170883	drink	Chocolate milkshake	Milk-shake au chocolat	milkshake;lait frappé	glass=300
+coconut-water	ciqual:18011	drink	Coconut water	Eau de coco	coconut	glass=200
+beer	usda:168746	drink	Beer	Bière	bière blonde;lager;alcohol	can=330;glass=250;pint=500
+beer-light	usda:168749	drink	Light beer	Bière légère	bière;alcohol	can=330
+beer-alcohol-free	ciqual:5030	drink	Alcohol-free beer	Bière sans alcool	bière	can=330
+wine-red	ciqual:5214	drink	Red wine	Vin rouge	vin;wine;alcohol	glass=125
+wine-white	usda:174837	drink	White wine	Vin blanc	vin;wine;alcohol	glass=125
+cider	ciqual:5021	drink	Cider	Cidre	cidre brut;alcohol	glass=200
+whisky	ciqual:1005	drink	Whisky	Whisky	whiskey;bourbon;spirits;alcool fort	shot=40
+vodka	ciqual:1008	drink	Vodka	Vodka	spirits;alcool fort	shot=40
+pastis	ciqual:1000	drink	Pastis, undiluted	Pastis, non dilué	ricard;anise;raki;rakı	shot=20
