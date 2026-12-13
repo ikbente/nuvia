@@ -346,7 +346,7 @@ private func profile(
         let days = Set((1...4).map { today.adding(days: -$0) })
         #expect((days).streak(endingOn: today) == 4)
         #expect((days.union([today])).streak(endingOn: today) == 5)
-        #expect(([today.adding(days: -2)]).streak(endingOn: today) == 0)
+        #expect(Set([today.adding(days: -2)]).streak(endingOn: today) == 0)
     }
 
     @Test func noticesProteinAndFibre() {
