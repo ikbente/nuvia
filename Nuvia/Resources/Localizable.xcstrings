@@ -4071,6 +4071,16 @@
         }
       }
     },
+    "Unknown": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inconnu"
+          }
+        }
+      }
+    },
     "Update Target": {
       "localizations": {
         "fr": {

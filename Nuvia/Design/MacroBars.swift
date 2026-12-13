@@ -86,9 +86,14 @@ struct FiberBar: View {
                         .fontWeight(.medium)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 8)
-                    Text((fiber ?? 0).wholeNumber)
-                        .fontWeight(.semibold)
-                        .contentTransition(.numericText(value: fiber ?? 0))
+                    Group {
+                        if let fiber {
+                            Text(fiber.wholeNumber).contentTransition(.numericText(value: fiber))
+                        } else {
+                            Text(verbatim: "–").accessibilityLabel("Unknown")
+                        }
+                    }
+                    .fontWeight(.semibold)
                     Group {
                         if let target { Text("/ \(target.wholeNumber) g") } else { Text("g") }
                     }
@@ -109,7 +114,7 @@ struct FiberBar: View {
                         }
                         .clipShape(.capsule)
                 }
-                if isIncomplete {
+                if isIncomplete, fiber != nil {
                     Text("At least: some foods have no fiber value.")
                         .font(.caption)
                         .foregroundStyle(.secondary)

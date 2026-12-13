@@ -137,6 +137,10 @@ extension BuiltInFood {
         let found = ids(query)
         let chocolate = try #require(found.firstIndex(of: "builtin:dark-chocolate"))
         if let coconut = found.firstIndex(of: "builtin:coconut") { #expect(chocolate < coconut, "\(found)") }
+
+        let french = FoodSearchIndex(FoodLibrary.foods.map { $0.item(in: .french) }).search(query).map(\.id)
+        let water = try #require(french.firstIndex(of: "builtin:coconut-water") ?? french.indices.last)
+        #expect(try #require(french.firstIndex(of: "builtin:dark-chocolate")) < water, "\(french)")
     }
 
     @Test(arguments: [("lahmacn", "builtin:lahmacun"), ("baklvaa", "builtin:baklava"), ("menemn", "builtin:menemen")])

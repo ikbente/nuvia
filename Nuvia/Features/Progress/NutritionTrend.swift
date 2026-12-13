@@ -31,11 +31,12 @@ enum TrendMetric: Hashable, CaseIterable, Identifiable {
         }
     }
 
-    func value(in facts: NutritionFacts) -> Double {
+    /// Nil when nothing is known, which is not the same as zero.
+    func value(in facts: NutritionFacts) -> Double? {
         switch self {
         case .calories: facts.calories
         case .macro(let macro): macro.grams(in: facts)
-        case .fiber: facts.fiber ?? 0
+        case .fiber: facts.fiber
         }
     }
 }
@@ -115,19 +116,21 @@ private struct IntakeChart: View {
     }
 
     var body: some View {
-        let target = goals.map { metric.value(in: $0.facts) } ?? 0
+        let target = goals.flatMap { metric.value(in: $0.facts) } ?? 0
         VStack(alignment: .leading, spacing: 14) {
             header
             Chart {
                 ForEach(points) { point in
-                    BarMark(
-                        x: .value("Date", point.day.noon(), unit: range.grouping.calendarUnit),
-                        y: .value("Intake", metric.value(in: point.average)),
-                        width: barWidth
-                    )
-                    .cornerRadius(4)
-                    .foregroundStyle(metric.color)
-                    .opacity(selected == nil || selected == point ? 1 : 0.35)
+                    if let value = metric.value(in: point.average) {
+                        BarMark(
+                            x: .value("Date", point.day.noon(), unit: range.grouping.calendarUnit),
+                            y: .value("Intake", value),
+                            width: barWidth
+                        )
+                        .cornerRadius(4)
+                        .foregroundStyle(metric.color)
+                        .opacity(selected == nil || selected == point ? 1 : 0.35)
+                    }
                 }
                 if target > 0 {
                     RuleMark(y: .value("Goal", target))
@@ -166,7 +169,7 @@ private struct IntakeChart: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(metric.value(in: selected?.average ?? average).wholeNumber)
+                    headline
                         .font(.system(.title, design: .rounded, weight: .semibold))
                         .monospacedDigit()
                     Text(metric.unit)
@@ -179,6 +182,13 @@ private struct IntakeChart: View {
             }
             .labelsHidden()
         }
+    }
+
+    private var headline: Text {
+        guard let value = metric.value(in: selected?.average ?? average) else {
+            return Text(verbatim: "–").accessibilityLabel(Text("Unknown"))
+        }
+        return Text(value.wholeNumber)
     }
 
     private var caption: Text {

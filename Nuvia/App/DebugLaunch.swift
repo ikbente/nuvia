@@ -3,6 +3,7 @@ import Foundation
 import NuviaCore
 import SwiftData
 import SwiftUI
+import UIKit
 
 /// Launch arguments used by `tools/screenshots.sh`: `-demo YES -screen <name>`.
 /// Debug builds only, and always in memory, so demo data can never reach the real diary.
@@ -15,8 +16,24 @@ enum DebugLaunch {
     static func forgetLanguageChoice() {
         if usesDemoData || startsEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
     }
-    /// `-end YES`: lists start scrolled to their end.
-    static var startsAtEnd: Bool { UserDefaults.standard.bool(forKey: "end") }
+    /// `-end YES`: scrolls every visible list to its end, to capture what is below the first screen.
+    static func scrollToEnd() async {
+        guard UserDefaults.standard.bool(forKey: "end") else { return }
+        // Rows get their real height only when shown, so the end moves after the first time.
+        for _ in 0..<3 {
+            try? await Task.sleep(for: .milliseconds(700))
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            for window in windows { scrollToEnd(window) }
+        }
+    }
+
+    private static func scrollToEnd(_ view: UIView) {
+        if let list = view as? UIScrollView {
+            let end = list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height
+            if end > 0 { list.setContentOffset(CGPoint(x: list.contentOffset.x, y: end), animated: false) }
+        }
+        view.subviews.forEach(scrollToEnd)
+    }
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) }
 

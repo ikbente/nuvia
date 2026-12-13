@@ -96,8 +96,7 @@ public struct FoodSearchIndex: Sendable {
 
     private struct Word: Sendable {
         let text: String
-        /// Spellings that fold to `text`, without accents.
-        var plains: [String]
+        let plain: String
         let written: String
         let bytes: [UInt8]
         /// One bit per letter, to rule out typos quickly.
@@ -105,7 +104,7 @@ public struct FoodSearchIndex: Sendable {
 
         /// Whether `plain` is this word or its beginning, apart from accents and plural endings.
         func isSpelled(_ plain: String) -> Bool {
-            plains.contains { $0.hasPrefix(plain) || plain.hasPrefix($0) }
+            self.plain.hasPrefix(plain) || plain.hasPrefix(self.plain)
         }
     }
 
@@ -116,23 +115,21 @@ public struct FoodSearchIndex: Sendable {
     }
 
     private let entries: [Entry]
+    /// One entry per spelling: "choco" and "coco" fold to the same text and stay apart.
     private let vocabulary: [Word]
-    private let positions: [String: Int]
+    private let texts: Set<String>
 
     public init(_ items: [FoodItem]) {
         var vocabulary: [Word] = []
         var positions: [String: Int] = [:]
 
         func position(_ token: SearchText.Token) -> Int {
-            if let known = positions[token.folded] {
-                if !vocabulary[known].plains.contains(token.plain) { vocabulary[known].plains.append(token.plain) }
-                return known
-            }
+            if let known = positions[token.plain] { return known }
             let bytes = Array(token.folded.utf8)
-            positions[token.folded] = vocabulary.count
+            positions[token.plain] = vocabulary.count
             vocabulary.append(
                 Word(
-                    text: token.folded, plains: [token.plain], written: token.written, bytes: bytes,
+                    text: token.folded, plain: token.plain, written: token.written, bytes: bytes,
                     letters: Self.letters(bytes)))
             return vocabulary.count - 1
         }
@@ -150,7 +147,7 @@ public struct FoodSearchIndex: Sendable {
                 detail: extra.map(position), prior: item.source == .product ? item.popularity * 12 : 14)
         }
         self.vocabulary = vocabulary
-        self.positions = positions
+        texts = Set(vocabulary.map(\.text))
     }
 
     /// Foods matching `query`, best first. Every word has to match, apart from small words and
@@ -170,7 +167,7 @@ public struct FoodSearchIndex: Sendable {
         // "kit kat" also means "kitkat"
         let joined = query.words.count == 2 ? Query(query.plains.joined()) : nil
         let spellings = joined.map { joined in
-            indexes.filter { $0.positions[joined.words[0]] != nil }
+            indexes.filter { $0.texts.contains(joined.words[0]) }
                 .flatMap { $0.scored(joined, $0.matches(joined), missing: 0, boost: boost) }
         } ?? []
 
@@ -222,22 +219,20 @@ public struct FoodSearchIndex: Sendable {
     private func scored(
         _ query: Query, _ matches: [[Match]], missing allowed: Int, boost: (String) -> Double
     ) -> [(item: FoodItem, score: Double)] {
-        let known = zip(query.words, query.plains).compactMap { word, plain in
-            positions[word].flatMap { vocabulary[$0].isSpelled(plain) ? $0 : nil }
+        /// Whether a name begins with the words of the query, in the same order.
+        func begins(_ name: [Int]) -> Bool {
+            name.count >= matches.count && zip(name, matches).allSatisfy { position, match in match[position] == .exact }
         }
-        let phrase = known.count == query.words.count ? known : nil
         return entries.compactMap { entry in
             guard var score = Self.score(entry, matches, query.optional, missing: allowed) else { return nil }
             score += entry.prior + min(max(boost(entry.item.id), 0), 20)
-            if let phrase {
-                let isProduct = entry.item.source == .product
-                if entry.name == phrase {
-                    score += isProduct ? 35 : 50
-                } else if entry.name.starts(with: phrase) || entry.aliases.contains(phrase) {
-                    score += 20
-                } else if !isProduct, entry.aliases.contains(where: { $0.starts(with: phrase) }) {
-                    score += 15
-                }
+            let isProduct = entry.item.source == .product
+            if begins(entry.name) {
+                score += entry.name.count > matches.count ? 20 : isProduct ? 35 : 50
+            } else if entry.aliases.contains(where: { $0.count == matches.count && begins($0) }) {
+                score += 20
+            } else if !isProduct, entry.aliases.contains(where: begins) {
+                score += 15
             }
             return (entry.item, score)
         }
