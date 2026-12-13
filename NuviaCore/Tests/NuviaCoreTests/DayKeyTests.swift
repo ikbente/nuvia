@@ -54,4 +54,21 @@ import Testing
         buddhist.timeZone = TimeZone(identifier: "UTC")!
         #expect(DayKey(date("2026-12-13T10:00:00Z"), calendar: buddhist).rawValue == 20_261_213)
     }
+
+    @Test func onlyStartedDaysCanBeUsed() {
+        let today = DayKey(rawValue: 20_261_231)
+        #expect(today.isLoggable(today: today))
+        #expect(today.adding(days: -400).isLoggable(today: today))
+        #expect(!today.adding(days: 1).isLoggable(today: today), "Across the turn of the year")
+        #expect(DayKey.today().isLoggable() && !DayKey.today().adding(days: 1).isLoggable())
+    }
+
+    /// The same moment is already tomorrow in Istanbul, but not in Los Angeles.
+    @Test func todayFollowsTheLocalTimeZone() {
+        let moment = date("2026-12-13T22:30:00Z")
+        let istanbul = DayKey(moment, calendar: makeCalendar("Europe/Istanbul"))
+        let losAngeles = DayKey(moment, calendar: makeCalendar("America/Los_Angeles"))
+        #expect(istanbul.rawValue == 20_261_214 && losAngeles.rawValue == 20_261_213)
+        #expect(!istanbul.isLoggable(today: losAngeles) && losAngeles.isLoggable(today: istanbul))
+    }
 }

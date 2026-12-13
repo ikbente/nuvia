@@ -144,6 +144,8 @@ public struct Portion: Codable, Hashable, Sendable {
         facts.scaled(by: baseAmount / basis.referenceAmount)
     }
 
+    public func scaled(by factor: Double) -> Portion { Portion(quantity: quantity * factor, unit: unit) }
+
     /// The same physical amount in another unit of the same basis.
     public func converted(to newUnit: PortionUnit) -> Portion {
         guard newUnit.amount > 0 else { return Portion(quantity: quantity, unit: newUnit) }

@@ -29,7 +29,7 @@ public struct WeeklySummary: Hashable, Sendable {
         }
         let week = period(7, 1), before = period(14, 8), month = period(28, 1)
         loggedDays = week.count
-        streak = Self.streak(Set(totals.keys), today: today)
+        streak = Set(totals.keys).streak(endingOn: today)
         let average = week.isEmpty ? nil : Statistics.average(week, today: today).facts
         self.average = average
 
@@ -56,12 +56,14 @@ public struct WeeklySummary: Hashable, Sendable {
         }
         insights = Array(found.prefix(3))
     }
+}
 
-    /// An empty today does not break a streak: the day is not over.
-    static func streak(_ logged: Set<DayKey>, today: DayKey) -> Int {
-        var day = logged.contains(today) ? today : today.adding(days: -1)
+extension Set where Element == DayKey {
+    /// Days in a row up to `today`. A missing today does not break it: the day is not over.
+    public func streak(endingOn today: DayKey) -> Int {
+        var day = contains(today) ? today : today.adding(days: -1)
         var count = 0
-        while logged.contains(day) {
+        while contains(day) {
             count += 1
             day = day.adding(days: -1)
         }

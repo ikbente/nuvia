@@ -74,6 +74,55 @@ private func profile(
         #expect(plan.weeklyChange > -0.4, "The shown pace is the realistic one")
     }
 
+    /// Sedentary man with a basal rate of 2,216 kcal and a maintenance of about 2,660 kcal.
+    @Test func keepsTheChosenPaceApartFromTheSafeOne() {
+        let kilograms = 132.0 // 1,320 + 1,125 − 5 × age + 5 = 2,215 at 47
+        func plan(_ rate: Double) -> (EnergyPlan, BodyProfile) {
+            let wish = profile(birthYear: 1979, height: 180, activity: .sedentary, objective: .lose, rate: rate, target: 90)
+            return (EnergyPlan(profile: wish, kilograms: kilograms, today: today), wish)
+        }
+        let (fast, wish) = plan(1)
+        #expect(fast.basal == 2_215 && fast.maintenance == 2_658)
+        #expect(fast.requestedRate == 1)
+        #expect(fast.requestedAdjustment == 1_100)
+        #expect(fast.limits == [.deficitTooLarge] && fast.isPaceLimited)
+        #expect(fast.calories == 1_990)
+        #expect(abs(fast.weeklyChange + 0.61) < 0.005)
+        #expect(EnergyPlan.fastestUnlimitedRate(profile: wish, kilograms: kilograms, today: today) == 0.5)
+
+        let (brisk, _) = plan(0.75)
+        #expect(brisk.requestedRate == 0.75 && brisk.isPaceLimited && brisk.calories == 1_990)
+        for (rate, calories) in [(0.25, 2_380.0), (0.5, 2_110)] {
+            let (slow, _) = plan(rate)
+            #expect(slow.limits.isEmpty && !slow.isPaceLimited)
+            #expect(slow.requestedRate == rate && slow.calories == calories)
+            #expect(abs(slow.weeklyChange + rate) < 0.01)
+        }
+    }
+
+    /// The limits follow the person: enough maintenance allows the full pace.
+    @Test func anActiveHeavyPersonMayLoseAKilogram() {
+        let wish = profile(height: 195, activity: .veryActive, objective: .lose, rate: 1, target: 100)
+        let plan = EnergyPlan(profile: wish, kilograms: 140, today: today)
+        #expect(plan.limits.isEmpty && abs(plan.weeklyChange + 1) < 0.01)
+        #expect(EnergyPlan.fastestUnlimitedRate(profile: wish, kilograms: 140, today: today) == 1)
+    }
+
+    @Test func aLightPersonMayHaveNoUnlimitedPace() {
+        // Maintenance 1,317 kcal: even 0.25 kg a week would end below 1,200.
+        let wish = profile(
+            birthYear: 1956, sex: .female, height: 155, activity: .sedentary, objective: .lose, rate: 0.25, target: 50)
+        let plan = EnergyPlan(profile: wish, kilograms: 64, today: today)
+        #expect(plan.limits == [.minimumIntake] && plan.calories == 1_200)
+        #expect(plan.requestedRate == 0.25 && plan.weeklyChange < 0 && plan.weeklyChange > -0.25)
+        #expect(EnergyPlan.fastestUnlimitedRate(profile: wish, kilograms: 64, today: today) == nil)
+    }
+
+    @Test func offersFourPacesForLosing() {
+        #expect(WeightObjective.lose.weeklyRates == [0.25, 0.5, 0.75, 1])
+        #expect(EnergyPlan(profile: profile(rate: 1), kilograms: 80, today: today).requestedRate == 0, "Maintaining")
+    }
+
     @Test(arguments: [45.0, 50, 60, 75, 100, 140], ActivityLevel.allCases)
     func neverGoesTooLow(weight: Double, activity: ActivityLevel) {
         for sex in Sex.allCases {
@@ -131,10 +180,18 @@ private func profile(
 
     @Test(arguments: [
         (18.4, BodyMass.Category.underweight), (18.5, .healthy), (24.9, .healthy), (25, .overweight),
-        (29.9, .overweight), (30, .obese),
+        (29.9, .overweight), (30, .obesityOne), (34.9, .obesityOne), (35, .obesityTwo), (39.9, .obesityTwo),
+        (40, .obesityThree),
     ])
     func categories(bmi: Double, expected: BodyMass.Category) {
         #expect(BodyMass.Category(bmi: bmi) == expected)
+    }
+
+    @Test func boundsMatchTheCategories() {
+        for category in BodyMass.Category.allCases.dropFirst() {
+            #expect(category.lowerBound.map(BodyMass.Category.init(bmi:)) == category)
+        }
+        #expect(BodyMass.Category.underweight.lowerBound == nil)
     }
 
     @Test func healthyRange() {
@@ -287,9 +344,9 @@ private func profile(
 
     @Test func countsStreaks() {
         let days = Set((1...4).map { today.adding(days: -$0) })
-        #expect(WeeklySummary.streak(days, today: today) == 4)
-        #expect(WeeklySummary.streak(days.union([today]), today: today) == 5)
-        #expect(WeeklySummary.streak([today.adding(days: -2)], today: today) == 0)
+        #expect((days).streak(endingOn: today) == 4)
+        #expect((days.union([today])).streak(endingOn: today) == 5)
+        #expect(([today.adding(days: -2)]).streak(endingOn: today) == 0)
     }
 
     @Test func noticesProteinAndFibre() {
@@ -329,6 +386,59 @@ private func profile(
         #expect(plan.reminders(today: today, minutesNow: 21 * 60, mealsDone: false, weightDone: false).first?.day != today)
         #expect(ReminderPlan(meals: nil, weight: nil, weightWeekday: 1)
             .reminders(today: today, minutesNow: 0, mealsDone: false, weightDone: false).isEmpty)
+    }
+}
+
+@Suite struct HabitReminderTests {
+    @Test func staysWithinTheLimitOfTheSystem() {
+        let habits = (0..<8).map { ReminderPlan.Habit(id: UUID(), minutes: 600 + $0, isDoneToday: $0 == 0) }
+        let plan = ReminderPlan(meals: 20 * 60, weight: 8 * 60, weightWeekday: 1, habits: habits)
+        let reminders = plan.reminders(today: today, minutesNow: 0, mealsDone: false, weightDone: false)
+        #expect(reminders.count == ReminderPlan.capacity)
+        #expect(Set(reminders.map(\.id)).count == reminders.count)
+        #expect(reminders.count { $0.kind == .meals } == 14, "Habits never push out the other reminders")
+        #expect(!reminders.contains { $0.kind == .habit(habits[0].id) && $0.day == today }, "Already done")
+        for habit in habits {
+            #expect(reminders.contains { $0.kind == .habit(habit.id) && $0.day == today.adding(days: 1) })
+        }
+        #expect(ReminderPlan(meals: nil, weight: nil, weightWeekday: 1).isEmpty && !plan.isEmpty)
+    }
+}
+
+@Suite struct HabitProgressTests {
+    @Test func completion() {
+        let steps = HabitProgress(value: 4_000, target: 8_000), walk = HabitProgress(value: 45, target: 30)
+        #expect(steps.fraction == 0.5 && !steps.isDone)
+        #expect(walk.fraction == 1 && walk.isDone)
+        #expect([steps, walk].completion == 0.75)
+        #expect([HabitProgress]().completion == 0)
+        #expect(HabitProgress(value: 0, target: 0).isDone == false)
+    }
+
+    @Test func smallStepsReachTheTarget() {
+        let value = (0..<10).reduce(0.0) { sum, _ in sum + 0.1 }
+        #expect(value != 1 && HabitProgress(value: value, target: 1).isDone)
+    }
+}
+
+@Suite struct ActivityEquivalentTests {
+    @Test func minutesFollowWeightAndIntensity() {
+        // 300 kcal at 80 kg: 59.2, 33.1 and 26.5 minutes.
+        let result = ActivityEquivalent.equivalents(calories: 300, kilograms: 80, age: 30)
+        #expect(result.map(\.activity) == [.walking, .cycling, .running])
+        #expect(result.map(\.minutes) == [60, 35, 25])
+        // 60 kcal at 80 kg: 11.8, 6.6 and 5.3 minutes.
+        #expect(ActivityEquivalent.equivalents(calories: 60, kilograms: 80, age: 30).map(\.minutes) == [10, 7, 5])
+    }
+
+    @Test func leavesOutWhatWouldMislead() {
+        #expect(ActivityEquivalent.equivalents(calories: 30, kilograms: 80, age: 30).isEmpty)
+        #expect(ActivityEquivalent.equivalents(calories: 300, kilograms: 80, age: 17).isEmpty)
+        #expect(ActivityEquivalent.equivalents(calories: 300, kilograms: 0, age: 30).isEmpty)
+        #expect(ActivityEquivalent.equivalents(calories: .nan, kilograms: 80, age: 30).isEmpty)
+        // Walking would take 197 minutes, running 88.
+        #expect(
+            ActivityEquivalent.equivalents(calories: 1_000, kilograms: 80, age: 30).map(\.activity) == [.cycling, .running])
     }
 }
 
