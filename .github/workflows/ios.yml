@@ -74,8 +74,9 @@ jobs:
           path: ${{ runner.temp }}/Tests.xcresult
           retention-days: 3
 
+      # Only after passing tests: a failed run is repeated anyway, and test-results shows the failure.
       - name: Screenshots
-        if: inputs.mode == 'test' && inputs.only == '' && !cancelled()
+        if: inputs.mode == 'test' && inputs.only == ''
         run: tools/screenshots.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Nuvia.app" "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7
