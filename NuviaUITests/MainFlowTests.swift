@@ -153,7 +153,8 @@ final class MainFlowTests: XCTestCase {
         let date = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "\(month) \(day)")).firstMatch
         assertExists(date, "A date of birth can be picked")
         date.tap()
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap()
+        // A tap above the calendar closes it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.26)).tap()
 
         let height = app.textFields["Height"]
         assertExists(height)
