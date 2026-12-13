@@ -62,7 +62,7 @@ import Testing
     }
 
     @Test func keepsAProductOnce() throws {
-        let context = try Store.inMemory().mainContext
+        let context = ModelContext(try Store.inMemory())
         let product = try #require(ProductLibrary.product(barcode: "8000500082379", in: .english))
         let first = try context.keep(product)
         first.name = "My spread"
