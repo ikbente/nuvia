@@ -10,6 +10,7 @@ struct IngredientPicker: View {
     @Environment(FoodCatalog.self) private var catalog
     @Query private var usages: [FoodUsage]
     @State private var query = ""
+    @State private var searchIsActive = false
     @State private var picked: EntryDraft?
     @State private var added: Set<String> = []
 
@@ -38,7 +39,9 @@ struct IngredientPicker: View {
             .scrollContentBackground(.hidden)
             .background(Color.page)
             .scrollDismissesKeyboard(.immediately)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods")
+            .searchable(
+                text: $query, isPresented: $searchIsActive,
+                placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods")
             .autocorrectionDisabled()
             .navigationTitle("Add Ingredients")
             .navigationBarTitleDisplayMode(.inline)
@@ -53,6 +56,8 @@ struct IngredientPicker: View {
                 add($0)
                 added.insert($0.name)
                 query = ""
+                // An active search hides the Done button.
+                searchIsActive = false
             }
         }
         .sensoryFeedback(.success, trigger: added)
