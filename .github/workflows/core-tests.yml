@@ -1,0 +1,24 @@
+name: Core tests
+
+on:
+  push:
+    paths:
+      - "NuviaCore/**"
+      - ".github/workflows/core-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container: swift:6.3-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path NuviaCore

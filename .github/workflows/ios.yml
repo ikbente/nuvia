@@ -1,0 +1,87 @@
+name: iOS
+
+# Manual only: macOS minutes are limited on a private repository.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: compile = build only, test = tests and screenshots, ipa = unsigned IPA for SideStore
+        type: choice
+        options: [compile, test, ipa]
+        default: compile
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  XCODEGEN_VERSION: 2.49.1
+  XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+
+      - name: Compile
+        if: inputs.mode == 'compile'
+        run: |
+          set -o pipefail
+          xcodebuild build -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify --quieter
+
+      - name: Test
+        if: inputs.mode == 'test'
+        run: |
+          set -o pipefail
+          xcodebuild test -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -parallel-testing-enabled NO | xcbeautify
+
+      - name: Screenshots
+        if: inputs.mode == 'test'
+        run: tools/screenshots.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Nuvia.app" "$RUNNER_TEMP/screenshots"
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'test' && !cancelled()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # No signing here: SideStore signs the app on the phone with the owner's Apple ID.
+      - name: Build unsigned IPA
+        if: inputs.mode == 'ipa'
+        run: |
+          set -o pipefail
+          xcodebuild build -project Nuvia.xcodeproj -scheme Nuvia -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | xcbeautify --quieter
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/Nuvia.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$GITHUB_WORKSPACE/Nuvia-unsigned.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'ipa'
+        with:
+          name: Nuvia-unsigned-IPA
+          path: Nuvia-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

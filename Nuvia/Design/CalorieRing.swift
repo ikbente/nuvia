@@ -1,0 +1,66 @@
+import NuviaCore
+import SwiftUI
+
+/// The one dominant element on Today: calories left, inside a progress ring.
+struct CalorieRing: View {
+    let progress: GoalProgress
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = 0.0
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 58.0
+
+    private let lineWidth: CGFloat = 18
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.track, lineWidth: lineWidth)
+            arc(min(shown, 1), color: .brand)
+            // A second lap marks the amount past the target without alarm colours.
+            if shown > 1 {
+                arc(min(shown - 1, 1), color: .brandDeep)
+            }
+            VStack(spacing: 2) {
+                Text(abs(progress.remaining).wholeNumber)
+                    .font(.system(size: min(numberSize, 76), weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: progress.remaining))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(progress.isOver ? "kcal over" : "kcal left")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(lineWidth * 2)
+        }
+        .padding(lineWidth / 2)
+        .aspectRatio(1, contentMode: .fit)
+        .onAppear { show(progress.fraction) }
+        .onChange(of: progress.fraction) { _, fraction in show(fraction) }
+        .animation(reduceMotion ? nil : .smooth, value: progress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Calories")
+        .accessibilityValue(accessibilityValue)
+    }
+
+    private func arc(_ fraction: Double, color: Color) -> some View {
+        Circle()
+            .trim(from: 0, to: fraction)
+            .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .opacity(fraction > 0.001 ? 1 : 0)
+    }
+
+    private func show(_ fraction: Double) {
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.8)) { shown = fraction }
+    }
+
+    private var accessibilityValue: Text {
+        let consumed = progress.consumed.wholeNumber
+        let target = progress.target.wholeNumber
+        let remaining = abs(progress.remaining).wholeNumber
+        return progress.isOver
+            ? Text("\(consumed) of \(target) kilocalories, \(remaining) over")
+            : Text("\(consumed) of \(target) kilocalories, \(remaining) left")
+    }
+}
