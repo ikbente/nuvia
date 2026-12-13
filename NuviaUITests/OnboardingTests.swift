@@ -26,7 +26,7 @@ final class OnboardingTests: XCTestCase {
     }
 
     private func text(containing text: String) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
     private func scroll(to element: XCUIElement) {
@@ -54,10 +54,10 @@ final class OnboardingTests: XCTestCase {
         XCTAssertFalse(proceed.isEnabled, "An answer is needed")
         app.buttons["Male"].tap()
         assertExists(app.staticTexts["Step 2 of 9"], "A choice moves on by itself")
-        XCTAssertFalse(proceed.isEnabled)
         let year = Calendar(identifier: .gregorian).component(.year, from: .now) - 40
         let wheels = app.pickerWheels
         assertExists(wheels.element(boundBy: 2))
+        XCTAssertFalse(proceed.isEnabled, "The date shown first is nobody's answer")
         wheels.element(boundBy: 2).adjust(toPickerWheelValue: "\(year)")
         wheels.element(boundBy: 0).adjust(toPickerWheelValue: "January")
         wheels.element(boundBy: 1).adjust(toPickerWheelValue: "1")
@@ -115,15 +115,21 @@ final class OnboardingTests: XCTestCase {
         custom.tap()
         let slider = app.sliders["pace-slider"]
         scroll(to: slider)
-        slider.adjust(toNormalizedSliderPosition: 1)
-        assertExists(text(containing: "An aggressive pace that may be unsafe"))
-        slider.adjust(toNormalizedSliderPosition: 0)
-        XCTAssertTrue(text(containing: "An aggressive pace that may be unsafe").waitForNonExistence(timeout: 8))
-        slider.adjust(toNormalizedSliderPosition: 1)
-        let value = slider.value as? String
+        let faster = app.buttons["Faster"], warning = text(containing: "An aggressive pace that may be unsafe")
+        XCTAssertEqual(slider.value as? String, "0.5 kg a week")
+        for _ in 0..<10 { faster.tap() }
+        XCTAssertEqual(slider.value as? String, "1 kg a week")
+        XCTAssertFalse(warning.exists, "One kilogram is demanding, not aggressive")
+        faster.tap()
+        assertExists(warning)
+        // The thumb stands near the middle now, at 1.05 of 2.5.
+        slider.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+            .press(forDuration: 0.2, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)))
+        let value = slider.value as? String ?? ""
+        XCTAssertNotEqual(value, "1.05 kg a week", "Dragging changes the pace")
         proceed.tap()
         assertExists(app.staticTexts["Step 4 of 4"])
-        assertExists(text(containing: "Your choice: \(value ?? "")"), "The pace is not replaced: \(value ?? "")")
+        assertExists(text(containing: "Your choice: \(value)"), "The pace is not replaced: \(value)")
         assertExists(text(containing: "Safer"))
     }
 
@@ -154,6 +160,7 @@ final class OnboardingTests: XCTestCase {
         assertExists(text(containing: "Your backup"))
         proceed.tap()
         assertExists(app.buttons["tab-diary"], "No questions are left")
+        scroll(to: button(containing: "Menemen"))
         assertExists(button(containing: "Menemen"), "The diary was imported")
     }
 

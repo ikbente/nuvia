@@ -24,10 +24,12 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 - Diary entries and recipe ingredients store nutrition snapshots. Totals are always derived.
 - Group by `dayKey`, never by timestamp.
 - Nothing is logged on a day that has not begun: every write for a day calls `day.requireStarted(today:)` first. Entries already stored on later days stay visible and are never deleted.
-- Water and protein habits read existing data. Never store a value a second time.
+- Water and protein habits read existing data. Never store a value a second time. Water has no settings of its own: target, unit and step belong to the habit, the amounts to `WaterDay` in millilitres.
+- The app opens only with a valid profile (`ProfileGate`). Data without one is kept, never deleted.
 - No network access except Open Food Facts, sending only a barcode or search term, and loading pictures of the products shown (can be switched off).
 - Unknown fibre is nil, never zero. Serving labels are stored in English and translated only for display.
-- Calorie targets never change without the user accepting them. A chosen pace is saved and shown as chosen, even when a limit slows it down.
+- Calorie targets never change without the user accepting them.
+- A chosen pace is never capped or replaced: `EnergyPlan.calories` is always the plain result. Safety is judged separately (`zone`, `concerns`, `alternative`) and shown beside it.
 - Built-in food values are estimates and must be labelled as such.
 - The IPA is unsigned; SideStore signs it on the phone. No signing material in the repository.
 

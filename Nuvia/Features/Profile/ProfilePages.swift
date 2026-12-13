@@ -264,7 +264,7 @@ struct WeightQuestion: View {
 
     var body: some View {
         QuestionPage(
-            title: "What do you weigh now?", detail: "This becomes the first entry in your weight history for today.",
+            title: "What do you weigh now?", detail: "Saved in your weight history for today.",
             isAnswered: draft.isAnswered(.weight),
             hint: draft.kilograms == 0
                 ? Text("Enter your weight to continue.")
