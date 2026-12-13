@@ -40,12 +40,23 @@ struct AddMenu: View {
                     }
                 }
                 search
-                let columns = typeSize.isAccessibilitySize ? 1 : 2
-                LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: columns), spacing: 12) {
-                    tile(.scan, "Scan Barcode", "barcode.viewfinder")
-                    tile(.quickCalories, "Quick Calories", "bolt")
-                    tile(.meal, "New Meal", "takeoutbag.and.cup.and.straw")
-                    tile(.recipe, "New Recipe", "frying.pan")
+                // Not a lazy grid, so both tiles of a row stay equally tall when one title wraps.
+                Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                    if typeSize.isAccessibilitySize {
+                        scan
+                        quickCalories
+                        meal
+                        recipe
+                    } else {
+                        GridRow {
+                            scan
+                            quickCalories
+                        }
+                        GridRow {
+                            meal
+                            recipe
+                        }
+                    }
                 }
                 WaterRow(day: day)
             }
@@ -78,6 +89,11 @@ struct AddMenu: View {
         .accessibilityIdentifier("add-search")
     }
 
+    private var scan: some View { tile(.scan, "Scan Barcode", "barcode.viewfinder") }
+    private var quickCalories: some View { tile(.quickCalories, "Quick Calories", "bolt") }
+    private var meal: some View { tile(.meal, "New Meal", "takeoutbag.and.cup.and.straw") }
+    private var recipe: some View { tile(.recipe, "New Recipe", "frying.pan") }
+
     private func tile(_ action: AddAction, _ title: LocalizedStringKey, _ symbol: String) -> some View {
         Button { choose(action) } label: {
             VStack(alignment: .leading, spacing: 12) {
@@ -90,6 +106,7 @@ struct AddMenu: View {
                     .font(.body.weight(.semibold))
                     .multilineTextAlignment(.leading)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .surface(padding: 14)
         }
         .buttonStyle(PressedScale())

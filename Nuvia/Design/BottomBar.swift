@@ -23,7 +23,8 @@ struct BottomBar: View {
         }
         .padding(.horizontal, 6)
         .frame(height: 62)
-        .glassEffect(.regular, in: .capsule)
+        // Behind the buttons: around them, its bright edge would run across the Add button.
+        .background { Color.clear.glassEffect(.regular, in: .capsule) }
         .padding(.horizontal, 14)
         // Closer to the edge than the safe area, like the system's own bar.
         .offset(y: 12)

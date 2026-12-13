@@ -37,7 +37,9 @@ enum DebugLaunch {
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) ?? (shelf == nil ? nil : .recipes) }
     /// `-screen prep` and others open a section of the Recipes tab.
-    static var shelf: String? { screen.flatMap { ["meals", "prep", "foods"].contains($0) ? $0 : nil } }
+    static var shelf: String? {
+        screen == "recipeShelf" ? "recipes" : screen.flatMap { ["meals", "prep", "foods"].contains($0) ? $0 : nil }
+    }
 
     /// Runs a real online search, to check the live service from the simulator.
     static var onlineQuery: String? { screen == "online" ? "ayran" : nil }

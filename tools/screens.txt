@@ -4,7 +4,7 @@ addMenu light dark fr
 quickCalories light
 progress light dark fr end terracotta
 meals light dark fr
-recipes light
+recipeShelf light
 prep light fr
 foods light
 profile light dark fr end frend graphite

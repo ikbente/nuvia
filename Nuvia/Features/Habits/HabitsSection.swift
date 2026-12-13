@@ -139,6 +139,8 @@ private struct HabitRow: View {
                 .monospacedDigit()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Otherwise the line starts at the streak, the last label in the row.
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             .accessibilityElement(children: .combine)
             action
         }

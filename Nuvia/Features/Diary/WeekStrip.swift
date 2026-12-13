@@ -67,7 +67,7 @@ private struct WeekRow: View {
                 .frame(maxWidth: .infinity)
                 // Days that have not started cannot be opened, so nothing is logged there by accident.
                 .disabled(!day.isLoggable(today: today))
-                .opacity(day.isLoggable(today: today) ? 1 : 0.35)
+                .opacity(day.isLoggable(today: today) ? 1 : 0.7)
                 .accessibilityLabel(Text(day.noon(), format: .dateTime.weekday(.wide).day().month(.wide)))
                 .accessibilityValue("\(progress.consumed.wholeNumber) kcal")
                 .accessibilityAddTraits(day == selection ? .isSelected : [])
