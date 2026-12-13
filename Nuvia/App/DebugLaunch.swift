@@ -15,6 +15,8 @@ enum DebugLaunch {
     static func forgetLanguageChoice() {
         if usesDemoData || startsEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
     }
+    /// `-end YES`: lists start scrolled to their end.
+    static var startsAtEnd: Bool { UserDefaults.standard.bool(forKey: "end") }
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) }
 

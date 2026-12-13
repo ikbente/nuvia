@@ -45,7 +45,10 @@ struct RootView: View {
         }
         #if DEBUG
         .onAppear { if let initial = DebugLaunch.tab { tab = initial } }
-        .sheet(isPresented: .constant(DebugLaunch.sheet != nil)) { DebugLaunch.sheet }
+        .sheet(isPresented: .constant(DebugLaunch.sheet != nil)) {
+            DebugLaunch.sheet.defaultScrollAnchor(DebugLaunch.startsAtEnd ? .bottom : nil)
+        }
+        .defaultScrollAnchor(DebugLaunch.startsAtEnd ? .bottom : nil)
         #endif
         .fullScreenCover(isPresented: $offersProfile) { ProfileFlow(showsWelcome: true) }
         .onAppear(perform: offerProfile)
