@@ -76,6 +76,7 @@ struct NutritionTrend: View {
                     Text("Average macros")
                         .font(.subheadline.weight(.semibold))
                     MacroBars(facts: average.facts, goals: goals)
+                    FiberBar(fiber: average.facts.fiber, target: goals?.fiber)
                 }
                 Text("Averages cover \(average.days) logged days. Days without entries are left out, and so is today until it is over.")
                     .font(.footnote)

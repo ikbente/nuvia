@@ -69,3 +69,59 @@ private struct MacroBar: View {
                 : Text("\(progress.consumed.wholeNumber) grams"))
     }
 }
+
+/// Fibre below the macros. Not every food states it, so the line says when the sum is incomplete.
+struct FiberBar: View {
+    let fiber: Double?
+    let target: Double?
+    var isIncomplete = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if fiber != nil || target != nil {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text("Fiber")
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    Text((fiber ?? 0).wholeNumber)
+                        .fontWeight(.semibold)
+                        .contentTransition(.numericText(value: fiber ?? 0))
+                    Group {
+                        if let target { Text("/ \(target.wholeNumber) g") } else { Text("g") }
+                    }
+                    .foregroundStyle(.secondary)
+                }
+                .font(.footnote)
+                .monospacedDigit()
+                if let target, target > 0 {
+                    Capsule()
+                        .fill(Color.track)
+                        .frame(height: 4)
+                        .overlay(alignment: .leading) {
+                            GeometryReader { proxy in
+                                Capsule()
+                                    .fill(Color.fiber)
+                                    .frame(width: proxy.size.width * min(max((fiber ?? 0) / target, 0), 1))
+                            }
+                        }
+                        .clipShape(.capsule)
+                }
+                if isIncomplete {
+                    Text("At least: some foods have no fiber value.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .animation(reduceMotion ? nil : .smooth, value: fiber)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+extension Sequence where Element == NutritionFacts {
+    /// True when something with calories does not state its fibre.
+    var hasUnknownFiber: Bool { contains { $0.fiber == nil && $0.calories >= 1 } }
+}

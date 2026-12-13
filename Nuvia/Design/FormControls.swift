@@ -1,34 +1,53 @@
 import NuviaCore
 import SwiftUI
 
-/// Decimal text field bound to a number. Accepts "," or "." and shows zero as empty.
+/// Decimal text field bound to a number. Accepts "," or ".".
+/// For a plain number, zero is shown as empty. For an optional one, empty means unknown and zero is zero.
 struct DecimalField: View {
-    let title: LocalizedStringKey
-    @Binding var value: Double
-    var alignment = TextAlignment.trailing
+    private let title: LocalizedStringKey
+    @Binding private var value: Double?
+    private let isOptional: Bool
+    private let alignment: TextAlignment
 
     @State private var text = ""
 
+    init(title: LocalizedStringKey, value: Binding<Double>, alignment: TextAlignment = .trailing) {
+        self.title = title
+        _value = Binding(get: { value.wrappedValue }, set: { value.wrappedValue = $0 ?? 0 })
+        isOptional = false
+        self.alignment = alignment
+    }
+
+    init(title: LocalizedStringKey, optional value: Binding<Double?>, alignment: TextAlignment = .trailing) {
+        self.title = title
+        _value = value
+        isOptional = true
+        self.alignment = alignment
+    }
+
     var body: some View {
-        TextField(title, text: $text, prompt: Text(verbatim: "0"))
+        TextField(title, text: $text, prompt: Text(verbatim: isOptional ? "–" : "0"))
             .labelsHidden()
             .accessibilityLabel(Text(title))
             .keyboardType(.decimalPad)
             .multilineTextAlignment(alignment)
             .monospacedDigit()
-            .onAppear { text = Self.format(value) }
+            .onAppear { text = format(value) }
             .onChange(of: text) { _, newText in
-                let parsed = Self.parse(newText) ?? 0
+                let parsed = number(newText)
                 if parsed != value { value = parsed }
             }
             .onChange(of: value) { _, newValue in
                 // Reformat only for outside changes, never while the user is typing.
-                if (Self.parse(text) ?? 0) != newValue { text = Self.format(newValue) }
+                if number(text) != newValue { text = format(newValue) }
             }
     }
 
-    static func format(_ value: Double) -> String {
-        value == 0 ? "" : value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(L10n.locale))
+    private func number(_ text: String) -> Double? { Self.parse(text) ?? (isOptional ? nil : 0) }
+
+    private func format(_ value: Double?) -> String {
+        guard let value, value != 0 || isOptional else { return "" }
+        return value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(L10n.locale))
     }
 
     static func parse(_ text: String) -> Double? {
@@ -40,16 +59,29 @@ struct DecimalField: View {
 
 /// A form row with a title, a decimal field and a unit. Tapping anywhere starts editing.
 struct NumberRow: View {
-    let title: LocalizedStringKey
-    let unit: String
-    @Binding var value: Double
+    private let title: LocalizedStringKey
+    private let unit: String
+    private let field: DecimalField
 
     @FocusState private var isFocused: Bool
+
+    init(title: LocalizedStringKey, unit: String, value: Binding<Double>) {
+        self.title = title
+        self.unit = unit
+        field = DecimalField(title: title, value: value)
+    }
+
+    /// Empty means unknown.
+    init(title: LocalizedStringKey, unit: String, optional value: Binding<Double?>) {
+        self.title = title
+        self.unit = unit
+        field = DecimalField(title: title, optional: value)
+    }
 
     var body: some View {
         LabeledContent {
             HStack(spacing: 6) {
-                DecimalField(title: title, value: $value)
+                field
                     .focused($isFocused)
                 Text(unit)
                     .foregroundStyle(.secondary)

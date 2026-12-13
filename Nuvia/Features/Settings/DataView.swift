@@ -63,7 +63,7 @@ struct DataView: View {
                 Button("Delete All Data", systemImage: "trash", role: .destructive) { confirmsDelete = true }
                     .foregroundStyle(.red)
             } footer: {
-                Text("Removes your diary, foods, recipes, weights and goals from this iPhone.")
+                Text("Removes your diary, foods, recipes, photos, weights, profile and goals from this iPhone.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -165,6 +165,7 @@ struct DataView: View {
                 await ProductService.shared.clearCache()
                 await ImageStore.shared.clear()
             }
+            Reminders.refresh(context)
             message = String.app("All data was deleted.")
         } catch {
             errorMessage = error.localizedDescription

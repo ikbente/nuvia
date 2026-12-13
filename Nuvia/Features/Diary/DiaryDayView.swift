@@ -6,6 +6,7 @@ import SwiftUI
 struct DiaryDayView: View {
     @Environment(\.modelContext) private var context
     @Query private var entries: [DiaryEntry]
+    @Query private var entriesBefore: [DiaryEntry]
     @Query private var goalRecords: [GoalRecord]
 
     @State private var editing: DiaryEntry?
@@ -20,6 +21,8 @@ struct DiaryDayView: View {
         self.add = add
         let key = day.rawValue
         _entries = Query(filter: #Predicate<DiaryEntry> { $0.dayKey == key }, sort: \DiaryEntry.date)
+        let before = day.adding(days: -1).rawValue
+        _entriesBefore = Query(filter: #Predicate<DiaryEntry> { $0.dayKey == before }, sort: \DiaryEntry.date)
     }
 
     var body: some View {
@@ -30,6 +33,8 @@ struct DiaryDayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     FactsHeadline(total: total, goals: goals)
                     MacroBars(facts: total, goals: goals)
+                    FiberBar(
+                        fiber: total.fiber, target: goals?.fiber, isIncomplete: entries.map(\.facts).hasUnknownFiber)
                 }
                 .padding(.vertical, 6)
             }
@@ -63,6 +68,25 @@ struct DiaryDayView: View {
             }
             Button("Add Food", systemImage: "plus") { add(meal) }
                 .font(.subheadline.weight(.medium))
+            let before = entriesBefore.filter { $0.meal == meal }
+            if logged.isEmpty && !before.isEmpty {
+                Button {
+                    perform { context.copy(before, to: day) }
+                } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Copy from the Day Before")
+                                .font(.subheadline.weight(.medium))
+                            Text(before.map(\.name).formatted(.list(type: .and, width: .narrow).locale(L10n.locale)))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    } icon: {
+                        Image(systemName: "doc.on.doc")
+                    }
+                }
+            }
         } header: {
             HStack {
                 Label(meal.title, systemImage: meal.symbol)

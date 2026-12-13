@@ -12,6 +12,7 @@ struct TrendsView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     TargetAdviceCard(today: today)
+                    WeekCard(today: today)
                     Picker("Period", selection: $range) {
                         ForEach(TrendRange.allCases) { Text($0.title).tag($0) }
                     }

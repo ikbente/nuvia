@@ -23,6 +23,15 @@ enum SettingsKey {
     static let lastBackup = "lastBackup"
 }
 
+enum SettingsDefault {
+    static let waterGoal = 2_000.0
+    /// Minutes after midnight.
+    static let mealReminderTime = 20 * 60
+    static let weightReminderTime = 7 * 60 + 30
+    /// Monday; 1 is Sunday.
+    static let weightReminderDay = 2
+}
+
 enum Appearance: String, CaseIterable, Identifiable {
     case system, light, dark
 

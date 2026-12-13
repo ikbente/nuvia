@@ -35,7 +35,11 @@ struct RootView: View {
             Tab("Settings", systemImage: "gearshape", value: .settings) { SettingsView() }
         }
         // The app can stay in memory for days, so the current day has to be refreshed.
-        .onChange(of: scenePhase) { refreshDay() }
+        .onChange(of: scenePhase) {
+            refreshDay()
+            // On leaving, so a reminder is dropped once its meal or weight was recorded.
+            if scenePhase != .inactive, !Self.isDemo { Reminders.refresh(context) }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             refreshDay()
         }
@@ -51,12 +55,17 @@ struct RootView: View {
 
     /// Once, for new users and for people who used Nuvia before it had profiles.
     private func offerProfile() {
-        #if DEBUG
-        if DebugLaunch.usesDemoData || DebugLaunch.screen != nil { return }
-        #endif
-        guard !profileOffered, let profile = try? context.fetchCount(FetchDescriptor<Profile>()), profile == 0 else { return }
+        guard !Self.isDemo, !profileOffered, let profile = try? context.fetchCount(FetchDescriptor<Profile>()), profile == 0 else { return }
         profileOffered = true
         offersProfile = true
+    }
+
+    private static var isDemo: Bool {
+        #if DEBUG
+        DebugLaunch.usesDemoData || DebugLaunch.screen != nil
+        #else
+        false
+        #endif
     }
 
     private func refreshDay() {

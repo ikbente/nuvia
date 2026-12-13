@@ -22,6 +22,7 @@ struct AddFoodView: View {
     @Environment(\.modelContext) private var context
     @Environment(FoodCatalog.self) private var catalog
     @Query private var usages: [FoodUsage]
+    @Query private var lately: [DiaryEntry]
 
     @State private var request: AddFoodRequest
     @State private var query = ""
@@ -44,7 +45,11 @@ struct AddFoodView: View {
         case failed(String)
     }
 
-    init(request: AddFoodRequest) { _request = State(initialValue: request) }
+    init(request: AddFoodRequest) {
+        _request = State(initialValue: request)
+        let first = DayKey.today().adding(days: -42).rawValue
+        _lately = Query(filter: #Predicate<DiaryEntry> { $0.dayKey >= first })
+    }
 
     var body: some View {
         let usage = usages.byKey
@@ -139,10 +144,11 @@ struct AddFoodView: View {
         }
     }
 
-    /// Recently used foods, then recent one-off entries.
+    /// Recently used foods, those eaten at this meal first, then recent one-off entries.
     private var recentItems: [FoodItem] {
-        let used = usages.filter { $0.lastUsedAt != nil }
-            .sorted { $0.lastUsedAt! > $1.lastUsedAt! }
+        let atThisMeal = Set(lately.lazy.filter { $0.meal == request.meal }.compactMap(\.foodKey))
+        let recent = usages.filter { $0.lastUsedAt != nil }.sorted { $0.lastUsedAt! > $1.lastUsedAt! }
+        let used = (recent.filter { atThisMeal.contains($0.foodKey) } + recent.filter { !atThisMeal.contains($0.foodKey) })
             .lazy.compactMap { catalog.item($0.foodKey) }
             .prefix(15)
         return Array(used) + catalog.userItems.filter { $0.source == .logged }.prefix(5)

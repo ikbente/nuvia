@@ -40,9 +40,7 @@ struct GoalsView: View {
                 NumberRow(title: "Protein", unit: "g", value: $goals.protein)
                 NumberRow(title: "Carbs", unit: "g", value: $goals.carbs)
                 NumberRow(title: "Fat", unit: "g", value: $goals.fat)
-                NumberRow(
-                    title: "Fiber", unit: "g",
-                    value: Binding(get: { goals.fiber ?? 0 }, set: { goals.fiber = $0 > 0 ? $0 : nil }))
+                NumberRow(title: "Fiber", unit: "g", optional: $goals.fiber)
             } footer: {
                 Text("These nutrients add up to about \(goals.facts.caloriesFromMacros.wholeNumber) kcal.")
             }

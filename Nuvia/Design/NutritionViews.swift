@@ -8,10 +8,23 @@ struct FactsSummary: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            main
+            if let fiber = facts.fiber {
+                Text("Fiber \(fiber.upToOneDecimal) g")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .monospacedDigit()
+        .animation(.snappy, value: facts)
+    }
+
+    private var main: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 18))
-        layout {
+        return layout {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(facts.calories.wholeNumber)
                     .font(.system(.largeTitle, design: .rounded, weight: .semibold))
@@ -34,10 +47,8 @@ struct FactsSummary: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .animation(.snappy, value: facts)
     }
 }
 
@@ -49,6 +60,7 @@ struct NutritionFields: View {
         NumberRow(title: "Protein", unit: "g", value: $facts.protein)
         NumberRow(title: "Carbs", unit: "g", value: $facts.carbs)
         NumberRow(title: "Fat", unit: "g", value: $facts.fat)
+        NumberRow(title: "Fiber (if known)", unit: "g", optional: $facts.fiber)
     }
 }
 

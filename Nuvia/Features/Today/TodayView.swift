@@ -8,6 +8,7 @@ struct TodayView: View {
     @State private var addRequest: AddFoodRequest?
     @State private var setsUpProfile = false
     @Query private var profiles: [Profile]
+    @AppStorage(SettingsKey.showsWater) private var showsWater = false
 
     private let day: DayKey
     private let openDiary: () -> Void
@@ -38,8 +39,13 @@ struct TodayView: View {
                     }
                     if profiles.isEmpty { profilePrompt(hasGoals: goals != nil) }
                     TargetAdviceCard(today: day)
-                    MacroBars(facts: eaten, goals: goals)
-                        .surface()
+                    VStack(spacing: 16) {
+                        MacroBars(facts: eaten, goals: goals)
+                        FiberBar(
+                            fiber: eaten.fiber, target: goals?.fiber,
+                            isIncomplete: entries.map(\.facts).hasUnknownFiber)
+                    }
+                    .surface()
                     Button { addRequest = AddFoodRequest(day: day) } label: {
                         Label("Add Food", systemImage: "plus")
                             .font(.headline)
@@ -51,6 +57,7 @@ struct TodayView: View {
                     .buttonBorderShape(.capsule)
                     .controlSize(.large)
                     meals
+                    if showsWater { WaterRow(day: day) }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 12)
