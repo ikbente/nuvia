@@ -11,7 +11,6 @@ struct RootView: View {
     @State private var catalog = FoodCatalog()
     @State private var today = DayKey.today()
     @State private var diaryDay = DayKey.today()
-    @State private var offersProfile = false
     @State private var showsAddMenu = false
     /// Chosen in the Add menu; opens once the menu is gone.
     @State private var chosen: AddAction?
@@ -19,7 +18,6 @@ struct RootView: View {
     @State private var keyboardIsShown = false
     /// Changes when the selected tab is tapped again, which returns it to its first screen.
     @State private var visits: [AppTab: Int] = [:]
-    @AppStorage(SettingsKey.profileOffered) private var profileOffered = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var context
 
@@ -74,10 +72,7 @@ struct RootView: View {
         .sheet(isPresented: .constant(DebugLaunch.sheet != nil)) { DebugLaunch.sheet }
         .task { await DebugLaunch.scrollToEnd() }
         #endif
-        .fullScreenCover(isPresented: $offersProfile) { ProfileFlow(showsWelcome: true) }
-        .onAppear(perform: offerProfile)
         .modifier(CatalogSync(catalog: catalog))
-        .selectsNumbersOnEdit()
     }
 
     private func screen(_ value: AppTab, @ViewBuilder content: () -> some View) -> some TabContent<AppTab> {
@@ -105,13 +100,6 @@ struct RootView: View {
         guard let chosen else { return }
         adding = AddSheet(action: chosen, day: dayForAdding)
         self.chosen = nil
-    }
-
-    /// Once, for new users and for people who used Nuvia before it had profiles.
-    private func offerProfile() {
-        guard !Self.isDemo, !profileOffered, let profile = try? context.fetchCount(FetchDescriptor<Profile>()), profile == 0 else { return }
-        profileOffered = true
-        offersProfile = true
     }
 
     private static var isDemo: Bool {

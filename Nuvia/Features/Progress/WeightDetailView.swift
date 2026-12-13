@@ -29,7 +29,7 @@ struct WeightDetailView: View {
         .background(Color.page)
         .navigationTitle("Weight")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $edits) { ProfileFlow() }
+        .sheet(isPresented: $edits) { ProfileFlow(first: .objective) }
     }
 
     @ViewBuilder
@@ -43,11 +43,30 @@ struct WeightDetailView: View {
                 LabeledContent("Start") { Text(unit.text(progress.start)) }
                 LabeledContent("Current trend") { Text(unit.text(current)) }
                 LabeledContent("Target weight") { Text(unit.text(target)) }
-                if !progress.isReached { projection(trend, target) }
+                if !progress.isReached {
+                    if let profile { chosenPace(profile, current: current, target: target) }
+                    projection(trend, target)
+                }
             }
             Button(profile == nil ? "Set a Target Weight" : "Edit Goal", systemImage: "target") { edits = true }
         } header: {
             Text("Goal")
+        }
+    }
+
+    /// In theory, beside the date that follows from the real weigh-ins.
+    @ViewBuilder
+    private func chosenPace(_ profile: BodyProfile, current: Double, target: Double) -> some View {
+        if let duration = GoalDuration(from: current, to: target, weeklyRate: profile.weeklyRate) {
+            LabeledContent {
+                DurationLabel(duration: duration, alignment: .leading)
+            } label: {
+                Text("At your chosen pace")
+                Text("\(unit.rateText(profile.weeklyRate)) a week, an estimate")
+            }
+            if profile.objective == .lose {
+                LabeledContent("Pace") { ZoneBadge(zone: PaceZone(rate: profile.weeklyRate)) }
+            }
         }
     }
 

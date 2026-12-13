@@ -11,7 +11,6 @@ struct HabitsSection: View {
 
     @AppStorage(SettingsKey.habitsAreCollapsed) private var isCollapsed = false
     @AppStorage(SettingsKey.showsStreaks) private var showsStreaks = true
-    @AppStorage(SettingsKey.waterGoal) private var waterGoal = SettingsDefault.waterGoal
     @Query(sort: \Habit.sortIndex) private var habits: [Habit]
     @Query private var records: [HabitDay]
     @Query private var water: [WaterDay]
@@ -26,7 +25,7 @@ struct HabitsSection: View {
 
     private var values: HabitValues {
         HabitValues(
-            days: records, water: water.first { $0.dayKey == day.rawValue }?.milliliters ?? 0, waterGoal: waterGoal,
+            days: records, water: water.first { $0.dayKey == day.rawValue }?.milliliters ?? 0,
             protein: protein, proteinGoal: goals?.protein)
     }
 
@@ -97,7 +96,7 @@ struct HabitsSection: View {
     private func streak(_ habit: Habit) -> Int {
         let done: Set<DayKey> = switch habit.source {
         case .manual: Set(records.filter { $0.habitID == habit.id && $0.progress.isDone }.map(\.day))
-        case .water: Set(water.filter { $0.milliliters >= waterGoal }.map { DayKey(rawValue: $0.dayKey) })
+        case .water: Set(water.filter { $0.milliliters >= habit.waterUnit.toMilliliters(habit.target) }.map { DayKey(rawValue: $0.dayKey) })
         case .protein: []
         }
         return done.streak(endingOn: day)
@@ -112,8 +111,6 @@ private struct HabitRow: View {
     let day: DayKey
 
     @Environment(\.modelContext) private var context
-    @AppStorage(SettingsKey.waterServing) private var waterServing = SettingsDefault.waterServing
-    @AppStorage(SettingsKey.showsWater) private var showsWater = false
     @State private var setsAmount = false
     @State private var amount = ""
     @State private var edits = false
@@ -154,18 +151,16 @@ private struct HabitRow: View {
             Button("Save") { if let value = DecimalField.parse(amount) { set(value) } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("\(habit.name) (\(habit.unit))")
+            Text("\(habit.name) (\(habit.unitText))")
         }
         .errorAlert($errorMessage)
     }
 
     private var amountText: String {
         switch habit.source {
-        case .water:
-            String.app("\((progress.value / 1_000).upToTwoDecimals) of \((progress.target / 1_000).upToTwoDecimals) L")
         case .protein: String.app("\(progress.value.wholeNumber) of \(progress.target.wholeNumber) g, from your diary")
-        case .manual:
-            String.app("\(progress.value.upToTwoDecimals) of \(progress.target.upToTwoDecimals) \(habit.unit)")
+        case .water, .manual:
+            String.app("\(progress.value.upToTwoDecimals) of \(progress.target.upToTwoDecimals) \(habit.unitText)")
         }
     }
 
@@ -173,15 +168,14 @@ private struct HabitRow: View {
     private var action: some View {
         switch habit.source {
         case .protein: EmptyView()
-        case .water: button("Add \(waterServing.wholeNumber) ml", "plus.circle.fill") { addWater(waterServing) }
         case .manual where habit.isCheck:
             button(
                 progress.isDone ? "Mark \(habit.name) as Not Done" : "Mark \(habit.name) as Done",
                 progress.isDone ? "checkmark.circle.fill" : "circle"
             ) { set(progress.isDone ? 0 : 1) }
-        case .manual:
+        case .water, .manual:
             button(
-                "Add \(habit.step.upToTwoDecimals) \(habit.unit) to \(habit.name)", "plus.circle.fill"
+                "Add \(habit.step.upToTwoDecimals) \(habit.unitText) to \(habit.name)", "plus.circle.fill"
             ) { set(progress.value + habit.step) }
         }
     }
@@ -201,29 +195,22 @@ private struct HabitRow: View {
 
     @ViewBuilder
     private var menu: some View {
-        if habit.source == .manual, !habit.isCheck {
+        if habit.source != .protein, !habit.isCheck {
             Button("Set Amount", systemImage: "number") {
                 amount = progress.value > 0 ? progress.value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(L10n.locale)) : ""
                 setsAmount = true
             }
             if progress.value > 0 {
-                Button("Remove \(min(habit.step, progress.value).upToTwoDecimals) \(habit.unit)", systemImage: "minus") {
+                Button("Remove \(min(habit.step, progress.value).upToTwoDecimals) \(habit.unitText)", systemImage: "minus") {
                     set(progress.value - habit.step)
                 }
             }
-        }
-        if habit.source == .water, progress.value > 0 {
-            Button("Remove \(waterServing.wholeNumber) ml", systemImage: "minus") { addWater(-waterServing) }
         }
         Button("Edit Habit", systemImage: "pencil") { edits = true }
     }
 
     private func set(_ value: Double) {
-        do { try context.setHabit(habit, to: max(value, 0), on: day) } catch { errorMessage = error.localizedDescription }
-    }
-
-    private func addWater(_ milliliters: Double) {
-        do { try context.addWater(milliliters, on: day) } catch { errorMessage = error.localizedDescription }
+        do { try context.record(max(value, 0), for: habit, on: day) } catch { errorMessage = error.localizedDescription }
     }
 }
 

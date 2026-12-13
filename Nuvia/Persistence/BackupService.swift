@@ -63,7 +63,9 @@ extension ModelContext {
         try FileManager.default.createDirectory(
             at: safetyCopy.deletingLastPathComponent(), withIntermediateDirectories: true)
         let current = try makeBackup()
-        try current.encoded().write(to: safetyCopy, options: .atomic)
+        // Nothing to keep, so an earlier copy stays.
+        if !current.isEmpty { try current.encoded().write(to: safetyCopy, options: .atomic) }
+        let water = current.habits.first { $0.source == .water }
         do {
             try replaceEverything(with: backup)
         } catch {
@@ -71,6 +73,12 @@ extension ModelContext {
             try? replaceEverything(with: current)
             throw error
         }
+        // Backups from before 1.3 do not contain the target of a water habit, so the one in use
+        // stays. The data itself is complete at this point: a failure here must not undo it.
+        let unit = water.flatMap { WaterUnit(rawValue: $0.unit) }
+        try? WaterSettings.convert(
+            in: self, adoptsRecords: backup.habits.isEmpty,
+            standard: unit.map { ($0.toMilliliters(water?.target ?? 1), $0.toMilliliters(water?.step ?? 1)) } ?? (2_000, 250))
     }
 
     func deleteAllData() throws {

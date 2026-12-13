@@ -26,7 +26,7 @@ while read -r screen variants; do
     extra=""
     case "$variant" in
       end|frend) extra="-end YES" ;;
-      plum|ocean|terracotta|graphite) extra="-theme $variant -showsWater YES -end YES" ;;
+      plum|ocean|terracotta|graphite) extra="-theme $variant -end YES" ;;
       dark) xcrun simctl ui "$device" appearance dark ;;
       large) xcrun simctl ui "$device" content_size accessibility-large ;;
     esac

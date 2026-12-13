@@ -5,14 +5,10 @@ enum SettingsKey {
     static let theme = "theme"
     static let weightUnit = "weightUnit"
     static let heightUnit = "heightUnit"
-    /// True once the introduction was shown, whatever the answer.
-    static let profileOffered = "profileOffered"
     /// `DayKey` until which target suggestions are hidden.
     static let adviceHiddenUntil = "adviceHiddenUntil"
-    static let showsWater = "showsWater"
-    static let waterGoal = "waterGoal"
-    /// Millilitres added by one tap.
-    static let waterServing = "waterServing"
+    /// True once the corrected calculation of 1.3 was declined; it is explained only once.
+    static let keepsOldTarget = "keepsOldTarget"
     static let showsHabits = "showsHabits"
     static let showsStreaks = "showsStreaks"
     static let habitsAreCollapsed = "habitsAreCollapsed"
@@ -30,8 +26,6 @@ enum SettingsKey {
 }
 
 enum SettingsDefault {
-    static let waterGoal = 2_000.0
-    static let waterServing = 250.0
     /// Minutes after midnight.
     static let mealReminderTime = 20 * 60
     static let weightReminderTime = 7 * 60 + 30

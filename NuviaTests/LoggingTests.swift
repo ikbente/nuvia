@@ -88,19 +88,17 @@ import Testing
         #expect(before.first?.day == day.adding(days: -1), "the original stays")
     }
 
-    @Test func waterAddsUpAndNeverGoesBelowZero() throws {
+    @Test func waterIsKeptPerDay() throws {
         let context = ModelContext(try Store.inMemory())
         let next = day.adding(days: 1)
-        try context.addWater(250, on: day, today: next)
-        try context.addWater(250, on: day, today: next)
-        try context.addWater(250, on: next, today: next)
+        try context.setWater(250, on: day, today: next)
+        try context.setWater(500, on: day, today: next)
+        try context.setWater(250, on: next, today: next)
         var days = try context.fetch(FetchDescriptor<WaterDay>(sortBy: [SortDescriptor(\.dayKey)]))
         #expect(days.map(\.milliliters) == [500, 250])
-        try context.addWater(-1_000, on: day, today: next)
+        try context.setWater(-1_000, on: day, today: next)
         days = try context.fetch(FetchDescriptor<WaterDay>())
-        #expect(days.map(\.dayKey) == [day.adding(days: 1).rawValue])
-        try context.addWater(-250, on: day, today: next)
-        #expect(try context.fetchCount(FetchDescriptor<WaterDay>()) == 1)
+        #expect(days.map(\.dayKey) == [next.rawValue], "Nothing is recorded below zero")
     }
 
     @Test func nothingIsRecordedForALaterDay() throws {
@@ -123,7 +121,7 @@ import Testing
         }
         #expect(throws: FutureDayError.self) { try context.copy([entry], to: tomorrow, today: day) }
         #expect(throws: FutureDayError.self) { try context.update(entry, with: draft, today: day) }
-        #expect(throws: FutureDayError.self) { try context.addWater(250, on: tomorrow, today: day) }
+        #expect(throws: FutureDayError.self) { try context.setWater(250, on: tomorrow, today: day) }
         #expect(throws: FutureDayError.self) { try context.setWeight(kilograms: 80, on: tomorrow, today: day) }
         #expect(throws: FutureDayError.self) { try context.setHabit(habit, to: 1, on: tomorrow, today: day) }
         #expect(throws: FutureDayError.self) { try context.markPrepared(recipe, on: tomorrow, today: day) }

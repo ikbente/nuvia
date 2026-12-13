@@ -97,12 +97,6 @@ extension EnergyPlan.Limit {
             "Your target weight is below the healthy range for your height (BMI 18.5). Consider a higher target."
         case .targetReached:
             "You have reached your target weight, so this is your maintenance intake."
-        case .rateTooFast:
-            "Your chosen pace is more than 1% of your body weight a week. Losing faster costs muscle and is hard to keep up, so the pace was reduced."
-        case .deficitTooLarge:
-            "Your chosen pace would need more than 25% below maintenance. The target uses a smaller deficit that is easier to sustain."
-        case .minimumIntake:
-            "Your chosen pace would mean eating too little to cover your needs. The target stops at the lowest intake Nuvia suggests."
         }
     }
 }

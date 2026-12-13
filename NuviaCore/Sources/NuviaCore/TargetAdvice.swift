@@ -6,18 +6,21 @@ public enum TargetAdvice: Hashable, Sendable {
     case correctMaintenance(by: Double, evidence: AdaptiveEnergy)
     /// Weight moved enough that the recommendation is now different.
     case weightChanged
+    /// The target comes from a version that slowed the chosen pace down without saying so.
+    case calculationCorrected
     case targetReached
 
     static let smallestChange = 50.0
 
     /// `goals` and `lastChange` describe the newest target. A target typed in by hand is the
-    /// user's own decision and is left alone.
+    /// user's own decision and is left alone. `kilograms` is the weight `plan` was made for.
     public static func evaluate(
-        profile: BodyProfile, plan: EnergyPlan, goals: DailyGoals, isRecommended: Bool, lastChange: DayKey,
+        profile: BodyProfile, plan: EnergyPlan, kilograms: Double, goals: DailyGoals, isRecommended: Bool, lastChange: DayKey,
         status: AdaptiveEnergy.Status, today: DayKey
     ) -> TargetAdvice? {
         guard isRecommended else { return nil }
-        if plan.limits.contains(.targetReached), abs(plan.calories - goals.calories) >= smallestChange {
+        let isOutdated = abs(plan.recommendedCalories - goals.calories) >= smallestChange
+        if plan.limits.contains(.targetReached), isOutdated {
             return .targetReached
         }
         if case .ready(let result) = status,
@@ -25,11 +28,12 @@ public enum TargetAdvice: Hashable, Sendable {
         {
             return .correctMaintenance(by: correction, evidence: result)
         }
-        if lastChange.days(until: today) >= AdaptiveEnergy.pause,
-            abs(plan.calories - goals.calories) >= smallestChange
+        guard isOutdated else { return nil }
+        if let capped = EnergyPlan.cappedCalories(profile: profile, kilograms: kilograms, today: today),
+            abs(capped - goals.calories) < smallestChange
         {
-            return .weightChanged
+            return .calculationCorrected
         }
-        return nil
+        return lastChange.days(until: today) >= AdaptiveEnergy.pause ? .weightChanged : nil
     }
 }

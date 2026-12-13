@@ -64,8 +64,12 @@ struct HabitsView: View {
                 do { try context.deleteHabit(habit) } catch { errorMessage = error.localizedDescription }
                 Reminders.refresh(context)
             }
-        } message: { _ in
-            Text("Everything recorded for this habit is deleted too.")
+        } message: { habit in
+            switch habit.source {
+            case .manual: Text("Everything recorded for this habit is deleted too.")
+            case .water: Text("The water you recorded is kept and appears again when you add a water habit.")
+            case .protein: Text("Your diary does not change.")
+            }
         }
         .errorAlert($errorMessage)
     }
@@ -89,9 +93,9 @@ struct HabitsView: View {
 
     private func detail(_ habit: Habit) -> String? {
         switch habit.source {
-        case .water: String.app("Uses your water goal")
         case .protein: String.app("Uses your protein goal")
-        case .manual: habit.isCheck ? nil : String.app("\(habit.target.upToTwoDecimals) \(habit.unit) a day")
+        case .water, .manual:
+            habit.isCheck ? nil : String.app("\(habit.target.upToTwoDecimals) \(habit.unitText) a day")
         }
     }
 
@@ -131,7 +135,7 @@ struct HabitTemplate: Identifiable {
 
     @MainActor static var suggestions: [HabitTemplate] {
         [
-            .init(name: .app("Drink water"), symbol: "drop", source: .water),
+            .init(name: .app("Drink water"), symbol: "drop", target: 2_000, unit: "ml", step: 250, source: .water),
             .init(name: .app("Walk"), symbol: "figure.walk", target: 30, unit: "min", step: 10),
             .init(name: .app("Steps"), symbol: "shoeprints.fill", target: 8_000, unit: .app("steps"), step: 1_000),
             .init(name: .app("Exercise"), symbol: "dumbbell"),

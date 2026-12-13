@@ -21,7 +21,7 @@ private struct AppContent: View {
         Group {
             switch launch.result {
             case .success(let container):
-                RootView(tab: $tab).modelContainer(container)
+                ProfileGate(tab: $tab).modelContainer(container)
             case .failure(let error):
                 RecoveryView(error: error) { launch.retry() }
             }
@@ -49,6 +49,11 @@ final class LaunchState {
         if DebugLaunch.usesDemoData { return Result { try DebugLaunch.demoContainer() } }
         if DebugLaunch.startsEmpty { return Result { try Store.inMemory() } }
         #endif
-        return Result { try Store.open() }
+        return Result {
+            let container = try Store.open()
+            // Tried again at the next launch if it fails, because the old settings are still there.
+            try? WaterSettings.convert(in: container.mainContext)
+            return container
+        }
     }
 }

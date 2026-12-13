@@ -155,58 +155,6 @@ final class MainFlowTests: XCTestCase {
         assertExists(button(containing: "2,300"), "The new goal is shown")
     }
 
-    func testProfileGivesATarget() {
-        app.launchArguments = [
-            "-empty", "YES", "-profileOffered", "NO", "-weightUnit", "kg", "-heightUnit", "cm", "-AppleLanguages", "(en)",
-            "-AppleLocale", "en_US",
-        ]
-        app.launch()
-        let start = app.buttons["primaryAction"].firstMatch
-        assertExists(app.staticTexts["A target made for you"], "The introduction is offered once")
-        start.tap()
-
-        let male = app.buttons["Male"]
-        assertExists(male)
-        male.tap()
-        app.datePickers.firstMatch.buttons.firstMatch.tap()
-        // Any other day of the month that is shown, 30 years ago.
-        let calendar = Calendar(identifier: .gregorian)
-        let shown = calendar.date(byAdding: .year, value: -30, to: .now)!
-        let day = calendar.component(.day, from: shown) == 10 ? 11 : 10
-        let month = shown.formatted(Date.FormatStyle(locale: Locale(identifier: "en_US")).month(.wide))
-        let date = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "\(month) \(day)")).firstMatch
-        assertExists(date, "A date of birth can be picked")
-        date.tap()
-        // A tap above the calendar closes it.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.26)).tap()
-
-        let height = app.textFields["Height"]
-        assertExists(height)
-        height.tap()
-        height.typeText("180")
-        let weight = app.textFields["Current weight"]
-        weight.tap()
-        weight.typeText("80")
-        app.buttons["primaryAction"].firstMatch.tap()
-
-        let moderate = button(containing: "Moderately active")
-        assertExists(moderate)
-        moderate.tap()
-        app.buttons["primaryAction"].firstMatch.tap()
-        let maintain = button(containing: "Maintain weight")
-        assertExists(maintain)
-        maintain.tap()
-        app.buttons["primaryAction"].firstMatch.tap()
-
-        // Mifflin-St Jeor by hand: 10 × 80 + 6.25 × 180 − 5 × age + 5, then × 1.55, rounded by the app.
-        assertExists(app.navigationBars["Your Target"])
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2,7'")).firstMatch.exists)
-        app.buttons["primaryAction"].firstMatch.tap()
-        let target = app.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS 'of 2,7'")).firstMatch
-        tab("diary")
-        assertExists(target, "The accepted target is in use")
-    }
-
     func testLanguageSwitch() {
         tab("profile")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Language'")).firstMatch.tap()
@@ -244,10 +192,10 @@ final class MainFlowTests: XCTestCase {
             XCTAssertTrue(app.buttons["tab-\(name)"].isSelected)
         }
         app.buttons["add"].tap()
-        for action in ["search", "scan", "quickCalories", "meal", "recipe", "water"] {
+        for action in ["search", "scan", "quickCalories", "meal", "recipe"] {
             assertExists(app.buttons["add-\(action)"], action)
         }
-        app.buttons["add-water"].tap()
+        XCTAssertFalse(app.buttons["add-water"].exists, "Water is a habit")
         app.buttons["add-meal"].tap()
         assertExists(app.navigationBars["New Meal"])
         app.navigationBars["New Meal"].buttons["Cancel"].tap()

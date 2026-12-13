@@ -312,6 +312,12 @@ public struct Backup: Codable, Equatable, Sendable {
         return backup
     }
 
+    /// True when there is nothing worth keeping.
+    public var isEmpty: Bool {
+        foods.isEmpty && entries.isEmpty && recipes.isEmpty && weights.isEmpty && goals.isEmpty && usages.isEmpty
+            && profile == nil && photos.isEmpty && water.isEmpty && meals.isEmpty && habits.isEmpty
+    }
+
     private var isConsistent: Bool {
         func unique(_ ids: [some Hashable]) -> Bool { Set(ids).count == ids.count }
         func valid(_ food: Portioned) -> Bool {
