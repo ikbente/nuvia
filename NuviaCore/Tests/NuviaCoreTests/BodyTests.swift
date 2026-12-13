@@ -34,7 +34,7 @@ private func profile(
         let plan = EnergyPlan(profile: profile(), kilograms: 80, today: today)
         #expect(abs(plan.maintenance - 2_759) < 0.001)
         #expect(plan.calories == 2_760)
-        #expect(plan.weeklyChange == 0)
+        #expect(plan.adjustment == 0 && plan.rate == 0 && plan.zone == nil)
         #expect(plan.limits.isEmpty)
         let factors = ActivityLevel.allCases.map(\.factor)
         #expect(factors == [1.2, 1.375, 1.55, 1.725, 1.9])
@@ -43,11 +43,10 @@ private func profile(
     @Test func objectiveMovesTheTarget() {
         let lose = EnergyPlan(profile: profile(objective: .lose, rate: 0.5, target: 75), kilograms: 80, today: today)
         // 0.5 kg × 7,700 / 7 = 550 kcal a day.
-        #expect(lose.calories == 2_210)
-        #expect(abs(lose.weeklyChange + 0.5) < 0.01)
+        #expect(lose.calories == 2_210 && lose.adjustment == -550 && lose.rate == 0.5)
         let gain = EnergyPlan(profile: profile(objective: .gain, rate: 0.25, target: 85), kilograms: 80, today: today)
-        #expect(gain.calories == 3_030)
-        #expect(gain.weeklyChange > 0.24)
+        #expect(gain.calories == 3_035 && gain.adjustment == 275 && gain.rate == 0.25)
+        #expect(gain.zone == nil && gain.concerns.isEmpty && gain.alternative == nil)
         #expect(lose.limits.isEmpty && gain.limits.isEmpty)
     }
 
@@ -65,74 +64,84 @@ private func profile(
         #expect(goals.protein == (30 * 1.8 * 1.8 * 1.6).rounded())
     }
 
-    @Test func aggressiveTargetsAreLimited() {
-        let small = profile(sex: .female, height: 158, activity: .sedentary, objective: .lose, rate: 1, target: 50)
+    /// Sedentary man with a basal rate of 2,215 kcal and a maintenance of 2,660 kcal.
+    func heavy(_ rate: Double) -> EnergyPlan {
+        let wish = profile(birthYear: 1979, activity: .sedentary, objective: .lose, rate: rate, target: 90)
+        return EnergyPlan(profile: wish, kilograms: 132, today: today)
+    }
+
+    /// Versions before 1.3 capped the deficit at 25%, so 0.75 and 1 kg both gave 1,990 kcal.
+    @Test(arguments: [(0.25, 275.0, 2_385.0), (0.5, 550, 2_110), (0.75, 825, 1_835), (1, 1_100, 1_560)])
+    func everyPaceHasItsOwnResult(rate: Double, deficit: Double, calories: Double) {
+        let plan = heavy(rate)
+        #expect(plan.basal == 2_215 && plan.roundedMaintenance == 2_660)
+        #expect(plan.rate == rate, "The chosen pace is never replaced")
+        #expect(plan.adjustment == -deficit && plan.calories == calories)
+        #expect(plan.recommendedCalories == calories && plan.goals.calories == calories)
+        #expect(plan.concerns.isEmpty && plan.limits.isEmpty && plan.alternative == nil)
+    }
+
+    @Test(arguments: CustomPace.steps)
+    func customPacesFollowTheFormula(step: Int) {
+        let rate = CustomPace.rate(step: step), plan = heavy(rate)
+        #expect(plan.rate == rate)
+        #expect(plan.calories == 2_660 - Double(step) * 55)
+        #expect(plan.goals.facts.isValid && plan.recommendedCalories >= 1_500)
+        #expect((plan.alternative != nil) == (plan.calories < 1_500))
+    }
+
+    @Test func offersASaferAlternativeWithoutHidingTheResult() throws {
+        let plan = heavy(1.5)
+        #expect(plan.calories == 1_010 && plan.rate == 1.5 && plan.concerns == [.belowMinimum, .fastForBodyWeight])
+        let safer = try #require(plan.alternative)
+        #expect(safer.calories == 1_500 && abs(safer.weeklyRate - 1.0545) < 0.001)
+        #expect(plan.goals.calories == 1_500, "The offered target is the safer one")
+
+        #expect(heavy(1.75).concerns.first == .medicalSupervision)
+        let impossible = heavy(2.5)
+        #expect(impossible.calories == -90 && impossible.concerns.first == .unreachable)
+    }
+
+    /// The same pace is judged by the person, not by one number for everyone.
+    @Test func concernsDependOnThePerson() throws {
+        let small = profile(sex: .female, height: 158, activity: .sedentary, objective: .lose, rate: 0.75, target: 50)
         let plan = EnergyPlan(profile: small, kilograms: 58, today: today)
-        #expect(plan.limits.contains(.rateTooFast))
-        #expect(plan.limits.contains(.deficitTooLarge))
-        #expect(plan.calories >= EnergyPlan.minimumIntake(.female))
-        #expect(plan.weeklyChange > -0.4, "The shown pace is the realistic one")
+        #expect(plan.zone == .demanding)
+        #expect(plan.concerns == [.medicalSupervision, .fastForBodyWeight])
+        #expect(plan.calories == plan.roundedMaintenance - 825 && plan.recommendedCalories == 1_200)
+
+        let active = profile(height: 195, activity: .veryActive, objective: .lose, rate: 1.2, target: 100)
+        let strong = EnergyPlan(profile: active, kilograms: 140, today: today)
+        #expect(strong.zone == .aggressive && strong.concerns.isEmpty && strong.alternative == nil)
+        #expect(EnergyPlan.moderateRate(profile: active, kilograms: 140, today: today) == 0.5)
     }
 
-    /// Sedentary man with a basal rate of 2,216 kcal and a maintenance of about 2,660 kcal.
-    @Test func keepsTheChosenPaceApartFromTheSafeOne() {
-        let kilograms = 132.0 // 1,320 + 1,125 − 5 × age + 5 = 2,215 at 47
-        func plan(_ rate: Double) -> (EnergyPlan, BodyProfile) {
-            let wish = profile(birthYear: 1979, height: 180, activity: .sedentary, objective: .lose, rate: rate, target: 90)
-            return (EnergyPlan(profile: wish, kilograms: kilograms, today: today), wish)
-        }
-        let (fast, wish) = plan(1)
-        #expect(fast.basal == 2_215 && fast.maintenance == 2_658)
-        #expect(fast.requestedRate == 1)
-        #expect(fast.requestedAdjustment == 1_100)
-        #expect(fast.limits == [.deficitTooLarge] && fast.isPaceLimited)
-        #expect(fast.calories == 1_990)
-        #expect(abs(fast.weeklyChange + 0.61) < 0.005)
-        #expect(EnergyPlan.fastestUnlimitedRate(profile: wish, kilograms: kilograms, today: today) == 0.5)
-
-        let (brisk, _) = plan(0.75)
-        #expect(brisk.requestedRate == 0.75 && brisk.isPaceLimited && brisk.calories == 1_990)
-        for (rate, calories) in [(0.25, 2_380.0), (0.5, 2_110)] {
-            let (slow, _) = plan(rate)
-            #expect(slow.limits.isEmpty && !slow.isPaceLimited)
-            #expect(slow.requestedRate == rate && slow.calories == calories)
-            #expect(abs(slow.weeklyChange + rate) < 0.01)
-        }
-    }
-
-    /// The limits follow the person: enough maintenance allows the full pace.
-    @Test func anActiveHeavyPersonMayLoseAKilogram() {
-        let wish = profile(height: 195, activity: .veryActive, objective: .lose, rate: 1, target: 100)
-        let plan = EnergyPlan(profile: wish, kilograms: 140, today: today)
-        #expect(plan.limits.isEmpty && abs(plan.weeklyChange + 1) < 0.01)
-        #expect(EnergyPlan.fastestUnlimitedRate(profile: wish, kilograms: 140, today: today) == 1)
-    }
-
-    @Test func aLightPersonMayHaveNoUnlimitedPace() {
-        // Maintenance 1,317 kcal: even 0.25 kg a week would end below 1,200.
+    @Test func aLightPersonMayHaveNoModeratePace() {
+        // Maintenance 1,320 kcal: even 0.25 kg a week ends below 1,200.
         let wish = profile(
             birthYear: 1956, sex: .female, height: 155, activity: .sedentary, objective: .lose, rate: 0.25, target: 50)
         let plan = EnergyPlan(profile: wish, kilograms: 64, today: today)
-        #expect(plan.limits == [.minimumIntake] && plan.calories == 1_200)
-        #expect(plan.requestedRate == 0.25 && plan.weeklyChange < 0 && plan.weeklyChange > -0.25)
-        #expect(EnergyPlan.fastestUnlimitedRate(profile: wish, kilograms: 64, today: today) == nil)
+        #expect(plan.zone == .moderate && plan.concerns == [.belowMinimum])
+        #expect(plan.calories == plan.roundedMaintenance - 275 && plan.recommendedCalories == 1_200)
+        #expect(EnergyPlan.moderateRate(profile: wish, kilograms: 64, today: today) == nil)
     }
 
     @Test func offersFourPacesForLosing() {
         #expect(WeightObjective.lose.weeklyRates == [0.25, 0.5, 0.75, 1])
-        #expect(EnergyPlan(profile: profile(rate: 1), kilograms: 80, today: today).requestedRate == 0, "Maintaining")
+        #expect(EnergyPlan(profile: profile(rate: 1), kilograms: 80, today: today).rate == 0, "Maintaining")
     }
 
     @Test(arguments: [45.0, 50, 60, 75, 100, 140], ActivityLevel.allCases)
-    func neverGoesTooLow(weight: Double, activity: ActivityLevel) {
+    func neverOffersTooLittle(weight: Double, activity: ActivityLevel) {
         for sex in Sex.allCases {
             for year in [2005, 1980, 1945] {
-                let wish = profile(birthYear: year, sex: sex, height: 165, activity: activity, objective: .lose, rate: 1)
-                let plan = EnergyPlan(profile: wish, kilograms: weight, today: today)
-                let floor = min(EnergyPlan.minimumIntake(sex), plan.maintenance)
-                #expect(plan.calories >= floor - 5)
-                #expect(plan.calories >= plan.maintenance * 0.75 - 5)
-                #expect(plan.goals.facts.isValid)
+                for rate in [0.25, 1, 2.5] {
+                    let wish = profile(birthYear: year, sex: sex, height: 165, activity: activity, objective: .lose, rate: rate)
+                    let plan = EnergyPlan(profile: wish, kilograms: weight, today: today)
+                    #expect(plan.recommendedCalories >= min(EnergyPlan.minimumIntake(sex), plan.roundedMaintenance))
+                    #expect(plan.recommendedCalories <= plan.roundedMaintenance)
+                    #expect(plan.goals.facts.isValid)
+                }
             }
         }
     }
@@ -143,7 +152,7 @@ private func profile(
         let young = EnergyPlan(
             profile: profile(birthYear: 2010, objective: .lose, rate: 0.5), kilograms: 80, today: today)
         #expect(young.objective == .maintain && young.limits == [.minor])
-        #expect(young.weeklyChange == 0)
+        #expect(young.adjustment == 0 && young.zone == nil && young.alternative == nil)
     }
 
     @Test func stopsAtTheTarget() {
@@ -168,6 +177,50 @@ private func profile(
         #expect(!profile(birthYear: 2020).isValid(on: today))
         #expect(!profile(height: 18).isValid(on: today))
         #expect(!profile(target: 5).isValid(on: today))
+        #expect(profile(objective: .lose, rate: 2.5).isValid(on: today))
+        #expect(!profile(objective: .lose, rate: 2.55).isValid(on: today))
+    }
+}
+
+@Suite struct PaceTests {
+    @Test(arguments: [
+        (0.1, PaceZone.moderate), (0.25, .moderate), (0.55, .moderate), (0.6, .demanding), (0.2 * 3, .demanding),
+        (0.75, .demanding), (1, .demanding), (1.05, .aggressive), (2.5, .aggressive),
+    ])
+    func zones(rate: Double, expected: PaceZone) {
+        #expect(PaceZone(rate: rate) == expected)
+    }
+
+    @Test func customStepsAreExact() {
+        #expect(CustomPace.rates == 0.1...2.5)
+        #expect(CustomPace.rate(step: 12) == 0.6 && CustomPace.rate(step: 20) == 1)
+        for step in CustomPace.steps { #expect(CustomPace.step(for: CustomPace.rate(step: step)) == step) }
+        #expect(CustomPace.step(for: 0) == 2 && CustomPace.step(for: 99) == 50 && CustomPace.step(for: .nan) == 2)
+    }
+
+    @Test func estimatesTheDuration() throws {
+        let steady = try #require(GoalDuration(from: 90, to: 80, weeklyRate: 0.5))
+        #expect(steady.weeks == 20 && abs(steady.months - 4.6) < 0.01)
+        #expect(GoalDuration(from: 90, to: 80, weeklyRate: 1)?.weeks == 10)
+        #expect(GoalDuration(from: 85, to: 80, weeklyRate: 0.5)?.weeks == 10, "A new weight shortens it")
+        #expect(GoalDuration(from: 60, to: 65, weeklyRate: 0.25)?.weeks == 20, "Gaining")
+        #expect(GoalDuration(from: 80, to: 80, weeklyRate: 0.5) == nil)
+        #expect(GoalDuration(from: 90, to: 80, weeklyRate: 0) == nil)
+    }
+
+    @Test func durationIsTheSameInPounds() throws {
+        let unit = WeightUnit.pounds
+        let duration = try #require(
+            GoalDuration(from: unit.toKilograms(200), to: unit.toKilograms(180), weeklyRate: unit.toKilograms(1)))
+        #expect(abs(duration.weeks - 20) < 1e-9)
+    }
+}
+
+@Suite struct WaterUnitTests {
+    @Test func converts() {
+        #expect(WaterUnit.glasses.toMilliliters(8) == 2_000)
+        #expect(WaterUnit.liters.fromMilliliters(1_500) == 1.5)
+        #expect(WaterUnit(rawValue: "ml") == .milliliters && WaterUnit(rawValue: "") == nil)
     }
 }
 
@@ -451,7 +504,7 @@ private func profile(
     ) -> TargetAdvice? {
         let body = profile(objective: .lose, rate: 0.5, target: 75)
         return TargetAdvice.evaluate(
-            profile: body, plan: EnergyPlan(profile: body, kilograms: kilograms, today: today),
+            profile: body, plan: EnergyPlan(profile: body, kilograms: kilograms, today: today), kilograms: kilograms,
             goals: DailyGoals(calories: goal, protein: 0, carbs: 0, fat: 0), isRecommended: recommended,
             lastChange: today.adding(days: -daysAgo), status: status ?? collecting, today: today)
     }
@@ -461,6 +514,21 @@ private func profile(
         #expect(advice(kilograms: 76, goal: 2_210) == .weightChanged)
         #expect(advice(kilograms: 76, goal: 2_210, daysAgo: 3) == nil)
         #expect(advice(kilograms: 75, goal: 2_210, daysAgo: 3) == .targetReached)
+    }
+
+    @Test func explainsTheCorrectedCalculation() {
+        func advice(_ goal: Double, rate: Double) -> TargetAdvice? {
+            let body = profile(birthYear: 1979, activity: .sedentary, objective: .lose, rate: rate, target: 90)
+            return TargetAdvice.evaluate(
+                profile: body, plan: EnergyPlan(profile: body, kilograms: 132, today: today), kilograms: 132,
+                goals: DailyGoals(calories: goal, protein: 0, carbs: 0, fat: 0), isRecommended: true,
+                lastChange: today.adding(days: -1), status: collecting, today: today)
+        }
+        #expect(advice(1_990, rate: 1) == .calculationCorrected)
+        #expect(advice(1_990, rate: 0.75) == .calculationCorrected)
+        #expect(advice(2_110, rate: 0.5) == nil)
+        #expect(advice(1_560, rate: 1) == nil)
+        #expect(advice(1_500, rate: 2) == nil, "The safer target was accepted")
     }
 
     @Test func leavesManualTargetsAlone() {

@@ -86,14 +86,17 @@ public struct BodyProfile: Codable, Hashable, Sendable {
 
     public func isValid(on day: DayKey) -> Bool {
         Self.validAges.contains(age(on: day)) && HeightUnit.validCentimeters.contains(heightCm)
-            && weeklyRate.isFinite && (0...1).contains(weeklyRate) && maintenanceOffset.isFinite
+            && weeklyRate.isFinite && (0...CustomPace.rates.upperBound).contains(weeklyRate) && maintenanceOffset.isFinite
             && [targetKilograms, startKilograms].compactMap(\.self).allSatisfy(WeightUnit.validKilograms.contains)
     }
 }
 
 /// A daily target worked out from a profile. A starting point, not a prescription.
+///
+/// `calories` is always the plain result for the chosen pace. Whether that is a good idea is a
+/// separate question, answered by `zone` and `concerns`, which never change the result.
 public struct EnergyPlan: Hashable, Sendable {
-    /// Why the plan differs from what was asked for.
+    /// Why the plan differs from the chosen objective, or what is wrong with the target weight.
     public enum Limit: String, CaseIterable, Sendable {
         /// Under 18: weight change needs professional guidance.
         case minor
@@ -102,43 +105,63 @@ public struct EnergyPlan: Hashable, Sendable {
         /// The target would mean a BMI below 18.5.
         case targetTooLow
         case targetReached
-        /// More than 1% of body weight a week.
-        case rateTooFast
-        /// The deficit would exceed a quarter of maintenance.
-        case deficitTooLarge
-        /// The target would fall below the lowest intake Nuvia suggests.
-        case minimumIntake
+    }
 
-        /// True for limits that slow the chosen pace down instead of changing the objective.
-        public var slowsPace: Bool { [.rateTooFast, .deficitTooLarge, .minimumIntake].contains(self) }
+    /// Why the chosen pace is not recommended for this person.
+    public enum Concern: String, CaseIterable, Sendable {
+        /// The deficit is as large as everything this person uses in a day.
+        case unreachable
+        /// So little food that it needs medical supervision.
+        case medicalSupervision
+        /// Below the lowest intake suggested for this person.
+        case belowMinimum
+        /// More than 1% of their body weight a week.
+        case fastForBodyWeight
+    }
+
+    /// The lowest intake suggested for this person and the pace it leads to.
+    public struct Alternative: Hashable, Sendable {
+        public let calories: Double
+        /// Kilograms per week, positive.
+        public let weeklyRate: Double
     }
 
     /// Basal metabolic rate, kcal per day.
     public let basal: Double
     /// Estimated daily expenditure, including anything learned from the diary.
     public let maintenance: Double
-    /// Objective after safety limits.
+    /// Objective after the limits.
     public let objective: WeightObjective
+    /// The chosen pace in kilograms per week, always positive. Zero when maintaining.
+    public let rate: Double
+    /// Maintenance plus or minus the energy of the chosen pace. Not capped, so an extreme pace can
+    /// lead to zero or less; `concerns` then contains `unreachable`.
     public let calories: Double
-    /// Expected change in kilograms per week, negative when losing.
-    public let weeklyChange: Double
+    /// Only when `calories` is below what is suggested for this person.
+    public let alternative: Alternative?
+    /// Nutrients for `recommendedCalories`.
     public let goals: DailyGoals
     public let limits: [Limit]
-    /// The pace asked for in kilograms per week, before any limit. Zero when maintaining.
-    public let requestedRate: Double
+    public let concerns: [Concern]
 
-    /// Energy the requested pace would take in theory, kcal per day.
-    public var requestedAdjustment: Double { requestedRate * Self.energyPerKilogram / 7 }
+    /// What the diary is offered as a target: the result for the chosen pace, unless that is too
+    /// little for this person.
+    public var recommendedCalories: Double { alternative?.calories ?? calories }
 
-    /// True when the target follows a slower pace than the one asked for.
-    public var isPaceLimited: Bool { limits.contains(where: \.slowsPace) }
+    /// How demanding the chosen pace is. Nil when not losing weight.
+    public var zone: PaceZone? { objective == .lose ? PaceZone(rate: rate) : nil }
 
-    /// Difference between the target and maintenance, kcal per day.
-    public var adjustment: Double { calories - maintenance }
+    /// Maintenance as shown and calculated with. An estimate is not known to the calorie.
+    public var roundedMaintenance: Double { Self.rounded(maintenance) }
+
+    /// Energy of the chosen pace, kcal per day; negative when losing.
+    public var adjustment: Double { calories - roundedMaintenance }
 
     public static let energyPerKilogram = 7_700.0
-    static let maximumDeficit = 0.25
+    /// Below this, diets are only used under medical supervision.
+    static let supervisedIntake = 800.0
 
+    /// Lower end of the intake that guidelines suggest for adults who lose weight.
     public static func minimumIntake(_ sex: Sex) -> Double { sex == .male ? 1_500 : 1_200 }
 
     /// Mifflin-St Jeor (1990), kcal per day.
@@ -151,14 +174,16 @@ public struct EnergyPlan: Hashable, Sendable {
         BodyMass.kilograms(bmi: 18.5, heightCm: heightCm)
     }
 
+    private static func rounded(_ calories: Double) -> Double { (calories / 10).rounded() * 10 }
+
     public init(profile: BodyProfile, kilograms: Double, today: DayKey) {
         let age = profile.age(on: today)
         let basal = Self.basalRate(
             kilograms: kilograms, heightCm: profile.heightCm, age: age, sex: profile.sex)
-        let maintenance = max(basal * profile.activity.factor + profile.maintenanceOffset, basal)
+        let exact = max(basal * profile.activity.factor + profile.maintenanceOffset, basal)
+        let maintenance = Self.rounded(exact)
         var limits: [Limit] = []
         var objective = profile.objective
-        var rate = max(profile.weeklyRate, 0)
 
         if age < BodyMass.adultAge {
             if objective != .maintain { limits.append(.minor) }
@@ -179,50 +204,56 @@ public struct EnergyPlan: Hashable, Sendable {
             objective = .maintain
         }
 
-        var calories = maintenance
-        switch objective {
-        case .maintain: break
-        case .gain:
-            rate = min(rate, 0.5)
-            calories += rate * Self.energyPerKilogram / 7
-        case .lose:
-            if rate > kilograms * 0.01 {
-                rate = kilograms * 0.01
-                limits.append(.rateTooFast)
-            }
-            var deficit = rate * Self.energyPerKilogram / 7
-            if deficit > maintenance * Self.maximumDeficit {
-                deficit = maintenance * Self.maximumDeficit
-                limits.append(.deficitTooLarge)
-            }
-            calories -= deficit
-            // Someone whose maintenance is already below the minimum is not told to eat more.
+        let rate = objective == .maintain ? 0 : max(profile.weeklyRate, 0)
+        let energy = (rate * Self.energyPerKilogram / 7).rounded()
+        let calories = objective == .lose ? maintenance - energy : maintenance + energy
+
+        var concerns: [Concern] = []
+        var alternative: Alternative?
+        if objective == .lose {
+            // Someone whose maintenance is already below the guideline is not told to eat more.
             let minimum = min(Self.minimumIntake(profile.sex), maintenance)
             if calories < minimum {
-                calories = minimum
-                limits.append(.minimumIntake)
+                concerns.append(
+                    calories <= 0 ? .unreachable : calories < Self.supervisedIntake ? .medicalSupervision : .belowMinimum)
+                alternative = Alternative(
+                    calories: minimum, weeklyRate: (maintenance - minimum) * 7 / Self.energyPerKilogram)
             }
+            if rate > kilograms * 0.01 { concerns.append(.fastForBodyWeight) }
         }
-        calories = (calories / 10).rounded() * 10
 
         self.basal = basal
-        self.maintenance = maintenance
+        self.maintenance = exact
         self.objective = objective
+        self.rate = rate
         self.calories = calories
+        self.alternative = alternative
         self.limits = limits
-        requestedRate = objective == .maintain ? 0 : max(profile.weeklyRate, 0)
-        weeklyChange = objective == .maintain ? 0 : (calories - maintenance) * 7 / Self.energyPerKilogram
+        self.concerns = concerns
         goals = Self.goals(
-            calories: calories, objective: objective, kilograms: kilograms, heightCm: profile.heightCm)
+            calories: alternative?.calories ?? calories, objective: objective, kilograms: kilograms,
+            heightCm: profile.heightCm)
     }
 
-    /// The fastest offered pace that needs no limit; nil when even the slowest does.
-    public static func fastestUnlimitedRate(profile: BodyProfile, kilograms: Double, today: DayKey) -> Double? {
-        profile.objective.weeklyRates.sorted(by: >).first { rate in
+    /// The fastest of the offered paces that is moderate and raises no concern for this person, as
+    /// a suggestion beside a more aggressive choice. Nil when even the slowest raises one.
+    public static func moderateRate(profile: BodyProfile, kilograms: Double, today: DayKey) -> Double? {
+        WeightObjective.lose.weeklyRates.sorted(by: >).first { rate in
             var option = profile
             option.weeklyRate = rate
-            return !EnergyPlan(profile: option, kilograms: kilograms, today: today).isPaceLimited
+            let plan = EnergyPlan(profile: option, kilograms: kilograms, today: today)
+            return plan.zone == .moderate && plan.concerns.isEmpty
         }
+    }
+
+    /// What versions before 1.3 recommended. They capped the pace without saying so, which is only
+    /// needed to recognise a target that still comes from them.
+    static func cappedCalories(profile: BodyProfile, kilograms: Double, today: DayKey) -> Double? {
+        let plan = EnergyPlan(profile: profile, kilograms: kilograms, today: today)
+        guard plan.objective == .lose else { return nil }
+        let deficit = min(
+            min(plan.rate, 1, kilograms * 0.01) * energyPerKilogram / 7, plan.maintenance * 0.25)
+        return rounded(max(plan.maintenance - deficit, min(minimumIntake(profile.sex), plan.maintenance)))
     }
 
     /// Protein by body weight, 30% of energy from fat, carbohydrate for the rest.
