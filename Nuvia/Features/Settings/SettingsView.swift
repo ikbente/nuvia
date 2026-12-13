@@ -36,7 +36,7 @@ struct SettingsView: View {
                     NavigationLink("Data and Backup") { DataView() }
                 }
                 Section {
-                    Link("Open Food Facts", destination: URL(string: "https://world.openfoodfacts.org")!)
+                    NavigationLink("Sources and Credits") { CreditsView() }
                     LabeledContent("Version", value: Bundle.main.versionText)
                 } footer: {
                     Text("Your diary and weight history stay on this iPhone. Only barcodes and online searches are sent to Open Food Facts, whose data is licensed under the ODbL. Values of basic foods come from USDA FoodData Central and the ANSES-Ciqual table 2020; dishes are estimates.")

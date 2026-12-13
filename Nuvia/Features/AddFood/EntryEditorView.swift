@@ -86,14 +86,19 @@ struct EntryEditorView: View {
         Section {
             VStack(alignment: .leading, spacing: 14) {
                 if isManual {
+                    if let product, let url = product.imageURL {
+                        FoodHero(key: Product.idPrefix + product.barcode, name: product.name, productURL: url)
+                    }
                     TextField("Food name", text: $draft.name)
                         .font(.title2.weight(.semibold))
                         .focused($nameIsFocused)
                         .submitLabel(.done)
                 } else {
                     VStack(alignment: .leading, spacing: 3) {
+                        FoodHero(key: draft.foodKey ?? "", name: draft.name)
                         Text(draft.name)
                             .font(.title2.weight(.semibold))
+                            .padding(.top, 8)
                         if let key = draft.foodKey, let food = FoodLibrary.food(id: key), food.isEstimate {
                             Text(food.kind == .dish ? "Estimate based on a typical recipe" : "Average of similar products and recipes")
                                 .font(.footnote)

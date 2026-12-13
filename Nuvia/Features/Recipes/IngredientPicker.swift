@@ -65,7 +65,8 @@ struct IngredientPicker: View {
 
     private func row(_ item: FoodItem) -> some View {
         Button { picked = .ingredient(item) } label: {
-            HStack {
+            HStack(spacing: 12) {
+                FoodThumbnail(key: item.source == .logged ? nil : item.id)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
                     if !item.detail.isEmpty {

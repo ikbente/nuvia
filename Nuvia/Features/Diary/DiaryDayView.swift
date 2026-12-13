@@ -178,7 +178,8 @@ private struct EntryRow: View {
     let entry: DiaryEntry
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
+            FoodThumbnail(key: entry.foodKey)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
                     .lineLimit(2)

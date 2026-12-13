@@ -50,6 +50,7 @@ struct FoodDetailView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
+                    FoodHero(key: item.id, name: item.name)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.name)
                             .font(.title2.weight(.semibold))
@@ -113,9 +114,9 @@ struct FoodDetailView: View {
         if let composition = builtIn.composition {
             Section {
                 ForEach(composition.parts, id: \.foodID) { part in
-                    LabeledContent(
-                        FoodLibrary.food(id: part.foodID)?.item.name ?? part.foodID,
-                        value: "\(part.grams.upToOneDecimal) g")
+                    ingredient(
+                        part.foodID, FoodLibrary.food(id: part.foodID)?.item.name ?? part.foodID,
+                        "\(part.grams.upToOneDecimal) g")
                 }
                 LabeledContent("Finished weight", value: "\(composition.cookedWeight.upToOneDecimal) g")
                     .fontWeight(.medium)
@@ -139,11 +140,22 @@ struct FoodDetailView: View {
         }
     }
 
+    private func ingredient(_ key: String?, _ name: String, _ amount: String) -> some View {
+        LabeledContent {
+            Text(amount)
+        } label: {
+            HStack(spacing: 12) {
+                FoodThumbnail(key: key)
+                Text(name)
+            }
+        }
+    }
+
     @ViewBuilder
     private func contents(_ recipe: Recipe) -> some View {
         Section("Ingredients") {
             ForEach(recipe.sortedIngredients) { ingredient in
-                LabeledContent(ingredient.name, value: ingredient.portion.text)
+                self.ingredient(ingredient.foodKey, ingredient.name, ingredient.portion.text)
             }
             if let weight = recipe.totalWeight {
                 LabeledContent("Finished weight", value: "\(weight.upToOneDecimal) g")
@@ -209,6 +221,7 @@ struct FoodDetailView: View {
     private func delete(_ model: any PersistentModel) {
         perform {
             if let usage { context.delete(usage) }
+            try context.setPhoto(nil, for: item.id)
             context.delete(model)
         }
         dismiss()

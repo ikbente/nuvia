@@ -7,16 +7,7 @@ struct ProductRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: product.imageURL) { image in
-                image.resizable().scaledToFit()
-            } placeholder: {
-                Image(systemName: "takeoutbag.and.cup.and.straw")
-                    .foregroundStyle(.tertiary)
-            }
-            .frame(width: 40, height: 40)
-            .background(.fill.quaternary)
-            .clipShape(.rect(cornerRadius: 8, style: .continuous))
-            .accessibilityHidden(true)
+            FoodThumbnail(key: Product.idPrefix + product.barcode, productURL: product.imageURL)
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name).lineLimit(2)
                 if !product.brand.isEmpty {

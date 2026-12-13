@@ -9,6 +9,8 @@ struct RecipeEditorView: View {
     @State private var editing: RecipeDraft.Ingredient?
     @State private var picksIngredient = false
     @State private var errorMessage: String?
+    @State private var photo: Data?
+    @State private var originalPhoto: Data?
 
     private let original: RecipeDraft
     private let recipe: Recipe?
@@ -36,6 +38,7 @@ struct RecipeEditorView: View {
                 }
                 ingredients
                 yield
+                OwnPhotoSection(photo: $photo)
                 Section("Notes") {
                     TextField("Optional", text: $draft.notes, axis: .vertical)
                         .lineLimit(2...8)
@@ -52,7 +55,8 @@ struct RecipeEditorView: View {
                     Button("Save", action: save).disabled(!draft.isValid)
                 }
             }
-            .interactiveDismissDisabled(draft != original)
+            .interactiveDismissDisabled(draft != original || photo != originalPhoto)
+            .onAppear(perform: loadPhoto)
         }
         .sheet(isPresented: $picksIngredient) {
             IngredientPicker { draft.ingredients.append(.init(food: $0)) }
@@ -78,7 +82,8 @@ struct RecipeEditorView: View {
         Section("Ingredients") {
             ForEach(draft.ingredients) { ingredient in
                 Button { editing = ingredient } label: {
-                    HStack {
+                    HStack(spacing: 12) {
+                        FoodThumbnail(key: ingredient.food.foodKey)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(ingredient.food.name)
                             Text(ingredient.food.portion.text)
@@ -114,9 +119,19 @@ struct RecipeEditorView: View {
         }
     }
 
+    private func loadPhoto() {
+        guard let recipe, originalPhoto == nil, photo == nil else { return }
+        originalPhoto = try? context.photo(for: recipe.key)?.data
+        photo = originalPhoto
+    }
+
     private func save() {
         do {
-            try context.save(draft, to: recipe)
+            let saved = try context.save(draft, to: recipe)
+            if photo != originalPhoto {
+                try context.setPhoto(photo, for: saved.key)
+                try context.saveOrRollback()
+            }
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

@@ -39,6 +39,8 @@ struct FoodForm: View {
     @State private var rows: [ServingRow]
     @State private var isChanged = false
     @State private var errorMessage: String?
+    @State private var photo: Data?
+    @State private var originalPhoto: Data?
     private let mode: Mode
 
     init(mode: Mode) {
@@ -81,6 +83,7 @@ struct FoodForm: View {
                     if facts.looksInconsistent { InconsistencyHint(facts: facts) }
                 }
                 if let measure = basis.measure { servings(measure) }
+                OwnPhotoSection(photo: $photo)
             }
             .editorForm()
             .navigationTitle(title)
@@ -97,6 +100,8 @@ struct FoodForm: View {
             .onChange(of: [name, brand]) { isChanged = true }
             .onChange(of: facts) { isChanged = true }
             .onChange(of: rows) { isChanged = true }
+            .onChange(of: photo) { if photo != originalPhoto { isChanged = true } }
+            .onAppear(perform: loadPhoto)
         }
         .errorAlert($errorMessage)
     }
@@ -128,19 +133,29 @@ struct FoodForm: View {
         }
     }
 
+    private func loadPhoto() {
+        guard case .edit(let food) = mode, originalPhoto == nil, photo == nil else { return }
+        originalPhoto = try? context.photo(for: food.key)?.data
+        photo = originalPhoto
+    }
+
     private func save() {
         let units = basis == .perServing ? [] : rows.compactMap(\.unit)
         let brand = brand.trimmingCharacters(in: .whitespacesAndNewlines)
-        if case .edit(let food) = mode {
+        let food: Food
+        if case .edit(let existing) = mode {
+            food = existing
             food.name = trimmedName
             food.brand = brand
             food.basis = basis
             food.basisFacts = facts
             food.servings = units
         } else {
-            context.insert(Food(name: trimmedName, brand: brand, basis: basis, facts: facts, servings: units))
+            food = Food(name: trimmedName, brand: brand, basis: basis, facts: facts, servings: units)
+            context.insert(food)
         }
         do {
+            if photo != originalPhoto { try context.setPhoto(photo, for: food.key) }
             try context.saveOrRollback()
             dismiss()
         } catch {

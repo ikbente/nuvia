@@ -15,6 +15,7 @@ struct FoodRow: View {
         let layout = isLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
+            FoodThumbnail(key: item.source == .logged ? nil : item.id)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(item.name)

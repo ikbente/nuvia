@@ -45,7 +45,7 @@ import Testing
     @Test func catalogFindsUserFoodsAndLibrary() async throws {
         let catalog = FoodCatalog()
         let food = Food(name: "Annemin böreği", basis: .per100g, facts: .zero)
-        catalog.update([food.item], ownBarcodes: [])
+        catalog.update([food.item])
         #expect(catalog.search("annemin boregi", usage: [:]).first?.id == food.key)
         #expect(catalog.item("builtin:cacik") != nil)
         #expect(catalog.item("custom:missing") == nil)
@@ -54,7 +54,10 @@ import Testing
         let nutella = try #require(catalog.search("nutela", usage: [:]).first)
         #expect(nutella.source == .product)
         // Once kept, the user's own copy takes its place.
-        catalog.update([food.item], ownBarcodes: [String(nutella.id.dropFirst(Product.idPrefix.count))])
+        let product = try #require(ProductLibrary.product(id: nutella.id, in: L10n.language))
+        let kept = Food(name: "Nutella", barcode: product.barcode, basis: .per100g, facts: product.facts)
+        catalog.updateProducts([kept])
+        #expect(catalog.picture(kept.key) == product.imageURL.map(FoodPicture.product))
         #expect(!catalog.search("nutella", usage: [:]).contains { $0.id == nutella.id })
     }
 

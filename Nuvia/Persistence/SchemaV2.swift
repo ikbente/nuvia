@@ -270,10 +270,12 @@ enum SchemaV2: VersionedSchema {
         /// `FoodItem.id`.
         @Attribute(.unique) var foodKey: String
         @Attribute(.externalStorage) var data: Data
+        var changedAt: Date
 
-        init(foodKey: String, data: Data) {
+        init(foodKey: String, data: Data, changedAt: Date = .now) {
             self.foodKey = foodKey
             self.data = data
+            self.changedAt = changedAt
         }
     }
 

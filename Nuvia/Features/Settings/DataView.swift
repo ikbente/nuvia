@@ -52,6 +52,7 @@ struct DataView: View {
                 Button("Clear Product Cache", systemImage: "eraser") {
                     Task {
                         await ProductService.shared.clearCache()
+                        await ImageStore.shared.clear()
                         message = String.app("The product cache is empty.")
                     }
                 }
@@ -160,7 +161,10 @@ struct DataView: View {
             try context.deleteAllData()
             try? FileManager.default.removeItem(at: Store.safetyCopy)
             try? FileManager.default.removeItem(at: Store.upgradeCopy)
-            Task { await ProductService.shared.clearCache() }
+            Task {
+                await ProductService.shared.clearCache()
+                await ImageStore.shared.clear()
+            }
             message = String.app("All data was deleted.")
         } catch {
             errorMessage = error.localizedDescription

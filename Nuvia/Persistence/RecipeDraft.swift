@@ -96,7 +96,8 @@ extension Recipe {
 
 extension ModelContext {
     /// Creates a recipe, or replaces the contents of an existing one.
-    func save(_ draft: RecipeDraft, to existing: Recipe?) throws {
+    @discardableResult
+    func save(_ draft: RecipeDraft, to existing: Recipe?) throws -> Recipe {
         let recipe = existing ?? Recipe(name: "", servings: 1)
         if existing == nil { insert(recipe) }
         recipe.name = draft.trimmedName
@@ -111,5 +112,6 @@ extension ModelContext {
                 facts: food.facts, servings: food.servings, portion: food.portion)
         }
         try saveOrRollback()
+        return recipe
     }
 }
