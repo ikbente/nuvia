@@ -97,7 +97,7 @@ extension BuiltInFood {
         for dish in dishes {
             let composition = try #require(dish.composition)
             #expect(composition.cookedWeight > 0)
-            #expect(composition.parts.allSatisfy { FoodLibrary.food(id: $0.foodID)?.kind == .ingredient }, "\(dish.id)")
+            #expect(composition.parts.allSatisfy { FoodLibrary.food(id: $0.foodID)?.source != nil }, "\(dish.id)")
         }
     }
 

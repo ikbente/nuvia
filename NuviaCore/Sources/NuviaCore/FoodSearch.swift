@@ -152,11 +152,19 @@ public struct FoodSearchIndex: Sendable {
     ) -> [FoodItem] {
         guard let query = Query(query) else { return [] }
         let found = indexes.map { (index: $0, matches: $0.matches(query)) }
+        // "kit kat" also means "kitkat"
+        let joined = query.words.count == 2 ? Query(query.words.joined()) : nil
+        let spellings = joined.map { joined in
+            indexes.filter { $0.positions[joined.words[0]] != nil }
+                .flatMap { $0.scored(joined, $0.matches(joined), missing: 0, boost: boost) }
+        } ?? []
 
         func ranked(missing allowed: Int) -> [FoodItem] {
-            found
-                .flatMap { $0.index.scored(query, $0.matches, missing: allowed, boost: boost) }
+            let asTyped = found.flatMap { $0.index.scored(query, $0.matches, missing: allowed, boost: boost) }
+            var seen = Set<String>()
+            return (asTyped + spellings)
                 .sorted { ($1.score, $0.item.name, $0.item.id) < ($0.score, $1.item.name, $1.item.id) }
+                .filter { seen.insert($0.item.id).inserted }
                 .prefix(limit)
                 .map(\.item)
         }
@@ -196,9 +204,13 @@ public struct FoodSearchIndex: Sendable {
             guard var score = Self.score(entry, matches, query.optional, missing: allowed) else { return nil }
             score += entry.prior + min(max(boost(entry.item.id), 0), 20)
             if let phrase {
-                if entry.name.starts(with: phrase) { score += 20 }
-                if entry.name == phrase || entry.aliases.contains(phrase) {
-                    score += entry.item.source == .product ? 15 : 30
+                let isProduct = entry.item.source == .product
+                if entry.name == phrase {
+                    score += isProduct ? 35 : 50
+                } else if entry.name.starts(with: phrase) || entry.aliases.contains(phrase) {
+                    score += 20
+                } else if !isProduct, entry.aliases.contains(where: { $0.starts(with: phrase) }) {
+                    score += 15
                 }
             }
             return (entry.item, score)
@@ -243,12 +255,17 @@ public struct FoodSearchIndex: Sendable {
     // MARK: Scoring
 
     private static func score(_ entry: Entry, _ matches: [[Match]], _ optional: [Bool], missing allowed: Int) -> Double? {
+        // Other names of our own foods are chosen with care and often are the name in the other
+        // language. The only other name of a product is its brand.
+        let isProduct = entry.item.source == .product
         var total = 0.0, counted = 0.0
         var missing = 0
         for (match, isOptional) in zip(matches, optional) {
             let best = max(
                 points(entry.name, match, exact: 100, prefix: 80, partial: 40, typo: 25),
-                entry.aliases.reduce(0) { max($0, points($1, match, exact: 75, prefix: 60, partial: 25, typo: 20)) },
+                entry.aliases.reduce(0) {
+                    max($0, points($1, match, exact: isProduct ? 75 : 95, prefix: isProduct ? 60 : 76, partial: 25, typo: 20))
+                },
                 points(entry.detail, match, exact: 45, prefix: 35, partial: 0, typo: 15))
             if isOptional {
                 // A small word that does match is a weak hint, and one that does not is ignored.

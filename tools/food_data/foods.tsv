@@ -168,7 +168,7 @@ sandwich-tuna	ciqual:25490	sandwich	Tuna baguette with salad	Sandwich thon crudi
 sandwich-salmon	ciqual:25488	sandwich	Smoked salmon sandwich	Sandwich au saumon fumé	salmon sandwich	sandwich=170
 croque-madame	ciqual:25542	sandwich	Croque-madame	Croque-madame	toasted ham and cheese with egg;croque monsieur	piece=200
 panini	ciqual:25434	sandwich	Panini with ham and mozzarella	Panini jambon cru mozzarella	panini;toasted sandwich	piece=200
-kebab-pita	ciqual:25428	sandwich	Kebab in pita bread	Kebab dans un pain pita	sandwich kebab;döner;grec;gyros	sandwich=300
+kebab-pita	ciqual:25428	sandwich	Kebab in pita bread	Kebab dans un pain pita	sandwich kebab;grec;gyros	sandwich=300
 samosa	ciqual:25108	dough	Samosa	Samoussa	samosa;samossa	piece=50
 nem	ciqual:25420	dough	Fried egg roll	Nem, pâté impérial	nem;nems;egg roll;rouleau impérial;fried spring roll	piece=50
 dumplings	ciqual:25169	dough	Chinese dumplings	Raviolis chinois	gyoza;dim sum;dumpling;bouchées vapeur	piece=20;plate of 8=160
