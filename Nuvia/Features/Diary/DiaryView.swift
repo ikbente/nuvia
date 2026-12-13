@@ -19,6 +19,7 @@ struct DiaryView: View {
             .background(Color.page)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
+            .reservesBottomBar()
             .toolbar {
                 if day != today {
                     ToolbarItem(placement: .topBarLeading) {

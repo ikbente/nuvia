@@ -38,7 +38,9 @@ struct FoodCollage: View {
     }
 
     private var tiles: [FoodPicture] {
-        var seen = Set<FoodPicture>()
-        return Array(foodKeys.lazy.compactMap(catalog.picture).filter { seen.insert($0).inserted }.prefix(4))
+        foodKeys.reduce(into: []) { tiles, key in
+            guard tiles.count < 4, let picture = catalog.picture(key), !tiles.contains(picture) else { return }
+            tiles.append(picture)
+        }
     }
 }

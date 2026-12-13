@@ -104,6 +104,7 @@ struct ProfileView: View {
             .scrollContentBackground(.hidden)
             .background(Color.page)
             .navigationTitle("Profile")
+            .reservesBottomBar()
         }
         .sheet(isPresented: $managesHabits) { HabitsView() }
     }

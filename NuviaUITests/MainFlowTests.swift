@@ -64,6 +64,18 @@ final class MainFlowTests: XCTestCase {
         assertExists(button(containing: "Karnıyarık"), "Undo brings the entry back")
     }
 
+    /// Buttons at the bottom of a tab's screens must not end up behind the bottom bar.
+    func testBottomButtonsStayAboveTheBar() {
+        tab("recipes")
+        app.segmentedControls.buttons["Recipes"].tap()
+        let recipe = button(containing: "Mercimek")
+        assertExists(recipe)
+        recipe.tap()
+        let log = app.buttons["primaryAction"]
+        assertExists(log)
+        XCTAssertLessThanOrEqual(log.frame.maxY, app.buttons["tab-recipes"].frame.minY, "Add to Diary is above the bar")
+    }
+
     func testManualEntry() {
         add("search")
         let manual = app.buttons["Enter Manually"]
@@ -190,7 +202,7 @@ final class MainFlowTests: XCTestCase {
         assertExists(app.navigationBars["Your Target"])
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2,7'")).firstMatch.exists)
         app.buttons["primaryAction"].firstMatch.tap()
-        let target = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'of 2,7'")).firstMatch
+        let target = app.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS 'of 2,7'")).firstMatch
         tab("diary")
         assertExists(target, "The accepted target is in use")
     }

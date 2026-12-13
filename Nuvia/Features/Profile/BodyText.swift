@@ -67,7 +67,7 @@ extension BodyMass.Category {
         switch self {
         case .underweight: Color(light: 0x3B7DD8, dark: 0x6FA8F2)
         case .healthy: Color(light: 0x2F9E5B, dark: 0x5CC486)
-        case .overweight: Color(light: 0xDD8210, dark: 0xF2A444)
+        case .overweight: Color(light: 0xD07A0E, dark: 0xF2A444)
         case .obesityOne: Color(light: 0xDB5A4F, dark: 0xF08077)
         case .obesityTwo: Color(light: 0xC23B34, dark: 0xDE5A52)
         case .obesityThree: Color(light: 0x93231F, dark: 0xB84139)

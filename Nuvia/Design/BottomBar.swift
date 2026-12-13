@@ -98,6 +98,38 @@ struct PressedScale: ButtonStyle {
     }
 }
 
+extension View {
+    /// Keeps the content of a tab, and of every screen opened from it, above the bottom bar.
+    /// Belongs on the first screen inside the tab's `NavigationStack`.
+    func reservesBottomBar() -> some View { background(BottomBarSpace().frame(width: 0, height: 0)) }
+}
+
+/// A `safeAreaInset` around a `NavigationStack` does not reach the screens inside it, so the room
+/// is reserved on the navigation controller, like the system's own tab bar does.
+private struct BottomBarSpace: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+
+    final class Controller: UIViewController {
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            reserve()
+        }
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            reserve()
+        }
+
+        private func reserve() {
+            guard let navigation = navigationController,
+                navigation.additionalSafeAreaInsets.bottom != BottomBar.reservedHeight
+            else { return }
+            navigation.additionalSafeAreaInsets.bottom = BottomBar.reservedHeight
+        }
+    }
+}
+
 extension AppTab {
     var title: LocalizedStringKey {
         switch self {

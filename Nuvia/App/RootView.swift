@@ -83,9 +83,6 @@ struct RootView: View {
     private func screen(_ value: AppTab, @ViewBuilder content: () -> some View) -> some TabContent<AppTab> {
         Tab(value: value) {
             content()
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    Color.clear.frame(height: keyboardIsShown ? 0 : BottomBar.reservedHeight)
-                }
                 .toolbarVisibility(.hidden, for: .tabBar)
                 .id(visits[value, default: 0])
         }

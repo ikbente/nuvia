@@ -541,6 +541,16 @@
         }
       }
     },
+    "2024 edition. Energy use of walking, cycling and running.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Édition 2024. Dépense énergétique de la marche, du vélo et de la course."
+          }
+        }
+      }
+    },
     "3 Months": {
       "localizations": {
         "fr": {
@@ -667,6 +677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activité"
+          }
+        }
+      }
+    },
+    "Activity data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données d’activité"
           }
         }
       }

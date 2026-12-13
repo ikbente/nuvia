@@ -64,6 +64,7 @@ struct RecipesView: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your collection")
             .autocorrectionDisabled()
             .navigationTitle("Recipes")
+            .reservesBottomBar()
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu("New", systemImage: "plus") {
