@@ -108,6 +108,9 @@ public struct EnergyPlan: Hashable, Sendable {
         case deficitTooLarge
         /// The target would fall below the lowest intake Nuvia suggests.
         case minimumIntake
+
+        /// True for limits that slow the chosen pace down instead of changing the objective.
+        public var slowsPace: Bool { [.rateTooFast, .deficitTooLarge, .minimumIntake].contains(self) }
     }
 
     /// Basal metabolic rate, kcal per day.
@@ -121,6 +124,14 @@ public struct EnergyPlan: Hashable, Sendable {
     public let weeklyChange: Double
     public let goals: DailyGoals
     public let limits: [Limit]
+    /// The pace asked for in kilograms per week, before any limit. Zero when maintaining.
+    public let requestedRate: Double
+
+    /// Energy the requested pace would take in theory, kcal per day.
+    public var requestedAdjustment: Double { requestedRate * Self.energyPerKilogram / 7 }
+
+    /// True when the target follows a slower pace than the one asked for.
+    public var isPaceLimited: Bool { limits.contains(where: \.slowsPace) }
 
     /// Difference between the target and maintenance, kcal per day.
     public var adjustment: Double { calories - maintenance }
@@ -199,9 +210,19 @@ public struct EnergyPlan: Hashable, Sendable {
         self.objective = objective
         self.calories = calories
         self.limits = limits
+        requestedRate = objective == .maintain ? 0 : max(profile.weeklyRate, 0)
         weeklyChange = objective == .maintain ? 0 : (calories - maintenance) * 7 / Self.energyPerKilogram
         goals = Self.goals(
             calories: calories, objective: objective, kilograms: kilograms, heightCm: profile.heightCm)
+    }
+
+    /// The fastest offered pace that needs no limit; nil when even the slowest does.
+    public static func fastestUnlimitedRate(profile: BodyProfile, kilograms: Double, today: DayKey) -> Double? {
+        profile.objective.weeklyRates.sorted(by: >).first { rate in
+            var option = profile
+            option.weeklyRate = rate
+            return !EnergyPlan(profile: option, kilograms: kilograms, today: today).isPaceLimited
+        }
     }
 
     /// Protein by body weight, 30% of energy from fat, carbohydrate for the rest.

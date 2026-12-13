@@ -39,6 +39,11 @@ struct RecipeEditorView: View {
                 ingredients
                 yield
                 OwnPhotoSection(photo: $photo)
+                Section {
+                    Toggle("Meal prep", isOn: $draft.isMealPrep)
+                } footer: {
+                    Text("For food you cook ahead. Nuvia then keeps track of the portions left.")
+                }
                 Section("Notes") {
                     TextField("Optional", text: $draft.notes, axis: .vertical)
                         .lineLimit(2...8)
@@ -82,20 +87,7 @@ struct RecipeEditorView: View {
         Section("Ingredients") {
             ForEach(draft.ingredients) { ingredient in
                 Button { editing = ingredient } label: {
-                    HStack(spacing: 12) {
-                        FoodThumbnail(key: ingredient.food.foodKey)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(ingredient.food.name)
-                            Text(ingredient.food.portion.text)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 12)
-                        Text("\(ingredient.food.total.calories.wholeNumber) kcal")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
-                    .contentShape(.rect)
+                    PortionRow(food: ingredient.food)
                 }
                 .buttonStyle(.plain)
             }

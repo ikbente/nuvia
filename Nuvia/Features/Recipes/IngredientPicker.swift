@@ -4,6 +4,9 @@ import SwiftUI
 
 /// Searches foods and adds them to a recipe. Stays open so several can be added in a row.
 struct IngredientPicker: View {
+    var title: LocalizedStringKey = "Add Ingredients"
+    /// Meals start with a usual serving, recipes with 100 g.
+    var startsWithServing = false
     let add: (EntryDraft) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -18,6 +21,7 @@ struct IngredientPicker: View {
         NavigationStack {
             List {
                 if query.isEmpty {
+                    if startsWithServing { recent }
                     ForEach(BuiltInFood.Category.ingredients) { category in
                         Section {
                             ForEach(FoodLibrary.foods.filter { $0.category == category }) { row($0.item) }
@@ -30,7 +34,7 @@ struct IngredientPicker: View {
                     if found.isEmpty {
                         ContentUnavailableView(
                             "No matching foods", systemImage: "magnifyingglass",
-                            description: Text("Create “\(query)” in Foods first, then add it here."))
+                            description: Text("Create “\(query)” under Recipes first, then add it here."))
                             .listRowBackground(Color.clear)
                     }
                     ForEach(found) { row($0) }
@@ -43,7 +47,7 @@ struct IngredientPicker: View {
                 text: $query, isPresented: $searchIsActive,
                 placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods")
             .autocorrectionDisabled()
-            .navigationTitle("Add Ingredients")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -63,8 +67,21 @@ struct IngredientPicker: View {
         .sensoryFeedback(.success, trigger: added)
     }
 
+    @ViewBuilder
+    private var recent: some View {
+        let items = usages.filter { $0.lastUsedAt != nil }.sorted { $0.lastUsedAt! > $1.lastUsedAt! }
+            .lazy.compactMap { catalog.item($0.foodKey) }.prefix(15)
+        if !items.isEmpty { Section("Recent") { ForEach(Array(items)) { row($0) } } }
+    }
+
+    private func draft(_ item: FoodItem) -> EntryDraft {
+        var food = EntryDraft.ingredient(item)
+        if startsWithServing { food.portion = item.defaultPortion }
+        return food
+    }
+
     private func row(_ item: FoodItem) -> some View {
-        Button { picked = .ingredient(item) } label: {
+        Button { picked = draft(item) } label: {
             HStack(spacing: 12) {
                 FoodThumbnail(key: item.source == .logged ? nil : item.id)
                 VStack(alignment: .leading, spacing: 2) {

@@ -13,12 +13,13 @@ struct DiaryView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 WeekStrip(day: $day, today: today)
-                DiaryDayView(day: day) { addRequest = AddFoodRequest(day: day, meal: $0) }
+                DiaryDayView(day: day, today: today) { addRequest = AddFoodRequest(day: day, meal: $0) }
                     .id(day)
             }
             .background(Color.page)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
+            .reservesBottomBar()
             .toolbar {
                 if day != today {
                     ToolbarItem(placement: .topBarLeading) {
@@ -46,12 +47,21 @@ struct DiaryView: View {
     private var datePicker: some View {
         DatePicker(
             "Date",
-            selection: Binding(get: { day.noon() }, set: { day = DayKey($0); picksDate = false }),
-            displayedComponents: .date
+            selection: Binding(
+                get: { min(day.noon(), today.lastMoment) },
+                set: { day = min(DayKey($0), today); picksDate = false }),
+            in: ...today.lastMoment, displayedComponents: .date
         )
         .datePickerStyle(.graphical)
         .frame(width: 320)
         .padding()
         .presentationCompactAdaptation(.popover)
+    }
+}
+
+extension DayKey {
+    /// For date pickers that end with this day.
+    var lastMoment: Date {
+        Calendar.current.startOfDay(for: adding(days: 1).noon()).addingTimeInterval(-1)
     }
 }

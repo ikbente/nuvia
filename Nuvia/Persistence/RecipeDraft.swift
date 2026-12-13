@@ -17,6 +17,8 @@ struct RecipeDraft: Equatable, Identifiable {
     /// Zero when unknown.
     var totalWeight = 0.0
     var ingredients: [Ingredient] = []
+    /// Cooked ahead and eaten over several days.
+    var isMealPrep = false
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -33,17 +35,15 @@ struct RecipeDraft: Equatable, Identifiable {
 }
 
 extension RecipeDraft {
+    init(isMealPrep: Bool) { self.isMealPrep = isMealPrep }
+
     init(recipe: Recipe) {
         name = recipe.name
         notes = recipe.notes
         servings = recipe.servings
         totalWeight = recipe.totalWeight ?? 0
-        ingredients = recipe.sortedIngredients.map { stored in
-            Ingredient(
-                food: .ingredient(
-                    name: stored.name, foodKey: stored.foodKey, basis: stored.basis, facts: stored.basisFacts,
-                    servings: stored.servings, portion: stored.portion))
-        }
+        ingredients = recipe.sortedIngredients.map { Ingredient(food: .ingredient($0)) }
+        isMealPrep = recipe.isMealPrep ?? false
     }
 
     /// Starts from the typical recipe behind a built-in dish.
@@ -81,16 +81,17 @@ extension EntryDraft {
 }
 
 extension Recipe {
+    var nutrition: RecipeNutrition {
+        RecipeNutrition(ingredients: ingredients.map(\.facts), servings: servings, totalWeight: totalWeight)
+    }
+
     /// `FoodItem.id` of this recipe.
     var key: String { "recipe:\(id.uuidString)" }
 
     var sortedIngredients: [RecipeIngredient] { ingredients.sorted { $0.sortIndex < $1.sortIndex } }
 
     var item: FoodItem {
-        RecipeNutrition(ingredients: ingredients.map(\.facts), servings: servings, totalWeight: totalWeight)
-            .item(
-                id: key, name: name,
-                detail: String.app("Recipe for \(servings.upToTwoDecimals)"))
+        nutrition.item(id: key, name: name, detail: String.app("Recipe for \(servings.upToTwoDecimals)"))
     }
 }
 
@@ -104,6 +105,11 @@ extension ModelContext {
         recipe.notes = draft.notes.trimmingCharacters(in: .whitespacesAndNewlines)
         recipe.servings = draft.servings
         recipe.totalWeight = draft.totalWeight > 0 ? draft.totalWeight : nil
+        recipe.isMealPrep = draft.isMealPrep
+        if !draft.isMealPrep {
+            recipe.preparedDay = nil
+            recipe.portionsLeft = nil
+        }
         for old in recipe.ingredients { delete(old) }
         recipe.ingredients = draft.ingredients.enumerated().map { index, ingredient in
             let food = ingredient.food

@@ -12,7 +12,16 @@ final class MainFlowTests: XCTestCase {
         app.launch()
     }
 
-    private func tab(_ name: String) { app.tabBars.buttons[name].tap() }
+    /// "diary", "progress", "recipes" or "profile", whatever the language.
+    private func tab(_ name: String) { app.buttons["tab-\(name)"].tap() }
+
+    /// Opens the Add menu and one of its actions.
+    private func add(_ action: String) {
+        app.buttons["add"].tap()
+        let button = app.buttons["add-\(action)"]
+        assertExists(button)
+        button.tap()
+    }
 
     private func button(containing text: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
@@ -27,7 +36,7 @@ final class MainFlowTests: XCTestCase {
     }
 
     func testAddFoodThenDeleteAndUndo() {
-        app.buttons["Add Food"].firstMatch.tap()
+        add("search")
         let search = app.searchFields.firstMatch
         assertExists(search)
         search.tap()
@@ -40,7 +49,7 @@ final class MainFlowTests: XCTestCase {
         assertExists(confirm)
         confirm.tap()
 
-        tab("Diary")
+        tab("diary")
         let entry = button(containing: "Karnıyarık")
         scroll(to: entry)
         assertExists(entry, "The entry is in the diary")
@@ -55,8 +64,20 @@ final class MainFlowTests: XCTestCase {
         assertExists(button(containing: "Karnıyarık"), "Undo brings the entry back")
     }
 
+    /// Buttons at the bottom of a tab's screens must not end up behind the bottom bar.
+    func testBottomButtonsStayAboveTheBar() {
+        tab("recipes")
+        app.segmentedControls.buttons["Recipes"].tap()
+        let recipe = button(containing: "Mercimek")
+        assertExists(recipe)
+        recipe.tap()
+        let log = app.buttons["primaryAction"]
+        assertExists(log)
+        XCTAssertLessThanOrEqual(log.frame.maxY, app.buttons["tab-recipes"].frame.minY, "Add to Diary is above the bar")
+    }
+
     func testManualEntry() {
-        app.buttons["Add Food"].firstMatch.tap()
+        add("search")
         let manual = app.buttons["Enter Manually"]
         assertExists(manual)
         manual.tap()
@@ -69,7 +90,7 @@ final class MainFlowTests: XCTestCase {
         calories.tap()
         calories.typeText("123")
         app.buttons["primaryAction"].tap()
-        tab("Diary")
+        tab("diary")
         let entry = button(containing: "Test snack")
         scroll(to: entry)
         assertExists(entry)
@@ -77,13 +98,16 @@ final class MainFlowTests: XCTestCase {
     }
 
     func testRecipeFromDish() {
-        tab("Foods")
+        add("search")
         let search = app.searchFields.firstMatch
         search.tap()
         search.typeText("ezogelin")
         let row = button(containing: "Ezogelin")
         assertExists(row)
         row.tap()
+        let about = app.buttons["About This Food"]
+        scroll(to: about)
+        about.tap()
         let make = app.buttons["Make My Own Recipe"]
         scroll(to: make)
         make.tap()
@@ -109,7 +133,7 @@ final class MainFlowTests: XCTestCase {
     }
 
     func testWeightAndGoals() {
-        tab("Progress")
+        tab("progress")
         let add = app.buttons["Add Weight"]
         scroll(to: add)
         add.tap()
@@ -121,7 +145,7 @@ final class MainFlowTests: XCTestCase {
         app.navigationBars["Add Weight"].buttons["Save"].tap()
         assertExists(app.staticTexts["77.7"], "The new weight is shown")
 
-        tab("Settings")
+        tab("profile")
         button(containing: "Daily goals").tap()
         let calories = app.textFields["Calories"]
         assertExists(calories)
@@ -178,20 +202,22 @@ final class MainFlowTests: XCTestCase {
         assertExists(app.navigationBars["Your Target"])
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2,7'")).firstMatch.exists)
         app.buttons["primaryAction"].firstMatch.tap()
-        let target = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'of 2,7'")).firstMatch
-        tab("Diary")
+        let target = app.descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS 'of 2,7'")).firstMatch
+        tab("diary")
         assertExists(target, "The accepted target is in use")
     }
 
     func testLanguageSwitch() {
-        tab("Settings")
+        tab("profile")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Language'")).firstMatch.tap()
         let french = app.buttons["Français"]
         assertExists(french)
         french.tap()
-        assertExists(app.tabBars.buttons["Réglages"], "Everything is rebuilt in French")
-        tab("Aujourd’hui")
-        app.buttons["Ajouter un aliment"].firstMatch.tap()
+        let recipes = app.buttons["tab-recipes"]
+        let inFrench = NSPredicate(format: "label == 'Recettes'")
+        wait(for: [expectation(for: inFrench, evaluatedWith: recipes)], timeout: 8)
+        XCTAssertEqual(app.buttons["tab-profile"].label, "Profil")
+        add("search")
         let search = app.searchFields.firstMatch
         assertExists(search)
         search.tap()
@@ -204,9 +230,83 @@ final class MainFlowTests: XCTestCase {
         close.tap()
 
         // Back, so that the choice does not reach other tests.
-        tab("Réglages")
+        tab("profile")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Langue'")).firstMatch.tap()
         app.buttons["Système"].firstMatch.tap()
-        assertExists(app.tabBars.buttons["Settings"], "Back in the language of the system")
+        let inEnglish = NSPredicate(format: "label == 'Recipes'")
+        wait(for: [expectation(for: inEnglish, evaluatedWith: recipes)], timeout: 8)
+    }
+
+    func testBottomBarOpensEverything() {
+        for (name, title) in [("progress", "Progress"), ("recipes", "Recipes"), ("profile", "Profile"), ("diary", "Today")] {
+            tab(name)
+            assertExists(app.navigationBars[title], "\(name) opens")
+            XCTAssertTrue(app.buttons["tab-\(name)"].isSelected)
+        }
+        app.buttons["add"].tap()
+        for action in ["search", "scan", "quickCalories", "meal", "recipe", "water"] {
+            assertExists(app.buttons["add-\(action)"], action)
+        }
+        app.buttons["add-water"].tap()
+        app.buttons["add-meal"].tap()
+        assertExists(app.navigationBars["New Meal"])
+        app.navigationBars["New Meal"].buttons["Cancel"].tap()
+        add("recipe")
+        assertExists(app.navigationBars["New Recipe"])
+    }
+
+    func testQuickCalories() {
+        add("quickCalories")
+        let calories = app.textFields["Calories"]
+        assertExists(calories)
+        calories.typeText("432")
+        app.buttons["primaryAction"].tap()
+        let entry = button(containing: "Quick calories")
+        scroll(to: entry)
+        assertExists(entry)
+        XCTAssertTrue(entry.label.contains("432"), entry.label)
+    }
+
+    func testFutureDaysCannotBeOpened() {
+        let calendar = Calendar(identifier: .gregorian)
+        let style = Date.FormatStyle(locale: Locale(identifier: "en_US")).month(.wide).day()
+        func day(_ offset: Int) -> XCUIElement {
+            let date = calendar.date(byAdding: .day, value: offset, to: .now)!.formatted(style)
+            return app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", date)).firstMatch
+        }
+        assertExists(day(0))
+        XCTAssertTrue(day(0).isEnabled && day(0).isSelected)
+        // Tomorrow is in the strip unless today ends the week.
+        if day(1).exists { XCTAssertFalse(day(1).isEnabled) }
+        app.buttons["Choose Date"].tap()
+        assertExists(app.datePickers.firstMatch)
+        let tomorrow = app.datePickers.firstMatch.buttons.matching(
+            NSPredicate(format: "label ENDSWITH %@", calendar.date(byAdding: .day, value: 1, to: .now)!.formatted(style))).firstMatch
+        if tomorrow.exists { XCTAssertFalse(tomorrow.isEnabled) }
+    }
+
+    func testHabitIsCheckedOff() {
+        let open = app.buttons["Mark Exercise as Done"]
+        scroll(to: open)
+        assertExists(open)
+        open.tap()
+        assertExists(app.buttons["Mark Exercise as Not Done"])
+    }
+
+    func testSavedMealIsLoggedAtOnce() {
+        tab("recipes")
+        let meal = button(containing: "Weekday breakfast")
+        assertExists(meal)
+        meal.tap()
+        let confirm = app.buttons["primaryAction"]
+        assertExists(confirm)
+        confirm.tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 8))
+        tab("diary")
+        for food in ["Banana", "Porridge"] {
+            let entry = button(containing: food)
+            scroll(to: entry)
+            assertExists(entry, "Every food is an entry of its own")
+        }
     }
 }

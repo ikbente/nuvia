@@ -3,8 +3,9 @@ import Foundation
 /// Everything the user owns, in a documented format independent of the database.
 /// Built-in foods are not included: they ship with the app.
 public struct Backup: Codable, Equatable, Sendable {
-    /// Version 2 added fibre, product images, photos, the profile and water. Version 1 still restores.
-    public static let currentVersion = 2
+    /// Version 2 added fibre, product images, photos, the profile and water. Version 3 added habits,
+    /// saved meals and meal prep. Older versions still restore.
+    public static let currentVersion = 3
     static let formatName = "nuvia-backup"
 
     public struct Food: Codable, Equatable, Sendable {
@@ -85,10 +86,13 @@ public struct Backup: Codable, Equatable, Sendable {
         public var totalWeight: Double?
         public var createdAt: Date
         public var ingredients: [Portioned]
+        public var isMealPrep: Bool?
+        public var preparedDay: DayKey?
+        public var portionsLeft: Double?
 
         public init(
             id: UUID, name: String, notes: String, servings: Double, totalWeight: Double?, createdAt: Date,
-            ingredients: [Portioned]
+            ingredients: [Portioned], isMealPrep: Bool? = nil, preparedDay: DayKey? = nil, portionsLeft: Double? = nil
         ) {
             self.id = id
             self.name = name
@@ -97,6 +101,70 @@ public struct Backup: Codable, Equatable, Sendable {
             self.totalWeight = totalWeight
             self.createdAt = createdAt
             self.ingredients = ingredients
+            self.isMealPrep = isMealPrep
+            self.preparedDay = preparedDay
+            self.portionsLeft = portionsLeft
+        }
+    }
+
+    /// Foods that are logged together.
+    public struct SavedMeal: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var name: String
+        /// Nil when it fits any meal.
+        public var meal: Meal?
+        public var createdAt: Date
+        public var items: [Portioned]
+
+        public init(id: UUID, name: String, meal: Meal?, createdAt: Date, items: [Portioned]) {
+            self.id = id
+            self.name = name
+            self.meal = meal
+            self.createdAt = createdAt
+            self.items = items
+        }
+    }
+
+    public struct Habit: Codable, Equatable, Sendable {
+        public var id: UUID
+        public var name: String
+        public var symbol: String
+        public var target: Double
+        public var unit: String
+        public var step: Double
+        public var source: HabitSource
+        /// Minutes after midnight; nil without a reminder.
+        public var reminder: Int?
+        public var createdAt: Date
+
+        public init(
+            id: UUID, name: String, symbol: String, target: Double, unit: String, step: Double, source: HabitSource,
+            reminder: Int?, createdAt: Date
+        ) {
+            self.id = id
+            self.name = name
+            self.symbol = symbol
+            self.target = target
+            self.unit = unit
+            self.step = step
+            self.source = source
+            self.reminder = reminder
+            self.createdAt = createdAt
+        }
+    }
+
+    public struct HabitDay: Codable, Equatable, Sendable {
+        public var habit: UUID
+        public var day: DayKey
+        public var value: Double
+        /// The target on that day.
+        public var target: Double
+
+        public init(habit: UUID, day: DayKey, value: Double, target: Double) {
+            self.habit = habit
+            self.day = day
+            self.value = value
+            self.target = target
         }
     }
 
@@ -181,12 +249,17 @@ public struct Backup: Codable, Equatable, Sendable {
     public var profile: BodyProfile?
     public var photos: [Photo] = []
     public var water: [Water] = []
+    public var meals: [SavedMeal] = []
+    /// In the order shown.
+    public var habits: [Habit] = []
+    public var habitDays: [HabitDay] = []
 
     public init(exportedAt: Date) { self.exportedAt = exportedAt }
 
     private enum CodingKeys: String, CodingKey {
         case format, version, exportedAt, foods, entries, recipes, weights, goals, usages
         case profile, photos, water
+        case meals, habits, habitDays
     }
 
     /// Parts from version 1 are required; later ones are optional so older backups still load.
@@ -202,6 +275,9 @@ public struct Backup: Codable, Equatable, Sendable {
         profile = try values.decodeIfPresent(BodyProfile.self, forKey: .profile)
         photos = try values.decodeIfPresent([Photo].self, forKey: .photos) ?? []
         water = try values.decodeIfPresent([Water].self, forKey: .water) ?? []
+        meals = try values.decodeIfPresent([SavedMeal].self, forKey: .meals) ?? []
+        habits = try values.decodeIfPresent([Habit].self, forKey: .habits) ?? []
+        habitDays = try values.decodeIfPresent([HabitDay].self, forKey: .habitDays) ?? []
     }
 
     /// The app supplies the wording.
@@ -249,6 +325,19 @@ public struct Backup: Codable, Equatable, Sendable {
             && unique(photos.map(\.foodKey)) && unique(water.map(\.day))
             && water.allSatisfy { $0.milliliters.isFinite && $0.milliliters >= 0 }
             && profile?.heightCm != 0
+            && recipes.allSatisfy { ($0.portionsLeft ?? 0) >= 0 }
+            && unique(meals.map(\.id)) && meals.allSatisfy { $0.items.allSatisfy(valid) }
+            && hasConsistentHabits
+    }
+}
+
+extension Backup {
+    private var hasConsistentHabits: Bool {
+        let known = Set(habits.map(\.id))
+        let days = Set(habitDays.map { "\($0.habit)-\($0.day.rawValue)" })
+        return known.count == habits.count && days.count == habitDays.count
+            && habits.allSatisfy { $0.target > 0 && $0.target.isFinite && $0.step > 0 && $0.step.isFinite }
+            && habitDays.allSatisfy { known.contains($0.habit) && $0.value.isFinite && $0.value >= 0 && $0.target > 0 }
     }
 }
 

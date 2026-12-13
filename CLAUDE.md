@@ -15,16 +15,19 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 ## Layout
 - `NuviaCore/`: Foundation-only logic with tests. Anything that calculates belongs here.
 - `Nuvia/`: app target. The Xcode project is generated from `project.yml` and not committed.
+- Tabs are Diary, Progress, Recipes and Profile. `BottomBar` replaces the system bar, so the first screen of every tab calls `.reservesBottomBar()`.
 
 ## Invariants
 - Never change the bundle ID `com.ikbente.nuvia`: the user would lose access to their data.
-- `SchemaV1` is frozen, and so is `SchemaV2` once an IPA of 1.1 is in daily use. Add a new schema version and migration stage.
+- `SchemaV1` and `SchemaV2` are frozen, and so is `SchemaV3` once an IPA of 1.2 is in daily use. Add a new schema version and migration stage, and raise `Store.version`.
 - Never delete or recreate the database automatically.
 - Diary entries and recipe ingredients store nutrition snapshots. Totals are always derived.
 - Group by `dayKey`, never by timestamp.
+- Nothing is logged on a day that has not begun: every write for a day calls `day.requireStarted(today:)` first. Entries already stored on later days stay visible and are never deleted.
+- Water and protein habits read existing data. Never store a value a second time.
 - No network access except Open Food Facts, sending only a barcode or search term, and loading pictures of the products shown (can be switched off).
 - Unknown fibre is nil, never zero. Serving labels are stored in English and translated only for display.
-- Calorie targets never change without the user accepting them.
+- Calorie targets never change without the user accepting them. A chosen pace is saved and shown as chosen, even when a limit slows it down.
 - Built-in food values are estimates and must be labelled as such.
 - The IPA is unsigned; SideStore signs it on the phone. No signing material in the repository.
 

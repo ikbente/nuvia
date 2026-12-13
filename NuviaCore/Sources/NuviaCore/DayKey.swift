@@ -31,6 +31,9 @@ public struct DayKey: RawRepresentable, Codable, Hashable, Comparable, Sendable 
         return date.map { DayKey($0, calendar: calendar) } ?? self
     }
 
+    /// False for days that have not started yet. Nothing can be recorded for them.
+    public func isLoggable(today: DayKey = .today()) -> Bool { self <= today }
+
     /// Whole days from this day to another; negative when `other` is earlier.
     public func days(until other: DayKey) -> Int {
         var calendar = Calendar(identifier: .gregorian)

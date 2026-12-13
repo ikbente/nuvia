@@ -19,7 +19,7 @@ shoot() { # name, screen, demo data (YES or NO), language, further launch argume
 
 xcrun simctl ui "$device" appearance light
 # First launch with the real on-disk database, still empty.
-for s in today diary progress; do shoot "empty-$s" "$s" NO; done
+for s in diary progress recipes; do shoot "empty-$s" "$s" NO; done
 
 while read -r screen variants; do
   for variant in $variants; do

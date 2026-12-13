@@ -1,16 +1,16 @@
 import NuviaCore
 import SwiftUI
 
-/// The one dominant element on Today: calories left, inside a progress ring. Without a target it
+/// The one dominant element of the diary: calories left, inside a progress ring. Without a target it
 /// shows what was eaten.
 struct CalorieRing: View {
     let progress: GoalProgress
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = 0.0
-    @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 58.0
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 46.0
 
-    private let lineWidth: CGFloat = 18
+    private let lineWidth: CGFloat = 15
     private var hasTarget: Bool { progress.target > 0 }
 
     var body: some View {
@@ -24,7 +24,7 @@ struct CalorieRing: View {
             }
             VStack(spacing: 2) {
                 Text((hasTarget ? abs(progress.remaining) : progress.consumed).wholeNumber)
-                    .font(.system(size: min(numberSize, 76), weight: .semibold, design: .rounded))
+                    .font(.system(size: min(numberSize, 62), weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: progress.remaining))
                     .lineLimit(1)
@@ -33,7 +33,7 @@ struct CalorieRing: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }
-            .padding(lineWidth * 2)
+            .padding(lineWidth * 1.8)
         }
         .padding(lineWidth / 2)
         .aspectRatio(1, contentMode: .fit)

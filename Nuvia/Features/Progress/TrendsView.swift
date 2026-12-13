@@ -38,6 +38,7 @@ struct TrendsView: View {
             }
             .background(Color.page)
             .navigationTitle("Progress")
+            .reservesBottomBar()
         }
     }
 }

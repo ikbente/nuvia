@@ -35,7 +35,11 @@ enum DebugLaunch {
         view.subviews.forEach(scrollToEnd)
     }
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
-    static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) }
+    static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) ?? (shelf == nil ? nil : .recipes) }
+    /// `-screen prep` and others open a section of the Recipes tab.
+    static var shelf: String? {
+        screen == "recipeShelf" ? "recipes" : screen.flatMap { ["meals", "prep", "foods"].contains($0) ? $0 : nil }
+    }
 
     /// Runs a real online search, to check the live service from the simulator.
     static var onlineQuery: String? { screen == "online" ? "ayran" : nil }
@@ -46,6 +50,23 @@ enum DebugLaunch {
         switch screen {
         case "online": AnyView(AddFoodView(request: AddFoodRequest(day: .today(), meal: .snacks)))
         case "addFood", "search": AnyView(AddFoodView(request: AddFoodRequest(day: .today())))
+        case "addMenu": AnyView(AddMenu(day: .today(), today: .today()) { _ in })
+        case "quickCalories": AnyView(QuickCaloriesView(request: AddFoodRequest(day: .today())))
+        case "habits": AnyView(HabitsView())
+        case "habitForm": AnyView(HabitForm(template: HabitTemplate.suggestions[1], sortIndex: 0))
+        case "mealEditor", "logMeal": AnyView(DemoMeal(edits: screen == "mealEditor"))
+        case "recipeDetail": AnyView(DemoRecipe())
+        case "pace":
+            AnyView(
+                NavigationStack {
+                    Form {
+                        PlanSections(
+                            profile: BodyProfile(
+                                birthDay: DayKey(rawValue: 19_790_504), sex: .male, heightCm: 180, activity: .sedentary,
+                                objective: .lose, weeklyRate: 1, targetKilograms: 90), kilograms: 132)
+                    }
+                    .editorForm()
+                })
         case "editor":
             AnyView(
                 NavigationStack {
@@ -69,7 +90,7 @@ enum DebugLaunch {
                     .padding().background(Color.page)
                 })
         case "welcome": AnyView(ProfileFlow(showsWelcome: true))
-        case "profile": AnyView(NavigationStack { EnergyDetailView() })
+        case "body": AnyView(NavigationStack { EnergyDetailView() })
         case "weightDetail": AnyView(NavigationStack { WeightDetailView(today: .today()) })
         case "scan":
             AnyView(BarcodeScannerView { _ in })
@@ -103,6 +124,8 @@ enum DebugLaunch {
     }
 
     static func demoContainer() throws -> ModelContainer {
+        // For this launch only; shows water on the screenshots without touching the setting.
+        if screen != nil { UserDefaults.standard.register(defaults: [SettingsKey.showsWater: true]) }
         let container = try Store.inMemory()
         let context = container.mainContext
         let today = DayKey.today()
@@ -127,6 +150,11 @@ enum DebugLaunch {
                 servings: [PortionUnit(label: "slice", amount: 140)]))
 
         try context.save(RecipeDraft(dish: FoodLibrary.food(id: "builtin:mercimek-corbasi")!), to: nil)
+        let recipe = try context.save(RecipeDraft(dish: FoodLibrary.food(id: "builtin:kuru-fasulye")!), to: nil)
+        try context.markPrepared(recipe)
+        recipe.portionsLeft = 2
+        try demoHabits(context, today: today)
+
         for offset in stride(from: 80, through: 0, by: -4) {
             let wobble = Double((offset * 7) % 5) * 0.15
             try context.setWeight(kilograms: 80 + Double(offset) * 0.03 + wobble, on: today.adding(days: -offset))
@@ -155,6 +183,55 @@ enum DebugLaunch {
         }
         try context.save()
         return container
+    }
+
+    private static func demoHabits(_ context: ModelContext, today: DayKey) throws {
+        func food(_ id: String, _ quantity: Double, _ unit: String? = nil) -> RecipeDraft.Ingredient {
+            let item = FoodLibrary.food(id: "builtin:\(id)")!.item
+            var draft = EntryDraft.ingredient(item)
+            draft.portion = Portion(
+                quantity: quantity, unit: item.units.first { $0.label == unit } ?? item.defaultPortion.unit)
+            return .init(food: draft)
+        }
+        try context.save(
+            MealDraft(
+                name: "Weekday breakfast", meal: .breakfast,
+                items: [food("porridge", 1), food("banana", 1), food("coffee", 1)]), to: nil)
+        try context.save(
+            MealDraft(name: "Chicken and rice", meal: .dinner, items: [food("roast-chicken", 1), food("rice-cooked", 1), food("broccoli", 1)]),
+            to: nil)
+        let month = today.adding(days: -30).noon()
+        for (index, idea) in HabitTemplate.suggestions.prefix(4).enumerated() {
+            let habit = Habit(
+                name: idea.name, symbol: idea.symbol, target: idea.target, unit: idea.unit, step: idea.step,
+                source: idea.source, sortIndex: index, createdAt: month)
+            context.insert(habit)
+            guard idea.source == .manual else { continue }
+            for offset in 1...(index * 3) {
+                try context.setHabit(habit, to: idea.target, on: today.adding(days: -offset))
+            }
+            if index != 3 { try context.setHabit(habit, to: idea.target * Double(index) / 2, on: today) }
+        }
+        try context.addWater(1_250, on: today)
+    }
+}
+
+private struct DemoMeal: View {
+    let edits: Bool
+    @Query(sort: \SavedMeal.name) private var meals: [SavedMeal]
+
+    var body: some View {
+        if let meal = meals.last {
+            if edits { MealEditorView(draft: MealDraft(meal), saved: meal) } else { LogMealView(meal: meal, request: AddFoodRequest(day: .today())) }
+        }
+    }
+}
+
+private struct DemoRecipe: View {
+    @Query(sort: \Recipe.createdAt) private var recipes: [Recipe]
+
+    var body: some View {
+        if let recipe = recipes.last { NavigationStack { RecipeDetailView(recipe: recipe) } }
     }
 }
 #endif

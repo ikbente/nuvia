@@ -13,20 +13,14 @@ extension ModelContext {
         }
         backup.entries = try fetch(FetchDescriptor<DiaryEntry>(sortBy: [SortDescriptor(\.date)])).map {
             .init(
-                id: $0.id, day: $0.day, date: $0.date, meal: $0.meal,
-                food: .init(
-                    name: $0.name, foodKey: $0.foodKey, basis: $0.basis, facts: $0.basisFacts,
-                    servings: $0.servings, portion: $0.portion))
+                id: $0.id, day: $0.day, date: $0.date, meal: $0.meal, food: .init($0))
         }
         backup.recipes = try fetch(FetchDescriptor<Recipe>()).map { recipe in
             .init(
                 id: recipe.id, name: recipe.name, notes: recipe.notes, servings: recipe.servings,
                 totalWeight: recipe.totalWeight, createdAt: recipe.createdAt,
-                ingredients: recipe.sortedIngredients.map {
-                    .init(
-                        name: $0.name, foodKey: $0.foodKey, basis: $0.basis, facts: $0.basisFacts,
-                        servings: $0.servings, portion: $0.portion)
-                })
+                ingredients: recipe.sortedIngredients.map(Backup.Portioned.init), isMealPrep: recipe.isMealPrep,
+                preparedDay: recipe.preparedDay, portionsLeft: recipe.portionsLeft)
         }
         backup.weights = try fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.dayKey)])).map {
             .init(id: $0.id, day: $0.day, date: $0.date, kilograms: $0.kilograms)
@@ -46,6 +40,20 @@ extension ModelContext {
         backup.water = try fetch(FetchDescriptor<WaterDay>(sortBy: [SortDescriptor(\.dayKey)])).map {
             .init(day: DayKey(rawValue: $0.dayKey), milliliters: $0.milliliters)
         }
+        backup.meals = try fetch(FetchDescriptor<SavedMeal>(sortBy: [SortDescriptor(\.createdAt)])).map {
+            .init(
+                id: $0.id, name: $0.name, meal: $0.meal, createdAt: $0.createdAt,
+                items: $0.sortedItems.map(Backup.Portioned.init))
+        }
+        backup.habits = try fetch(FetchDescriptor<Habit>(sortBy: [SortDescriptor(\.sortIndex)])).map {
+            .init(
+                id: $0.id, name: $0.name, symbol: $0.symbol, target: $0.target, unit: $0.unit, step: $0.step,
+                source: $0.source, reminder: $0.reminder, createdAt: $0.createdAt)
+        }
+        let known = Set(backup.habits.map(\.id))
+        backup.habitDays = try fetch(FetchDescriptor<HabitDay>(sortBy: [SortDescriptor(\.key)]))
+            .filter { known.contains($0.habitID) }
+            .map { .init(habit: $0.habitID, day: $0.day, value: $0.value, target: $0.target) }
         return backup
     }
 
@@ -88,6 +96,9 @@ extension ModelContext {
         for model in try fetch(FetchDescriptor<Profile>()) { delete(model) }
         for model in try fetch(FetchDescriptor<FoodPhoto>()) { delete(model) }
         for model in try fetch(FetchDescriptor<WaterDay>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<SavedMeal>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<Habit>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<HabitDay>()) { delete(model) }
     }
 
     private func insertContents(of backup: Backup) {
@@ -109,12 +120,34 @@ extension ModelContext {
             let recipe = Recipe(
                 id: saved.id, name: saved.name, notes: saved.notes, servings: saved.servings,
                 totalWeight: saved.totalWeight, createdAt: saved.createdAt)
+            recipe.isMealPrep = saved.isMealPrep
+            recipe.preparedDay = saved.preparedDay
+            recipe.portionsLeft = saved.portionsLeft
             insert(recipe)
             recipe.ingredients = saved.ingredients.enumerated().map { index, food in
                 RecipeIngredient(
                     sortIndex: index, name: food.name, foodKey: food.foodKey, basis: food.basis,
                     facts: food.facts, servings: food.servings, portion: food.portion)
             }
+        }
+        for saved in backup.meals {
+            let meal = SavedMeal(id: saved.id, name: saved.name, meal: saved.meal, createdAt: saved.createdAt)
+            insert(meal)
+            meal.items = saved.items.enumerated().map { index, food in
+                SavedMealItem(
+                    sortIndex: index, name: food.name, foodKey: food.foodKey, basis: food.basis,
+                    facts: food.facts, servings: food.servings, portion: food.portion)
+            }
+        }
+        for (index, habit) in backup.habits.enumerated() {
+            insert(
+                Habit(
+                    id: habit.id, name: habit.name, symbol: habit.symbol, target: habit.target, unit: habit.unit,
+                    step: habit.step, source: habit.source, reminder: habit.reminder, sortIndex: index,
+                    createdAt: habit.createdAt))
+        }
+        for done in backup.habitDays {
+            insert(HabitDay(habitID: done.habit, day: done.day, value: done.value, target: done.target))
         }
         for weight in backup.weights {
             insert(WeightEntry(id: weight.id, day: weight.day, date: weight.date, kilograms: weight.kilograms))
@@ -134,6 +167,14 @@ extension ModelContext {
             usage.lastUnitLabel = saved.lastUnitLabel
             insert(usage)
         }
+    }
+}
+
+extension Backup.Portioned {
+    init(_ stored: some PortionStoring & NamedFood) {
+        self.init(
+            name: stored.name, foodKey: stored.foodKey, basis: stored.basis, facts: stored.basisFacts,
+            servings: stored.servings, portion: stored.portion)
     }
 }
 

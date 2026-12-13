@@ -63,7 +63,7 @@ struct DataView: View {
                 Button("Delete All Data", systemImage: "trash", role: .destructive) { confirmsDelete = true }
                     .foregroundStyle(.red)
             } footer: {
-                Text("Removes your diary, foods, recipes, photos, weights, profile and goals from this iPhone.")
+                Text("Removes your diary, foods, recipes, meals, habits, photos, weights, profile and goals from this iPhone.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -87,7 +87,7 @@ struct DataView: View {
             Button("Replace", role: .destructive) { restore(backup) }
             Button("Cancel", role: .cancel) {}
         } message: { backup in
-            Text("The backup from \(backup.exportedAt, format: .dateTime.day().month().year()) replaces everything now in Nuvia. It contains:\nDiary entries: \(backup.entries.count)\nFoods: \(backup.foods.count)\nRecipes: \(backup.recipes.count)\nWeights: \(backup.weights.count)")
+            Text("The backup from \(backup.exportedAt, format: .dateTime.day().month().year()) replaces everything now in Nuvia. It contains:\nDiary entries: \(backup.entries.count)\nFoods: \(backup.foods.count)\nRecipes: \(backup.recipes.count)\nMeals: \(backup.meals.count)\nHabits: \(backup.habits.count)\nWeights: \(backup.weights.count)")
         }
         .alert("Delete all data?", isPresented: $confirmsDelete) {
             Button("Continue", role: .destructive) { confirmsDeleteAgain = true }
@@ -160,7 +160,7 @@ struct DataView: View {
         do {
             try context.deleteAllData()
             try? FileManager.default.removeItem(at: Store.safetyCopy)
-            try? FileManager.default.removeItem(at: Store.upgradeCopy)
+            for copy in Store.upgradeCopies { try? FileManager.default.removeItem(at: copy) }
             Task {
                 await ProductService.shared.clearCache()
                 await ImageStore.shared.clear()

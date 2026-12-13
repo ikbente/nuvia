@@ -11,6 +11,12 @@ enum SettingsKey {
     static let adviceHiddenUntil = "adviceHiddenUntil"
     static let showsWater = "showsWater"
     static let waterGoal = "waterGoal"
+    /// Millilitres added by one tap.
+    static let waterServing = "waterServing"
+    static let showsHabits = "showsHabits"
+    static let showsStreaks = "showsStreaks"
+    static let habitsAreCollapsed = "habitsAreCollapsed"
+    static let showsActivities = "showsActivities"
     static let loadsProductPhotos = "loadsProductPhotos"
     static let mealReminder = "mealReminder"
     static let mealReminderTime = "mealReminderTime"
@@ -25,6 +31,7 @@ enum SettingsKey {
 
 enum SettingsDefault {
     static let waterGoal = 2_000.0
+    static let waterServing = 250.0
     /// Minutes after midnight.
     static let mealReminderTime = 20 * 60
     static let weightReminderTime = 7 * 60 + 30

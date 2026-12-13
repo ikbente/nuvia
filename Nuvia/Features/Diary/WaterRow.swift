@@ -2,14 +2,15 @@ import NuviaCore
 import SwiftData
 import SwiftUI
 
-/// Water for the day, a glass at a time. Shown only when switched on in Settings.
+/// Water for the day, one serving at a time. In the diary only when switched on, and always in
+/// the Add menu, where adding some switches it on.
 struct WaterRow: View {
-    private static let glass = 250.0
-
     let day: DayKey
 
     @Environment(\.modelContext) private var context
     @AppStorage(SettingsKey.waterGoal) private var goal = SettingsDefault.waterGoal
+    @AppStorage(SettingsKey.waterServing) private var serving = SettingsDefault.waterServing
+    @AppStorage(SettingsKey.showsWater) private var showsWater = false
     @Query private var days: [WaterDay]
     @State private var errorMessage: String?
 
@@ -35,11 +36,15 @@ struct WaterRow: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+                    .contentTransition(.numericText(value: amount))
+                ProgressBar(fraction: goal > 0 ? amount / goal : 0, color: .brand, height: 4)
+                    .padding(.top, 4)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
-            button("Remove a Glass", "minus.circle.fill", -Self.glass).disabled(amount == 0)
-            button("Add a Glass", "plus.circle.fill", Self.glass)
+            button("Remove \(serving.wholeNumber) ml", "minus.circle.fill", -serving).disabled(amount == 0)
+            button("Add \(serving.wholeNumber) ml", "plus.circle.fill", serving)
+                .accessibilityIdentifier("add-water")
         }
         .padding(.leading, 16)
         .padding(.trailing, 4)
@@ -52,7 +57,12 @@ struct WaterRow: View {
     private func button(_ title: LocalizedStringKey, _ symbol: String, _ milliliters: Double) -> some View {
         Button {
             withAnimation(.snappy) {
-                do { try context.addWater(milliliters, on: day) } catch { errorMessage = error.localizedDescription }
+                do {
+                    try context.addWater(milliliters, on: day)
+                    if milliliters > 0 { showsWater = true }
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
             }
         } label: {
             Image(systemName: symbol)

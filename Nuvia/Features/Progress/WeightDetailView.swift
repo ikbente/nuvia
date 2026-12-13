@@ -94,19 +94,50 @@ struct WeightDetailView: View {
             let range = BodyMass.healthyRange(heightCm: profile.heightCm)
             let isAdult = profile.age(on: today) >= BodyMass.adultAge
             Section {
-                LabeledContent("BMI") { Text(value.oneDecimal).fontWeight(.semibold) }
                 if isAdult {
-                    BMIScale(value: value)
-                        .padding(.vertical, 4)
-                    LabeledContent("Category") { Text(BodyMass.Category(bmi: value).title) }
+                    let category = BodyMass.Category(bmi: value)
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(alignment: .center) {
+                            Text(value.oneDecimal)
+                                .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                            Spacer(minLength: 12)
+                            HStack(spacing: 7) {
+                                Circle().fill(category.color).frame(width: 10, height: 10)
+                                Text(category.title).font(.subheadline.weight(.semibold))
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(category.color.opacity(0.16), in: .capsule)
+                        }
+                        .accessibilityElement(children: .combine)
+                        BMIScale(value: value)
+                    }
+                    .padding(.vertical, 6)
                     LabeledContent("Healthy range for your height") {
                         Text("\(unit.fromKilograms(range.lowerBound).oneDecimal)–\(unit.text(range.upperBound))")
                     }
+                    DisclosureGroup("All categories") {
+                        ForEach(BodyMass.Category.allCases, id: \.self) { item in
+                            LabeledContent {
+                                Text(item.rangeText)
+                            } label: {
+                                HStack(spacing: 9) {
+                                    Circle().fill(item.color).frame(width: 10, height: 10)
+                                    Text(item.title)
+                                }
+                            }
+                            .fontWeight(item == category ? .semibold : .regular)
+                        }
+                    }
+                } else {
+                    LabeledContent("BMI") { Text(value.oneDecimal).fontWeight(.semibold) }
                 }
             } header: {
                 Text("Body mass index")
             } footer: {
-                if isAdult {
+                if profile.age(on: today) >= BodyMass.olderAge {
+                    Text("From about 65, a somewhat higher BMI is common and often harmless, so these categories say less. BMI is a screening number, not a diagnosis or a complete picture of your health.")
+                } else if isAdult {
                     Text("BMI compares weight with height. It is a screening number, not a diagnosis: it cannot tell muscle from fat, ignores where fat sits, and fits athletes, older people and some ethnic groups less well.")
                 } else {
                     Text("The adult categories do not apply under 18.")
@@ -146,61 +177,66 @@ struct WeightGoalBar: View {
             }
             .font(.subheadline)
             .monospacedDigit()
-            Capsule()
-                .fill(Color.track)
-                .frame(height: 8)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule()
-                            .fill(Color.brand)
-                            .frame(width: proxy.size.width * progress.fraction)
-                    }
-                }
-                .clipShape(.capsule)
+            ProgressBar(fraction: progress.fraction, color: .brand, height: 8)
         }
         .animation(reduceMotion ? nil : .smooth, value: progress)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Marks a BMI on the adult categories, from 15 to 40.
+/// Marks a BMI on the adult categories, from 15 to 45, with the limits written below.
 private struct BMIScale: View {
     let value: Double
 
-    private static let bounds = 15.0...40.0
+    private static let bounds = 15.0...45.0
 
     private func length(_ category: BodyMass.Category) -> Double {
-        switch category {
-        case .underweight: 18.5 - 15
-        case .healthy: 25 - 18.5
-        case .overweight: 30 - 25
-        case .obese: 40 - 30
-        }
+        let start = category.lowerBound ?? Self.bounds.lowerBound
+        let end = BodyMass.Category.allCases.compactMap(\.lowerBound).first { $0 > start } ?? Self.bounds.upperBound
+        return end - start
     }
 
     var body: some View {
         let current = BodyMass.Category(bmi: value)
+        let gap = 2.0
         GeometryReader { proxy in
-            let scale = (proxy.size.width - 6) / (Self.bounds.upperBound - Self.bounds.lowerBound)
-            HStack(spacing: 2) {
-                ForEach(BodyMass.Category.allCases, id: \.self) { category in
-                    Capsule()
-                        .fill(category == current ? Color.brand : Color.track)
-                        .frame(width: length(category) * scale)
-                }
+            let gaps = gap * Double(BodyMass.Category.allCases.count - 1)
+            let scale = (proxy.size.width - gaps) / (Self.bounds.upperBound - Self.bounds.lowerBound)
+            let place = { (bmi: Double) -> Double in
+                let inside = min(max(bmi, Self.bounds.lowerBound), Self.bounds.upperBound)
+                let passed = BodyMass.Category.allCases.count { ($0.lowerBound ?? 0) > 0 && ($0.lowerBound ?? 0) <= inside }
+                return (inside - Self.bounds.lowerBound) * scale + Double(passed) * gap
             }
-            .frame(height: 8)
-            .overlay(alignment: .leading) {
-                let clamped = min(max(value, Self.bounds.lowerBound), Self.bounds.upperBound)
+            ZStack(alignment: .topLeading) {
+                HStack(spacing: gap) {
+                    ForEach(BodyMass.Category.allCases, id: \.self) { category in
+                        UnevenRoundedRectangle(
+                            topLeadingRadius: category == .underweight ? 6 : 1.5,
+                            bottomLeadingRadius: category == .underweight ? 6 : 1.5,
+                            bottomTrailingRadius: category == .obesityThree ? 6 : 1.5,
+                            topTrailingRadius: category == .obesityThree ? 6 : 1.5)
+                            .fill(category.color.opacity(category == current ? 1 : 0.4))
+                            .frame(width: length(category) * scale)
+                    }
+                }
+                .frame(height: 12)
+                .offset(y: 5)
                 Circle()
                     .fill(Color.surface)
-                    .stroke(Color.brand, lineWidth: 4)
-                    .frame(width: 16, height: 16)
-                    .offset(x: (clamped - Self.bounds.lowerBound) * scale - 5)
+                    .stroke(.primary, lineWidth: 3)
+                    .frame(width: 18, height: 18)
+                    .position(x: min(max(place(value), 9), proxy.size.width - 9), y: 11)
+                ForEach(BodyMass.Category.allCases.compactMap(\.lowerBound), id: \.self) { limit in
+                    Text(limit.upToOneDecimal)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .position(x: place(limit), y: 33)
+                }
             }
-            .frame(maxHeight: .infinity)
         }
-        .frame(height: 20)
+        .frame(height: 42)
+        // The number and category above say the same in words.
         .accessibilityHidden(true)
     }
 }

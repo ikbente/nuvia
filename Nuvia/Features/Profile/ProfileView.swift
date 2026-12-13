@@ -2,30 +2,59 @@ import NuviaCore
 import SwiftData
 import SwiftUI
 
-struct SettingsView: View {
+/// Everything about the user and the app: body, goals, look, reminders and data.
+struct ProfileView: View {
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system
     @AppStorage(SettingsKey.weightUnit) private var weightUnit = WeightUnit.regional
     @AppStorage(SettingsKey.heightUnit) private var heightUnit = HeightUnit.regional
     @AppStorage(SettingsKey.showsWater) private var showsWater = false
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = SettingsDefault.waterGoal
+    @AppStorage(SettingsKey.waterServing) private var waterServing = SettingsDefault.waterServing
+    @AppStorage(SettingsKey.showsActivities) private var showsActivities = true
     @AppStorage(SettingsKey.mealReminder) private var remindsOfMeals = false
     @AppStorage(SettingsKey.weightReminder) private var remindsOfWeight = false
     @Query private var goalRecords: [GoalRecord]
+    @Query private var profiles: [Profile]
+    @Query(sort: \WeightEntry.dayKey) private var weights: [WeightEntry]
+    @Query private var habits: [Habit]
+    @State private var managesHabits = false
 
     var body: some View {
+        let goals = goalRecords.goals(on: .today())
         NavigationStack {
             Form {
-                Section("Profile and goals") {
-                    NavigationLink("Profile and calorie target") { EnergyDetailView() }
+                Section {
+                    NavigationLink { EnergyDetailView() } label: {
+                        ProfileSummary(body: profiles.first?.body, kilograms: weights.last?.kilograms, goals: goals)
+                    }
+                }
+                Section("Goals") {
                     NavigationLink {
-                        GoalsView(goals: goalRecords.goals(on: .today()))
+                        GoalsView(goals: goals)
                     } label: {
                         LabeledContent("Daily goals") {
-                            if let goals = goalRecords.goals(on: .today()) {
+                            if let goals {
                                 Text("\(goals.calories.wholeNumber) kcal")
                             } else {
                                 Text("Not set")
                             }
+                        }
+                    }
+                    NavigationLink("Weight and BMI") { WeightDetailView(today: .today()) }
+                }
+                Section("Water and habits") {
+                    Button { managesHabits = true } label: {
+                        LabeledContent("Habits") { Text(habits.count, format: .number) }
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    Toggle("Track water in the diary", isOn: $showsWater.animation())
+                    if showsWater {
+                        Stepper(value: $waterGoal, in: 500...5_000, step: 250) {
+                            LabeledContent("Water goal") { Text("\((waterGoal / 1_000).upToTwoDecimals) L") }
+                        }
+                        Stepper(value: $waterServing, in: 50...1_000, step: 50) {
+                            LabeledContent("One tap adds") { Text("\(waterServing.wholeNumber) ml") }
                         }
                     }
                 }
@@ -41,6 +70,11 @@ struct SettingsView: View {
                     }
                     ThemePicker()
                 }
+                Section {
+                    Toggle("Activity equivalents", isOn: $showsActivities)
+                } footer: {
+                    Text("Shows on food screens how long a walk, a ride or a run takes to use a similar amount of energy.")
+                }
                 Section("Units") {
                     Picker("Weight unit", selection: $weightUnit) {
                         ForEach(WeightUnit.allCases) { Text($0.symbol).tag($0) }
@@ -49,16 +83,12 @@ struct SettingsView: View {
                         ForEach(HeightUnit.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                 }
-                Section("Daily use") {
+                Section("Notifications") {
                     NavigationLink {
                         RemindersView()
                     } label: {
-                        LabeledContent("Reminders") { Text(remindsOfMeals || remindsOfWeight ? "On" : "Off") }
-                    }
-                    Toggle("Track water on Today", isOn: $showsWater.animation())
-                    if showsWater {
-                        Stepper(value: $waterGoal, in: 500...5_000, step: 250) {
-                            LabeledContent("Water goal") { Text("\((waterGoal / 1_000).upToTwoDecimals) L") }
+                        LabeledContent("Reminders") {
+                            Text(remindsOfMeals || remindsOfWeight || habits.contains { $0.reminder != nil } ? "On" : "Off")
                         }
                     }
                 }
@@ -73,8 +103,64 @@ struct SettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.page)
-            .navigationTitle("Settings")
+            .navigationTitle("Profile")
+            .reservesBottomBar()
         }
+        .sheet(isPresented: $managesHabits) { HabitsView() }
+    }
+}
+
+/// Weight, goal and target at a glance.
+private struct ProfileSummary: View {
+    let profile: BodyProfile?
+    let kilograms: Double?
+    let goals: DailyGoals?
+
+    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
+
+    init(body: BodyProfile?, kilograms: Double?, goals: DailyGoals?) {
+        profile = body
+        self.kilograms = kilograms ?? body?.startKilograms
+        self.goals = goals
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "person.fill")
+                .font(.title2)
+                .foregroundStyle(Color.onBrand)
+                .frame(width: 54, height: 54)
+                .background(Color.brand.gradient, in: .circle)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                if let profile {
+                    Text(profile.objective.title).font(.headline)
+                    if let kilograms {
+                        Group {
+                            if let target = profile.targetKilograms {
+                                Text("\(unit.text(kilograms)) now, target \(unit.text(target))")
+                            } else {
+                                Text(unit.text(kilograms))
+                            }
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    }
+                    if let goals {
+                        Text("\(goals.calories.wholeNumber) kcal a day")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text("Set Up Profile").font(.headline)
+                    Text("Answer a few questions to get a calorie target made for you.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .monospacedDigit()
+        }
+        .padding(.vertical, 6)
     }
 }
 

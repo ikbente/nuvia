@@ -25,6 +25,12 @@ struct CreditsView: View {
                     "Packaged products, selection of \(ProductLibrary.exportedOn). Database license ODbL 1.0, pictures CC BY-SA.",
                     "https://world.openfoodfacts.org")
             }
+            Section("Activity data") {
+                source(
+                    "Compendium of Physical Activities",
+                    "2024 edition. Energy use of walking, cycling and running.",
+                    "https://pacompendium.com")
+            }
             Section {
                 ForEach(photos, id: \.credit.id) { photo in
                     HStack(spacing: 12) {

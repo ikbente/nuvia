@@ -11,12 +11,32 @@
         }
       }
     },
+    "%@ %@ a day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ par jour"
+          }
+        }
+      }
+    },
     "%@ %@ since %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ %@ depuis le %@"
+          }
+        }
+      }
+    },
+    "%@ (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (%@)"
           }
         }
       }
@@ -37,6 +57,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ L"
+          }
+        }
+      }
+    },
+    "%@ a week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par semaine"
+          }
+        }
+      }
+    },
+    "%@ a week is the fastest choice that fits all limits for you.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par semaine est le choix le plus rapide qui respecte toutes les limites pour vous."
+          }
+        }
+      }
+    },
+    "%@ and above": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ et plus"
           }
         }
       }
@@ -91,6 +141,36 @@
         }
       }
     },
+    "%@ kcal a day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kcal par jour"
+          }
+        }
+      }
+    },
+    "%@ kcal a day, limited to about %@ a week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kcal par jour, limité à environ %@ par semaine"
+          }
+        }
+      }
+    },
+    "%@ kcal per serving": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kcal par portion"
+          }
+        }
+      }
+    },
     "%@ kilocalories eaten": {
       "localizations": {
         "fr": {
@@ -101,12 +181,32 @@
         }
       }
     },
-    "%@ left": {
+    "%@ ml": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "reste %@"
+            "value": "%@ ml"
+          }
+        }
+      }
+    },
+    "%@ now, target %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ actuellement, objectif %@"
+          }
+        }
+      }
+    },
+    "%@ of %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sur %@ %@"
           }
         }
       }
@@ -117,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ sur %@ L"
+          }
+        }
+      }
+    },
+    "%@ of %@ g, from your diary": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sur %@ g, d’après votre journal"
           }
         }
       }
@@ -151,12 +261,12 @@
         }
       }
     },
-    "%@ over": {
+    "%@ of %@ portions left": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ en trop"
+            "value": "%@ portions sur %@ restantes"
           }
         }
       }
@@ -177,6 +287,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ à perdre"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ ×": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ×"
           }
         }
       }
@@ -207,6 +337,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@–%@"
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days in a row": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day in a row"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days in a row"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jour de suite"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jours de suite"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld foods": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld food"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld foods"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aliment"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aliments"
+                }
+              }
+            }
           }
         }
       }
@@ -291,6 +541,16 @@
         }
       }
     },
+    "2024 edition. Energy use of walking, cycling and running.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Édition 2024. Dépense énergétique de la marche, du vélo et de la course."
+          }
+        }
+      }
+    },
     "3 Months": {
       "localizations": {
         "fr": {
@@ -327,6 +587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un rythme lent est plus facile à tenir et préserve les muscles. Un rythme rapide demande de manger nettement moins chaque jour."
+          }
+        }
+      }
+    },
+    "A small step for today.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un petit pas pour aujourd’hui."
           }
         }
       }
@@ -381,6 +651,16 @@
         }
       }
     },
+    "About This Food": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de cet aliment"
+          }
+        }
+      }
+    },
     "About You": {
       "localizations": {
         "fr": {
@@ -397,6 +677,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activité"
+          }
+        }
+      }
+    },
+    "Activity data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données d’activité"
+          }
+        }
+      }
+    },
+    "Activity equivalents": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Équivalents d’activité"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
+    "Add %@ %@ to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter %@ %@ à %@"
+          }
+        }
+      }
+    },
+    "Add %@ ml": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter %@ ml"
           }
         }
       }
@@ -421,12 +751,32 @@
         }
       }
     },
+    "Add Foods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter des aliments"
+          }
+        }
+      }
+    },
     "Add Ingredients": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter des ingrédients"
+          }
+        }
+      }
+    },
+    "Add Meal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un repas"
           }
         }
       }
@@ -481,12 +831,22 @@
         }
       }
     },
-    "Add a Glass": {
+    "Add a Habit": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter un verre"
+            "value": "Ajouter une habitude"
+          }
+        }
+      }
+    },
+    "Add ingredients and servings, and Nuvia works out the nutrition of each portion.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez les ingrédients et le nombre de portions : Nuvia calcule les valeurs de chaque portion."
           }
         }
       }
@@ -531,6 +891,16 @@
         }
       }
     },
+    "Adds this meal to your diary": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute ce repas à votre journal"
+          }
+        }
+      }
+    },
     "After a few weeks, your diary and weight show how much you really use.": {
       "localizations": {
         "fr": {
@@ -551,12 +921,32 @@
         }
       }
     },
+    "All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous"
+          }
+        }
+      }
+    },
     "All Days": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Tous les jours"
+          }
+        }
+      }
+    },
+    "All categories": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les catégories"
           }
         }
       }
@@ -611,6 +1001,16 @@
         }
       }
     },
+    "Amounts are adjusted here only. The saved recipe serves %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les quantités ne sont ajustées qu’ici. La recette enregistrée est pour %@."
+          }
+        }
+      }
+    },
     "An average for this kind of dish, so treat it as an estimate.": {
       "localizations": {
         "fr": {
@@ -637,6 +1037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Répondez à quelques questions pour obtenir un objectif calorique fait pour vous."
+          }
+        }
+      }
+    },
+    "Any meal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les repas"
           }
         }
       }
@@ -681,12 +1091,32 @@
         }
       }
     },
+    "At 7,700 kcal per kilogram": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À 7 700 kcal par kilogramme"
+          }
+        }
+      }
+    },
     "At least: some foods have no fiber value.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Au minimum : certains aliments n’indiquent pas leurs fibres."
+          }
+        }
+      }
+    },
+    "At the recommended target": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec l’objectif conseillé"
           }
         }
       }
@@ -861,12 +1291,12 @@
         }
       }
     },
-    "Basic foods": {
+    "Body and Target": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aliments de base"
+            "value": "Corps et objectif"
           }
         }
       }
@@ -921,6 +1351,26 @@
         }
       }
     },
+    "Browse basic foods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcourir les aliments de base"
+          }
+        }
+      }
+    },
+    "Browse dishes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcourir les plats"
+          }
+        }
+      }
+    },
     "Calories": {
       "localizations": {
         "fr": {
@@ -967,16 +1417,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les glucides n’incluent pas les fibres, comme sur les étiquettes européennes."
-          }
-        }
-      }
-    },
-    "Category": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Catégorie"
           }
         }
       }
@@ -1121,6 +1561,16 @@
         }
       }
     },
+    "Collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collection"
+          }
+        }
+      }
+    },
     "Color": {
       "localizations": {
         "fr": {
@@ -1141,6 +1591,36 @@
         }
       }
     },
+    "Cooked %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuisiné le %@"
+          }
+        }
+      }
+    },
+    "Cooked Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuisiné"
+          }
+        }
+      }
+    },
+    "Cooked Today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuisiné aujourd’hui"
+          }
+        }
+      }
+    },
     "Copy from the Day Before": {
       "localizations": {
         "fr": {
@@ -1151,32 +1631,12 @@
         }
       }
     },
-    "Create Your First Food": {
+    "Create “%@” under Recipes first, then add it here.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créer mon premier aliment"
-          }
-        }
-      }
-    },
-    "Create Your First Recipe": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer ma première recette"
-          }
-        }
-      }
-    },
-    "Create “%@” in Foods first, then add it here.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créez d’abord « %@ » dans Aliments, puis ajoutez-le ici."
+            "value": "Créez d’abord « %@ » dans Recettes, puis ajoutez-le ici."
           }
         }
       }
@@ -1291,16 +1751,6 @@
         }
       }
     },
-    "Daily use": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Au quotidien"
-          }
-        }
-      }
-    },
     "Dairy": {
       "localizations": {
         "fr": {
@@ -1391,6 +1841,16 @@
         }
       }
     },
+    "Deficit it would need": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déficit nécessaire"
+          }
+        }
+      }
+    },
     "Delete": {
       "localizations": {
         "fr": {
@@ -1447,6 +1907,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer l’aliment"
+          }
+        }
+      }
+    },
+    "Delete Habit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer l’habitude"
+          }
+        }
+      }
+    },
+    "Delete Meal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le repas"
           }
         }
       }
@@ -1531,16 +2011,6 @@
         }
       }
     },
-    "Dishes": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plats"
-          }
-        }
-      }
-    },
     "Display": {
       "localizations": {
         "fr": {
@@ -1557,6 +2027,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminé"
+          }
+        }
+      }
+    },
+    "Done or not": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait ou non"
+          }
+        }
+      }
+    },
+    "Drink water": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boire de l’eau"
           }
         }
       }
@@ -1587,6 +2077,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chaque jour garde un seul poids. Enregistrer à nouveau le remplace."
+          }
+        }
+      }
+    },
+    "Each habit has its own reminder, set when you edit it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque habitude a son propre rappel, à régler en la modifiant."
+          }
+        }
+      }
+    },
+    "Easy cycling, 18 km/h": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vélo tranquille, 18 km/h"
+          }
+        }
+      }
+    },
+    "Eaten": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mangées"
           }
         }
       }
@@ -1631,6 +2151,36 @@
         }
       }
     },
+    "Edit Habit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier l’habitude"
+          }
+        }
+      }
+    },
+    "Edit Habits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier les habitudes"
+          }
+        }
+      }
+    },
+    "Edit Meal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le repas"
+          }
+        }
+      }
+    },
     "Edit Recipe": {
       "localizations": {
         "fr": {
@@ -1647,6 +2197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modifier le poids"
+          }
+        }
+      }
+    },
+    "Energy: %@ protein, %@ carbs, %@ fat": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Énergie : %@ protéines, %@ glucides, %@ lipides"
           }
         }
       }
@@ -1727,6 +2287,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chaque jour à"
+          }
+        }
+      }
+    },
+    "Everything recorded for this habit is deleted too.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout ce qui a été noté pour cette habitude est aussi supprimé."
+          }
+        }
+      }
+    },
+    "Exercise": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sport"
+          }
+        }
+      }
+    },
+    "Expected pace": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rythme attendu"
           }
         }
       }
@@ -1901,6 +2491,36 @@
         }
       }
     },
+    "Foods you create, scan or mark with a star appear here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les aliments que vous créez, scannez ou marquez d’une étoile apparaissent ici."
+          }
+        }
+      }
+    },
+    "For %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour le %@"
+          }
+        }
+      }
+    },
+    "For food you cook ahead. Nuvia then keeps track of the portions left.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour ce que vous cuisinez à l’avance. Nuvia suit alors les portions restantes."
+          }
+        }
+      }
+    },
     "For your height, %@ to %@ counts as a healthy weight.": {
       "localizations": {
         "fr": {
@@ -1947,6 +2567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Issues de Wikimedia Commons, recadrées et réduites. Les versions réduites sont disponibles sous les mêmes licences."
+          }
+        }
+      }
+    },
+    "From about 65, a somewhat higher BMI is common and often harmless, so these categories say less. BMI is a screening number, not a diagnosis or a complete picture of your health.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À partir d’environ 65 ans, un IMC un peu plus élevé est fréquent et souvent sans danger : ces catégories sont alors moins parlantes. L’IMC est un repère, pas un diagnostic ni un bilan complet de votre santé."
           }
         }
       }
@@ -2051,6 +2681,16 @@
         }
       }
     },
+    "Goals": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectifs"
+          }
+        }
+      }
+    },
     "Grains and pasta": {
       "localizations": {
         "fr": {
@@ -2067,6 +2707,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Graphite"
+          }
+        }
+      }
+    },
+    "Habits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habitudes"
+          }
+        }
+      }
+    },
+    "Habits are optional and separate from your calories.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les habitudes sont facultatives et indépendantes de vos calories."
           }
         }
       }
@@ -2117,6 +2777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unité de taille"
+          }
+        }
+      }
+    },
+    "Hides your habits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masque vos habitudes"
           }
         }
       }
@@ -2311,6 +2981,16 @@
         }
       }
     },
+    "Log a Portion": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noter une portion"
+          }
+        }
+      }
+    },
     "Log meals": {
       "localizations": {
         "fr": {
@@ -2421,7 +3101,67 @@
         }
       }
     },
+    "Mark %@ as Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer %@ comme fait"
+          }
+        }
+      }
+    },
+    "Mark %@ as Not Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer %@ comme non fait"
+          }
+        }
+      }
+    },
+    "Mark a recipe as meal prep to keep track of the portions you cooked ahead.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquez une recette comme préparée à l’avance pour suivre les portions restantes."
+          }
+        }
+      }
+    },
     "Meal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repas"
+          }
+        }
+      }
+    },
+    "Meal name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du repas"
+          }
+        }
+      }
+    },
+    "Meal prep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparé à l’avance"
+          }
+        }
+      }
+    },
+    "Meals": {
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -2511,6 +3251,16 @@
         }
       }
     },
+    "More for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus pour %@"
+          }
+        }
+      }
+    },
     "More packaged foods": {
       "localizations": {
         "fr": {
@@ -2551,22 +3301,22 @@
         }
       }
     },
-    "My recipes": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mes recettes"
-          }
-        }
-      }
-    },
     "Name": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nom"
+          }
+        }
+      }
+    },
+    "Name (optional)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom (facultatif)"
           }
         }
       }
@@ -2597,6 +3347,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouvel aliment"
+          }
+        }
+      }
+    },
+    "New Habit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle habitude"
+          }
+        }
+      }
+    },
+    "New Meal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau repas"
           }
         }
       }
@@ -2641,12 +3411,42 @@
         }
       }
     },
+    "No foods of your own": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun aliment personnel"
+          }
+        }
+      }
+    },
     "No matching foods": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun aliment correspondant"
+          }
+        }
+      }
+    },
+    "No meals for this time of day.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun repas pour ce moment de la journée."
+          }
+        }
+      }
+    },
+    "No meals yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun repas pour l’instant"
           }
         }
       }
@@ -2667,6 +3467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore de profil"
+          }
+        }
+      }
+    },
+    "No recipes yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune recette pour l’instant"
           }
         }
       }
@@ -2711,12 +3521,42 @@
         }
       }
     },
+    "Not cooked yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore cuisiné"
+          }
+        }
+      }
+    },
     "Not enough data": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Pas assez de données"
+          }
+        }
+      }
+    },
+    "Not in your collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absent de votre collection"
+          }
+        }
+      }
+    },
+    "Not sent on days when the habit is already done.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas envoyé les jours où l’habitude est déjà faite."
           }
         }
       }
@@ -2751,16 +3591,6 @@
         }
       }
     },
-    "Nothing logged": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rien de noté"
-          }
-        }
-      }
-    },
     "Nothing logged in this period": {
       "localizations": {
         "fr": {
@@ -2781,6 +3611,26 @@
         }
       }
     },
+    "Nothing prepared": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de préparé"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        }
+      }
+    },
     "Notifications are off for Nuvia": {
       "localizations": {
         "fr": {
@@ -2791,12 +3641,32 @@
         }
       }
     },
+    "Nutrients (optional)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutriments (facultatif)"
+          }
+        }
+      }
+    },
     "Nutrition": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nutrition"
+          }
+        }
+      }
+    },
+    "Nutrition for": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs pour"
           }
         }
       }
@@ -2831,12 +3701,32 @@
         }
       }
     },
-    "Obesity": {
+    "Obesity, class 1": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obésité"
+            "value": "Obésité, classe 1"
+          }
+        }
+      }
+    },
+    "Obesity, class 2": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obésité, classe 2"
+          }
+        }
+      }
+    },
+    "Obesity, class 3": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obésité, classe 3"
           }
         }
       }
@@ -2887,6 +3777,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le week-end, vous mangez environ %@ kcal par jour de plus qu’en semaine."
+          }
+        }
+      }
+    },
+    "One tap adds": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un appui ajoute"
+          }
+        }
+      }
+    },
+    "One tap cannot add more than the daily target.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un appui ne peut pas ajouter plus que l’objectif du jour."
           }
         }
       }
@@ -2977,6 +3887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Surpoids"
+          }
+        }
+      }
+    },
+    "Pace": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rythme"
           }
         }
       }
@@ -3091,6 +4011,16 @@
         }
       }
     },
+    "Prepped": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparés"
+          }
+        }
+      }
+    },
     "Privacy": {
       "localizations": {
         "fr": {
@@ -3127,26 +4057,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profil"
-          }
-        }
-      }
-    },
-    "Profile and calorie target": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profil et objectif calorique"
-          }
-        }
-      }
-    },
-    "Profile and goals": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profil et objectifs"
           }
         }
       }
@@ -3191,12 +4101,82 @@
         }
       }
     },
+    "Protein goal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif de protéines"
+          }
+        }
+      }
+    },
+    "Protein, carbs and fat left empty count as 0 g in your day.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les protéines, glucides et lipides laissés vides comptent pour 0 g dans votre journée."
+          }
+        }
+      }
+    },
     "Quantity": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Quantité"
+          }
+        }
+      }
+    },
+    "Quick Calories": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories rapides"
+          }
+        }
+      }
+    },
+    "Quick calories": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories rapides"
+          }
+        }
+      }
+    },
+    "Read": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture"
+          }
+        }
+      }
+    },
+    "Reads the protein in your diary and uses your protein goal.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprend les protéines de votre journal et votre objectif de protéines."
+          }
+        }
+      }
+    },
+    "Reads the water you log and uses the water goal from your profile.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprend l’eau que vous notez et l’objectif d’eau de votre profil."
           }
         }
       }
@@ -3231,6 +4211,16 @@
         }
       }
     },
+    "Recipes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recettes"
+          }
+        }
+      }
+    },
     "Recipes differ between homes and restaurants, especially in oil, butter and meat, so treat these values as estimates. Ingredient values come from USDA FoodData Central and the Ciqual table; the finished weight is an assumption. Carbs exclude fiber.": {
       "localizations": {
         "fr": {
@@ -3241,12 +4231,62 @@
         }
       }
     },
+    "Recommended deficit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déficit conseillé"
+          }
+        }
+      }
+    },
+    "Remind Me": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me le rappeler"
+          }
+        }
+      }
+    },
+    "Reminder on": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel activé"
+          }
+        }
+      }
+    },
     "Reminders": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Rappels"
+          }
+        }
+      }
+    },
+    "Remove %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %@ %@"
+          }
+        }
+      }
+    },
+    "Remove %@ ml": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %@ ml"
           }
         }
       }
@@ -3271,16 +4311,6 @@
         }
       }
     },
-    "Remove a Glass": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retirer un verre"
-          }
-        }
-      }
-    },
     "Removes downloaded product information. Foods you logged or saved are kept.": {
       "localizations": {
         "fr": {
@@ -3291,12 +4321,12 @@
         }
       }
     },
-    "Removes your diary, foods, recipes, photos, weights, profile and goals from this iPhone.": {
+    "Removes your diary, foods, recipes, meals, habits, photos, weights, profile and goals from this iPhone.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime de cet iPhone votre journal, vos aliments, recettes, photos, poids, profil et objectifs."
+            "value": "Supprime de cet iPhone votre journal, vos aliments, recettes, repas, habitudes, photos, poids, profil et objectifs."
           }
         }
       }
@@ -3351,6 +4381,16 @@
         }
       }
     },
+    "Running, 8 km/h": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course à pied, 8 km/h"
+          }
+        }
+      }
+    },
     "SR Legacy, April 2018. Public domain.": {
       "localizations": {
         "fr": {
@@ -3401,12 +4441,42 @@
         }
       }
     },
+    "Save as Meal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer comme repas"
+          }
+        }
+      }
+    },
+    "Save foods you eat together, like your usual breakfast, and log them with one tap.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez les aliments que vous mangez ensemble, comme votre petit-déjeuner habituel, et notez-les d’un geste."
+          }
+        }
+      }
+    },
     "Save to My Foods": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer dans Mes aliments"
+          }
+        }
+      }
+    },
+    "Saved as you chose it": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré tel que vous l’avez choisi"
           }
         }
       }
@@ -3451,6 +4521,16 @@
         }
       }
     },
+    "Search your collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans votre collection"
+          }
+        }
+      }
+    },
     "Searching Open Food Facts…": {
       "localizations": {
         "fr": {
@@ -3491,12 +4571,72 @@
         }
       }
     },
+    "Serves %@ · %lld ingredients": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serves %1$@ · %2$lld ingredient"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serves %1$@ · %2$lld ingredients"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour %1$@ · %2$lld ingrédient"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pour %1$@ · %2$lld ingrédients"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Serving": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portion"
+          }
+        }
+      }
+    },
     "Servings": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Portions"
+          }
+        }
+      }
+    },
+    "Set Amount": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquer la quantité"
           }
         }
       }
@@ -3531,22 +4671,62 @@
         }
       }
     },
-    "Settings": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglages"
-          }
-        }
-      }
-    },
     "Sex": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sexe"
+          }
+        }
+      }
+    },
+    "Show Recipes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir les recettes"
+          }
+        }
+      }
+    },
+    "Show habits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les habitudes"
+          }
+        }
+      }
+    },
+    "Show streaks": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les séries"
+          }
+        }
+      }
+    },
+    "Shows on food screens how long a walk, a ride or a run takes to use a similar amount of energy.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique sur les fiches d’aliments combien de temps de marche, de vélo ou de course utilise une énergie similaire."
+          }
+        }
+      }
+    },
+    "Shows your habits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche vos habitudes"
           }
         }
       }
@@ -3567,6 +4747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ignoré si vous avez déjà noté votre poids ce jour-là."
+          }
+        }
+      }
+    },
+    "Sleep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommeil"
           }
         }
       }
@@ -3661,6 +4851,26 @@
         }
       }
     },
+    "Steps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas"
+          }
+        }
+      }
+    },
+    "Stretch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étirements"
+          }
+        }
+      }
+    },
     "Surplus": {
       "localizations": {
         "fr": {
@@ -3697,6 +4907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prendre une photo"
+          }
+        }
+      }
+    },
+    "Tap a food to leave it out this time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez un aliment pour ne pas l’ajouter cette fois."
           }
         }
       }
@@ -3751,12 +4971,12 @@
         }
       }
     },
-    "The backup from %@ replaces everything now in Nuvia. It contains:\nDiary entries: %lld\nFoods: %lld\nRecipes: %lld\nWeights: %lld": {
+    "The backup from %@ replaces everything now in Nuvia. It contains:\nDiary entries: %lld\nFoods: %lld\nRecipes: %lld\nMeals: %lld\nHabits: %lld\nWeights: %lld": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La sauvegarde du %@ remplace tout le contenu actuel de Nuvia. Elle contient :\nEntrées du journal : %lld\nAliments : %lld\nRecettes : %lld\nPesées : %lld"
+            "value": "La sauvegarde du %@ remplace tout ce qui se trouve dans Nuvia. Elle contient :\nEntrées du journal : %lld\nAliments : %lld\nRecettes : %lld\nRepas : %lld\nHabitudes : %lld\nPoids : %lld"
           }
         }
       }
@@ -3851,6 +5071,16 @@
         }
       }
     },
+    "This day has not started yet. Choose today or an earlier day.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jour n’a pas encore commencé. Choisissez aujourd’hui ou un jour précédent."
+          }
+        }
+      }
+    },
     "This file is not a Nuvia backup.": {
       "localizations": {
         "fr": {
@@ -3861,22 +5091,22 @@
         }
       }
     },
-    "This pace leads to about %@ kcal a day.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce rythme donne environ %@ kcal par jour."
-          }
-        }
-      }
-    },
     "This photo could not be read.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Cette photo n’a pas pu être lue."
+          }
+        }
+      }
+    },
+    "This searches only your own meals, recipes and foods. Use the Add button to search all foods.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette recherche porte sur vos repas, recettes et aliments. Utilisez le bouton Ajouter pour chercher parmi tous les aliments."
           }
         }
       }
@@ -3961,12 +5191,12 @@
         }
       }
     },
-    "Track water on Today": {
+    "Track water in the diary": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suivre l’eau dans Aujourd’hui"
+            "value": "Suivre l’eau dans le journal"
           }
         }
       }
@@ -3977,6 +5207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
           }
         }
       }
@@ -4121,6 +5361,36 @@
         }
       }
     },
+    "Uses your protein goal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise votre objectif de protéines"
+          }
+        }
+      }
+    },
+    "Uses your water goal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise votre objectif d’eau"
+          }
+        }
+      }
+    },
+    "Usually for": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habituellement pour"
+          }
+        }
+      }
+    },
     "Values for": {
       "localizations": {
         "fr": {
@@ -4161,6 +5431,26 @@
         }
       }
     },
+    "Walk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche"
+          }
+        }
+      }
+    },
+    "Walking, 5 km/h": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche, 5 km/h"
+          }
+        }
+      }
+    },
     "Water": {
       "localizations": {
         "fr": {
@@ -4171,12 +5461,32 @@
         }
       }
     },
+    "Water and habits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau et habitudes"
+          }
+        }
+      }
+    },
     "Water goal": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Objectif d’eau"
+          }
+        }
+      }
+    },
+    "Water, steps, sleep or anything you want to do daily": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau, pas, sommeil ou tout ce que vous voulez faire chaque jour"
           }
         }
       }
@@ -4241,6 +5551,16 @@
         }
       }
     },
+    "Weight and BMI": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poids et IMC"
+          }
+        }
+      }
+    },
     "Weight history": {
       "localizations": {
         "fr": {
@@ -4281,6 +5601,16 @@
         }
       }
     },
+    "What these activities use in total at your weight. A rough comparison for interest only: food does not need to be earned or made up for.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que ces activités utilisent au total à votre poids. Une comparaison approximative, à titre informatif : un aliment n’a pas à être mérité ni compensé."
+          }
+        }
+      }
+    },
     "What your body uses at complete rest": {
       "localizations": {
         "fr": {
@@ -4301,6 +5631,16 @@
         }
       }
     },
+    "Whole recipe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recette entière"
+          }
+        }
+      }
+    },
     "With about four weeks of complete diary days and regular weigh-ins, Nuvia compares what you ate with how your weight moved. If the estimate is clearly off, it suggests a small correction. Nothing changes without your approval.": {
       "localizations": {
         "fr": {
@@ -4317,6 +5657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avec votre activité ; maintient votre poids"
+          }
+        }
+      }
+    },
+    "Within the safety limits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans les limites de sécurité"
           }
         }
       }
@@ -4511,12 +5861,42 @@
         }
       }
     },
+    "Your goal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre objectif"
+          }
+        }
+      }
+    },
+    "Your goal and a safe pace": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre objectif et un rythme sûr"
+          }
+        }
+      }
+    },
     "Your intake appears here as soon as you log a meal.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre apport apparaît ici dès que vous notez un repas."
+          }
+        }
+      }
+    },
+    "Your meals": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos repas"
           }
         }
       }
@@ -4621,6 +6001,36 @@
         }
       }
     },
+    "about %@ a week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "environ %@ par semaine"
+          }
+        }
+      }
+    },
+    "about %lld min": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "environ %lld min"
+          }
+        }
+      }
+    },
+    "below %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moins de %@"
+          }
+        }
+      }
+    },
     "day streak": {
       "localizations": {
         "fr": {
@@ -4637,6 +6047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "jours notés"
+          }
+        }
+      }
+    },
+    "e.g. min": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "p. ex. min"
           }
         }
       }
@@ -4711,12 +6131,32 @@
         }
       }
     },
-    "of %@ kcal": {
+    "pages": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "sur %@ kcal"
+            "value": "pages"
+          }
+        }
+      }
+    },
+    "per serving": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par portion"
+          }
+        }
+      }
+    },
+    "steps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas"
           }
         }
       }
