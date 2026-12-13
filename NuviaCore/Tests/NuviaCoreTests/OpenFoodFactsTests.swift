@@ -73,10 +73,8 @@ import Testing
     @Test func limitsRequests() {
         var limiter = RateLimiter(limit: 2)
         let start = Date(timeIntervalSince1970: 0)
-        #expect(limiter.allow(at: start))
-        #expect(limiter.allow(at: start + 10))
-        #expect(!limiter.allow(at: start + 59))
-        #expect(limiter.allow(at: start + 60))
-        #expect(!limiter.allow(at: start + 61))
+        var answers: [Bool] = []
+        for second in [0.0, 10, 59, 60, 61] { answers.append(limiter.allow(at: start + second)) }
+        #expect(answers == [true, true, false, true, false])
     }
 }

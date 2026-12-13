@@ -50,10 +50,11 @@ actor ProductService {
         if let cached, Date.now.timeIntervalSince(cached.fetchedAt) < Self.freshFor { return cached.product }
         do {
             guard productLimiter.allow() else { throw Failure.busy }
-            let data = try await fetch(OpenFoodFacts.productRequest(barcode: barcode), allowsNotFound: true)
-            guard let product = try? OpenFoodFacts.product(from: data) else { return nil }
-            store([product])
-            return product
+            guard let data = try await fetch(OpenFoodFacts.productRequest(barcode: barcode)) else { return nil }
+            let found: Product?
+            do { found = try OpenFoodFacts.product(from: data) } catch { throw Failure.unavailable }
+            if let found { store(found) }
+            return found
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -66,8 +67,9 @@ actor ProductService {
         let key = text.lowercased()
         if let known = searches[key] { return known }
         guard searchLimiter.allow() else { throw Failure.busy }
-        let data = try await fetch(OpenFoodFacts.searchRequest(text), allowsNotFound: false)
-        guard let results = try? OpenFoodFacts.searchResults(from: data) else { throw Failure.unavailable }
+        guard let data = try await fetch(OpenFoodFacts.searchRequest(text)),
+            let results = try? OpenFoodFacts.searchResults(from: data)
+        else { throw Failure.unavailable }
         searches[key] = results
         return results
     }
@@ -79,13 +81,17 @@ actor ProductService {
         URLCache.shared.removeAllCachedResponses()
     }
 
-    private func fetch(_ request: URLRequest, allowsNotFound: Bool) async throws -> Data {
+    /// The response body, or nil when the server answers "not found".
+    private func fetch(_ request: URLRequest) async throws -> Data? {
         do {
             let (data, response) = try await session.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            if status == 429 { throw Failure.busy }
-            guard status == 200 || (allowsNotFound && status == 404) else { throw Failure.unavailable }
-            return data
+            switch status {
+            case 200: return data
+            case 404: return nil
+            case 429: throw Failure.busy
+            default: throw Failure.unavailable
+            }
         } catch let error as URLError {
             switch error.code {
             case .cancelled: throw CancellationError()
@@ -103,9 +109,9 @@ actor ProductService {
         return loaded
     }
 
-    private func store(_ products: [Product]) {
+    private func store(_ product: Product) {
         var all = loadCache()
-        for product in products { all[product.barcode] = Cached(product: product, fetchedAt: .now) }
+        all[product.barcode] = Cached(product: product, fetchedAt: .now)
         if all.count > Self.maxCached {
             let keep = all.sorted { $0.value.fetchedAt > $1.value.fetchedAt }.prefix(Self.maxCached)
             all = Dictionary(uniqueKeysWithValues: keep.map { ($0.key, $0.value) })
