@@ -1,0 +1,113 @@
+# id	USDA FDC id	category	name	aliases (; separated)	servings (label=grams; ...)
+flour	169761	grain	Wheat flour	un;buğday unu;all-purpose flour	tbsp=8;cup=125
+whole-wheat-flour	168893	grain	Whole wheat flour	tam buğday unu	tbsp=8;cup=120
+semolina	168933	grain	Semolina, dry	irmik	tbsp=11;cup=167
+bulgur	170688	grain	Bulgur, dry	bulgur wheat	tbsp=10;cup=140
+bulgur-cooked	170287	grain	Bulgur, cooked plain	haşlanmış bulgur	cup=182
+rice	169760	grain	White rice, dry	pirinç;baldo;osmancık	tbsp=13;cup=195
+rice-cooked	168930	grain	White rice, cooked plain	haşlanmış pirinç	cup=186
+pasta	168927	grain	Pasta, dry	makarna;erişte;şehriye;orzo;spaghetti;noodles	plate=80
+pasta-cooked	168928	grain	Pasta, cooked plain	haşlanmış makarna;spaghetti	plate=220
+oats	172989	grain	Rolled oats, dry	yulaf ezmesi;oatmeal;porridge	tbsp=8;cup=80
+cornstarch	169698	grain	Starch	nişasta;corn starch;cornflour	tbsp=8
+breadcrumbs	174928	grain	Breadcrumbs, dry	galeta unu	tbsp=7
+bread-white	174924	bread	White bread	beyaz ekmek;ekmek;toast	slice=28
+bread-crusty	172675	bread	Crusty white bread	somun ekmek;ekmek;french bread;baguette	slice=35;quarter loaf=65
+bread-whole-wheat	172688	bread	Whole wheat bread	tam buğday ekmeği;kepekli ekmek	slice=32
+pita	174915	bread	Pita bread	pide ekmeği;gobit;lavaş	piece=60
+phyllo	172791	bread	Phyllo dough	yufka;filo	sheet=19
+red-lentils	174284	legume	Red lentils, dry	kırmızı mercimek	tbsp=12;cup=192
+green-lentils	172420	legume	Green lentils, dry	yeşil mercimek	tbsp=12;cup=192
+lentils-cooked	172421	legume	Lentils, cooked plain	haşlanmış mercimek	cup=198
+white-beans	175202	legume	White beans, dry	kuru fasulye;haricot	cup=202
+chickpeas	173756	legume	Chickpeas, dry	nohut;garbanzo	cup=200
+chickpeas-cooked	173757	legume	Chickpeas, cooked plain	haşlanmış nohut;garbanzo	cup=164
+kidney-beans-cooked	173740	legume	Kidney beans, cooked plain	barbunya;haşlanmış fasulye	cup=177
+olive-oil	171413	fat	Olive oil	zeytinyağı	tsp=4.5;tbsp=13.5
+sunflower-oil	171025	fat	Sunflower oil	ayçiçek yağı;vegetable oil;sıvı yağ	tsp=4.5;tbsp=13.6
+butter	173430	fat	Butter	tereyağı;tereyagi	tsp=5;tbsp=14
+mayonnaise	171009	fat	Mayonnaise	mayonez	tbsp=14
+onion	170000	vegetable	Onion	soğan	medium=110
+garlic	169230	vegetable	Garlic	sarımsak	clove=3
+tomato	170457	vegetable	Tomato	domates	medium=123
+tomato-paste	170459	vegetable	Tomato paste	domates salçası;salça;biber salçası	tbsp=16
+green-pepper	170427	vegetable	Green pepper	yeşil biber;sivri biber;çarliston	medium=119
+red-pepper	170108	vegetable	Red pepper	kırmızı biber;kapya	medium=119
+eggplant	169228	vegetable	Eggplant	patlıcan;aubergine	medium=300
+zucchini	169291	vegetable	Zucchini	kabak;courgette	medium=196
+spinach	168462	vegetable	Spinach	ıspanak	cup=30
+leek	169246	vegetable	Leek	pırasa	medium=89
+cabbage	169975	vegetable	White cabbage	beyaz lahana;kapuska	cup=89
+grape-leaves	169393	vegetable	Vine leaves in brine	asma yaprağı;yaprak;grape leaves	leaf=4
+green-beans	169961	vegetable	Green beans	taze fasulye	cup=100
+okra	169260	vegetable	Okra	bamya	cup=100
+peas	170419	vegetable	Green peas	bezelye	cup=145
+carrot	170393	vegetable	Carrot	havuç	medium=61
+potato	170026	vegetable	Potato, raw	patates	medium=213
+potato-boiled	170438	vegetable	Potato, boiled	haşlanmış patates	medium=136
+cucumber	168409	vegetable	Cucumber	salatalık;hıyar	medium=200
+lettuce	169247	vegetable	Romaine lettuce	marul;salad	cup=47
+mushroom	169251	vegetable	Mushrooms	mantar	cup=70
+broccoli	170379	vegetable	Broccoli	brokoli	cup=91
+cauliflower	169986	vegetable	Cauliflower	karnabahar	cup=107
+parsley	170416	vegetable	Parsley	maydanoz	tbsp=4
+dill	172233	vegetable	Dill	dereotu	tbsp=2
+dried-mint	172239	vegetable	Mint, dried	nane;kuru nane	tsp=0.5
+black-olives	169094	vegetable	Black olives	siyah zeytin	piece=3.2
+green-olives	169096	vegetable	Green olives	yeşil zeytin	piece=3
+apple	171688	fruit	Apple	elma	medium=182
+banana	173944	fruit	Banana	muz	medium=118
+orange	169097	fruit	Orange	portakal	medium=131
+mandarin	169105	fruit	Mandarin	mandalina;tangerine	medium=88
+pear	169118	fruit	Pear	armut	medium=178
+peach	169928	fruit	Peach	şeftali	medium=150
+grapes	174683	fruit	Grapes	üzüm	cup=151
+strawberry	167762	fruit	Strawberries	çilek	cup=144
+cherry	171719	fruit	Cherries	kiraz	cup=138
+watermelon	167765	fruit	Watermelon	karpuz	slice=280
+pomegranate	169134	fruit	Pomegranate seeds	nar	cup=174
+kiwi	168153	fruit	Kiwi	kivi	piece=69
+avocado	171705	fruit	Avocado	avokado	half=100
+lemon-juice	167747	fruit	Lemon juice	limon suyu	tbsp=15
+raisins	168164	fruit	Raisins	kuru üzüm	tbsp=9
+currants	171724	fruit	Currants, dried	kuş üzümü	tbsp=9
+dried-figs	174665	fruit	Figs, dried	kuru incir	piece=8
+dried-apricots	173941	fruit	Apricots, dried	kuru kayısı	piece=7
+dates	168191	fruit	Dates	hurma	piece=24
+milk	171265	dairy	Whole milk	süt;tam yağlı süt	cup=244
+milk-2	171267	dairy	Semi-skimmed milk	yarım yağlı süt;2% milk	cup=244
+yogurt	171284	dairy	Yogurt, whole milk	yoğurt;yogurt	bowl=200;tbsp=15
+strained-yogurt	171304	dairy	Strained yogurt, whole milk	süzme yoğurt;greek yogurt	bowl=200;tbsp=18
+white-cheese	173420	dairy	White cheese (as feta)	beyaz peynir;feta	slice=30
+kasar	171241	dairy	Kaşar (as gouda)	kaşar peyniri;gouda;yellow cheese	slice=25
+mozzarella	170846	dairy	Mozzarella, low moisture	mozarella;künefe peyniri	slice=28
+cream-cheese	173418	dairy	Cream cheese	krem peynir;labne	tbsp=14.5
+cream	170859	dairy	Whipping cream	krema;kaymak	tbsp=15
+egg	171287	protein	Egg	yumurta	medium=44;large=50
+beef-mince	174036	protein	Minced beef 20% fat, raw	dana kıyma;kıyma;ground beef	portion=125
+beef-mince-lean	174030	protein	Minced beef 10% fat, raw	yağsız kıyma;lean ground beef	portion=125
+beef-cubes	170810	protein	Beef cubes, raw	kuşbaşı;dana kuşbaşı;stewing beef	portion=125
+lamb-mince	174370	protein	Minced lamb, raw	kuzu kıyma;ground lamb	portion=125
+lamb-leg	174313	protein	Lamb leg, lean, raw	kuzu but;kuzu kuşbaşı	portion=125
+chicken-breast	171077	protein	Chicken breast, raw	tavuk göğsü;tavuk	portion=150
+chicken-thigh	173627	protein	Chicken thigh without skin, raw	tavuk but	portion=125
+egg-boiled	173424	protein	Egg, boiled	haşlanmış yumurta	medium=44;large=50
+egg-fried	173423	protein	Egg, fried	sahanda yumurta	piece=46
+beef-mince-cooked	171798	protein	Minced beef patty, cooked	burger;hamburger köftesi	patty=85
+chicken-breast-cooked	171477	protein	Chicken breast, cooked	ızgara tavuk göğsü;tavuk;grilled chicken	portion=120
+salmon-cooked	175168	protein	Salmon, cooked	ızgara somon	fillet=110
+salmon	175167	protein	Salmon, raw	somon	fillet=125
+sea-bass	175142	protein	Sea bass, raw	levrek;fish;balık	fillet=125
+tuna	173709	protein	Tuna in water, drained	ton balığı	can=112
+walnut	170187	nut	Walnuts	ceviz	handful=30
+pistachio	170184	nut	Pistachios	antep fıstığı;fıstık	handful=30
+hazelnut	170581	nut	Hazelnuts	fındık	handful=30
+almond	170567	nut	Almonds	badem	handful=30
+pine-nuts	170591	nut	Pine nuts	dolmalık fıstık;çam fıstığı	tbsp=9
+tahini	170189	nut	Tahini	tahin	tbsp=15
+peanut-butter	174266	nut	Peanut butter	fıstık ezmesi	tbsp=16
+sesame	170150	nut	Sesame seeds	susam	tbsp=9
+sugar	169655	sweet	Sugar	şeker;toz şeker	tsp=4;tbsp=12.5
+honey	169640	sweet	Honey	bal	tbsp=21
+jam	169641	sweet	Jam	reçel	tbsp=20
+milk-chocolate	167587	sweet	Milk chocolate	sütlü çikolata;çikolata	square=7

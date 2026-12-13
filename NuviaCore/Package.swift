@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "NuviaCore", targets: ["NuviaCore"])
     ],
     targets: [
-        .target(name: "NuviaCore"),
+        .target(name: "NuviaCore", resources: [.process("Resources")]),
         .testTarget(name: "NuviaCoreTests", dependencies: ["NuviaCore"]),
     ]
 )

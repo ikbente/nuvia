@@ -4,6 +4,8 @@ import Foundation
 public struct FoodItem: Identifiable, Hashable, Sendable {
     public enum Source: String, Hashable, Sendable {
         case builtIn, custom, recipe, product
+        /// A one-off diary entry offered again; it has no record of its own.
+        case logged
     }
 
     /// Stable key such as `builtin:mercimek-corbasi` or `custom:<uuid>`.
@@ -88,7 +90,7 @@ public struct EntryDraft: Hashable, Sendable {
             portion = Portion(quantity: lastQuantity, unit: unit)
         }
         self.init(
-            name: item.name, foodKey: item.id, basis: item.basis, facts: item.facts,
+            name: item.name, foodKey: item.source == .logged ? nil : item.id, basis: item.basis, facts: item.facts,
             servings: item.servings, portion: portion, meal: meal, day: day, time: time)
     }
 
