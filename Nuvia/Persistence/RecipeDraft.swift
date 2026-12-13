@@ -90,7 +90,7 @@ extension Recipe {
         RecipeNutrition(ingredients: ingredients.map(\.facts), servings: servings, totalWeight: totalWeight)
             .item(
                 id: key, name: name,
-                detail: String.app("Recipe, \(servings.upToTwoDecimals) servings"))
+                detail: String.app("Recipe for \(servings.upToTwoDecimals)"))
     }
 }
 

@@ -101,7 +101,7 @@ struct BarcodeScannerView: View {
             ContentUnavailableView {
                 Label("Product not found", systemImage: "barcode")
             } description: {
-                Text("Open Food Facts has no entry for \(barcode). Enter it once and Nuvia will recognise it next time.")
+                Text("Open Food Facts has no entry for \(barcode). Enter it once and Nuvia will recognize it next time.")
             } actions: {
                 Button("Enter Manually") { onResult(.product(Product(unknownBarcode: barcode))) }
                     .fontWeight(.semibold)

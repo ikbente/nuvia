@@ -64,7 +64,7 @@ struct FoodDetailView: View {
                 .padding(.vertical, 6)
                 Picker("Amount", selection: $unit) {
                     ForEach(item.units) { unit in
-                        Text(unit == .gram || unit == .milliliter ? "100 \(unit.label)" : unit.menuTitle(basis: item.basis))
+                        Text(unit == .gram || unit == .milliliter ? "100 \(unit.title)" : unit.menuTitle(basis: item.basis))
                             .tag(unit)
                     }
                 }
@@ -123,7 +123,7 @@ struct FoodDetailView: View {
             } header: {
                 Text("Estimated from this recipe")
             } footer: {
-                Text("Recipes differ between homes and restaurants, especially in oil, butter and meat, so treat these values as estimates. Ingredient values come from USDA FoodData Central and the Ciqual table; the finished weight is an assumption. Carbs exclude fibre.")
+                Text("Recipes differ between homes and restaurants, especially in oil, butter and meat, so treat these values as estimates. Ingredient values come from USDA FoodData Central and the Ciqual table; the finished weight is an assumption. Carbs exclude fiber.")
             }
         } else {
             Section("Source") {
@@ -132,7 +132,7 @@ struct FoodDetailView: View {
                     if builtIn.isEstimate {
                         Text("An average for this kind of dish, so treat it as an estimate.")
                     }
-                    Text("Carbs exclude fibre, as on European labels.")
+                    Text("Carbs exclude fiber, as on European labels.")
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)

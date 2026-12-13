@@ -58,7 +58,7 @@ struct SettingsView: View {
                     Toggle("Track water on Today", isOn: $showsWater.animation())
                     if showsWater {
                         Stepper(value: $waterGoal, in: 500...5_000, step: 250) {
-                            LabeledContent("Water goal") { Text("\((waterGoal / 1_000).upToTwoDecimals) l") }
+                            LabeledContent("Water goal") { Text("\((waterGoal / 1_000).upToTwoDecimals) L") }
                         }
                     }
                 }

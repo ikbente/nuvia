@@ -92,10 +92,15 @@ extension NutritionBasis {
 }
 
 extension PortionUnit {
+    /// The label in the shown language. Labels the user typed are not in the table and stay as they are.
+    var title: String {
+        String(localized: String.LocalizationValue(label), table: "Servings", bundle: L10n.bundle, locale: L10n.locale)
+    }
+
     /// "bowl (250 g)", or just "g".
     func menuTitle(basis: NutritionBasis) -> String {
-        guard !isMeasure, let measure = basis.measure else { return label }
-        return "\(label) (\(amount.upToOneDecimal) \(measure))"
+        guard !isMeasure, let measure = basis.measure else { return title }
+        return "\(title) (\(amount.upToOneDecimal) \(measure))"
     }
 }
 
@@ -103,7 +108,7 @@ extension Portion {
     /// "250 g" or "1.5 × bowl".
     var text: String {
         unit.isMeasure
-            ? "\(quantity.upToTwoDecimals) \(unit.label)"
-            : "\(quantity.upToTwoDecimals) × \(unit.label)"
+            ? "\(quantity.upToTwoDecimals) \(unit.title)"
+            : "\(quantity.upToTwoDecimals) × \(unit.title)"
     }
 }

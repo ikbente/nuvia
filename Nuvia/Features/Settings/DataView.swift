@@ -87,7 +87,7 @@ struct DataView: View {
             Button("Replace", role: .destructive) { restore(backup) }
             Button("Cancel", role: .cancel) {}
         } message: { backup in
-            Text("The backup from \(backup.exportedAt, format: .dateTime.day().month().year()) has \(backup.entries.count) diary entries, \(backup.foods.count) foods, \(backup.recipes.count) recipes and \(backup.weights.count) weights. It replaces everything now in Nuvia.")
+            Text("The backup from \(backup.exportedAt, format: .dateTime.day().month().year()) replaces everything now in Nuvia. It contains:\nDiary entries: \(backup.entries.count)\nFoods: \(backup.foods.count)\nRecipes: \(backup.recipes.count)\nWeights: \(backup.weights.count)")
         }
         .alert("Delete all data?", isPresented: $confirmsDelete) {
             Button("Continue", role: .destructive) { confirmsDeleteAgain = true }

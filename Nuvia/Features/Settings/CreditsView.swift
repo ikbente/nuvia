@@ -18,11 +18,11 @@ struct CreditsView: View {
                     "USDA FoodData Central", "SR Legacy, April 2018. Public domain.",
                     "https://fdc.nal.usda.gov")
                 source(
-                    "ANSES-Ciqual", "French food composition table 2020. Licence CC BY 4.0. Values rounded.",
+                    "ANSES-Ciqual", "French food composition table 2020. License CC BY 4.0. Values rounded.",
                     "https://ciqual.anses.fr")
                 source(
                     "Open Food Facts",
-                    "Packaged products, selection of \(ProductLibrary.exportedOn). Database licence ODbL 1.0, pictures CC BY-SA.",
+                    "Packaged products, selection of \(ProductLibrary.exportedOn). Database license ODbL 1.0, pictures CC BY-SA.",
                     "https://world.openfoodfacts.org")
             }
             Section {
@@ -37,7 +37,7 @@ struct CreditsView: View {
                                 .lineLimit(2)
                             HStack(spacing: 16) {
                                 link("Source", photo.credit.source)
-                                if let license = photo.credit.licenseURL { link("Licence", license) }
+                                if let license = photo.credit.licenseURL { link("License", license) }
                             }
                             .font(.footnote)
                         }
@@ -46,7 +46,7 @@ struct CreditsView: View {
             } header: {
                 Text("Photographs")
             } footer: {
-                Text("From Wikimedia Commons, cropped and reduced in size. The resized versions are available under the same licences.")
+                Text("From Wikimedia Commons, cropped and reduced in size. The resized versions are available under the same licenses.")
             }
         }
         .scrollContentBackground(.hidden)

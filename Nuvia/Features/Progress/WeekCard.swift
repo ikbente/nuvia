@@ -35,7 +35,7 @@ struct WeekCard: View {
                     figure(Text("\(summary.loggedDays) of \(WeeklySummary.days)"), Text("days logged"))
                     figure(
                         Text(verbatim: summary.streak >= Self.reach ? "\(Self.reach)+" : "\(summary.streak)"),
-                        Text("days in a row"))
+                        Text("day streak"))
                 }
                 if !summary.insights.isEmpty {
                     Divider()
@@ -54,7 +54,7 @@ struct WeekCard: View {
     private func caption(_ average: NutritionFacts, _ goals: DailyGoals?) -> Text {
         guard let goals else { return Text("a day on average") }
         let difference = average.calories - goals.calories
-        return abs(difference) < 50 ? Text("a day, on target") : Text("a day, \(difference.signedWholeNumber) to target")
+        return abs(difference) < 50 ? Text("a day, on target") : Text("a day, \(difference.signedWholeNumber) vs target")
     }
 
     private func figure(_ value: Text, _ caption: Text) -> some View {

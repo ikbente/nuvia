@@ -31,7 +31,7 @@ struct WaterRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Water")
                     .font(.body.weight(.medium))
-                Text("\((amount / 1_000).upToTwoDecimals) of \((goal / 1_000).upToTwoDecimals) l")
+                Text("\((amount / 1_000).upToTwoDecimals) of \((goal / 1_000).upToTwoDecimals) L")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()

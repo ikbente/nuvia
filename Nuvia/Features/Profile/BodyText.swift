@@ -101,7 +101,7 @@ extension HeightUnit {
         case .centimeters: return "\(centimeters.wholeNumber) cm"
         case .feet:
             let parts = Self.feetAndInches(centimeters)
-            return "\(parts.feet) ft \(parts.inches) in"
+            return String.app("\(parts.feet) ft \(parts.inches) in")
         }
     }
 
