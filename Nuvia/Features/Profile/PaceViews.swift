@@ -81,7 +81,7 @@ struct ZoneBadge: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: zone.symbol).foregroundStyle(zone.color).accessibilityHidden(true)
-            Text(zone.title).foregroundStyle(.primary)
+            Text(zone.title).foregroundStyle(Color.primary)
         }
         .font(.footnote.weight(.semibold))
         .padding(.horizontal, 10)
@@ -140,15 +140,17 @@ struct PaceNotice: View {
 /// How long the change takes at a steady pace.
 struct DurationLabel: View {
     let duration: GoalDuration
+    /// Leading where the value stands below its label.
+    var alignment = HorizontalAlignment.trailing
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 2) {
+        VStack(alignment: alignment, spacing: 2) {
             Text(duration.weeksText)
             if let months = duration.monthsText {
                 Text(months).font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .multilineTextAlignment(.trailing)
+        .multilineTextAlignment(alignment == .trailing ? .trailing : .leading)
         .accessibilityElement(children: .combine)
     }
 }

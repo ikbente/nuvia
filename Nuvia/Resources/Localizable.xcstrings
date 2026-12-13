@@ -301,6 +301,16 @@
         }
       }
     },
+    "%@, too low for you": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, trop bas pour vous"
+          }
+        }
+      }
+    },
     "%@–%@": {
       "localizations": {
         "fr": {

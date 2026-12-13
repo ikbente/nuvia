@@ -121,7 +121,8 @@ private struct StartPage: View {
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 6)
             }
-            .background(Color.page.opacity(0.9))
+            .padding(.top, 8)
+            .background(Color.page)
         }
         .fileImporter(isPresented: $showsImporter, allowedContentTypes: [.json]) { result in
             read { try BackupFile.read(result.get()) }

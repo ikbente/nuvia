@@ -59,7 +59,7 @@ struct WeightDetailView: View {
     private func chosenPace(_ profile: BodyProfile, current: Double, target: Double) -> some View {
         if let duration = GoalDuration(from: current, to: target, weeklyRate: profile.weeklyRate) {
             LabeledContent {
-                DurationLabel(duration: duration)
+                DurationLabel(duration: duration, alignment: .leading)
             } label: {
                 Text("At your chosen pace")
                 Text("\(unit.rateText(profile.weeklyRate)) a week, an estimate")

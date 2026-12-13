@@ -46,6 +46,7 @@ private struct QuestionPage<Content: View>: View {
                 PrimaryButton(title: "Continue", action: next).disabled(!isAnswered)
             }
             .padding(.top, 8)
+            .background(Color.page)
         }
         .onAppear { titleIsFocused = true }
     }
@@ -408,7 +409,7 @@ struct PaceQuestion: View {
     private func option(_ rate: Double) -> some View {
         let plan = plan(at: rate)
         return ChoiceCard(
-            title: Text("\(unit.rateText(rate)) a week"), detail: plan.map { Text($0.resultText) },
+            title: Text("\(unit.rateText(rate)) a week"), detail: plan.map(detail),
             isSelected: !draft.usesCustomPace && draft.weeklyRate == rate
         ) {
             draft.usesCustomPace = false
@@ -416,6 +417,11 @@ struct PaceQuestion: View {
         } extra: {
             if let zone = plan?.zone { ZoneBadge(zone: zone) }
         }
+    }
+
+    /// Says in the list already when a pace means eating too little for this person.
+    private func detail(_ plan: EnergyPlan) -> Text {
+        plan.alternative == nil ? Text(plan.resultText) : Text("\(plan.resultText), too low for you")
     }
 
     private var custom: some View {
@@ -479,7 +485,7 @@ struct ResultPage: View {
                     }
                     PrimaryButton(title: "Use \(plan.recommendedCalories.wholeNumber) kcal a Day") { finish(true) }
                 }
-                .background(Color.page.opacity(0.9))
+                .background(Color.page)
             }
         }
     }
