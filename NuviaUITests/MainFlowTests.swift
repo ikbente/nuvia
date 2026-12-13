@@ -98,8 +98,11 @@ final class MainFlowTests: XCTestCase {
         let carrot = button(containing: "Carrot")
         assertExists(carrot)
         carrot.tap()
-        app.buttons["Save"].firstMatch.tap()
-        app.buttons["Done"].firstMatch.tap()
+        app.navigationBars["Ingredient"].buttons["Save"].tap()
+        let done = app.navigationBars["Add Ingredients"].buttons["Done"]
+        assertExists(done)
+        done.tap()
+        scroll(to: button(containing: "Carrot"))
         assertExists(button(containing: "Carrot"), "The ingredient was added")
         app.navigationBars["New Recipe"].buttons["Save"].tap()
         XCTAssertTrue(name.waitForNonExistence(timeout: 8))

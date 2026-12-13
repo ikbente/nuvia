@@ -9,6 +9,10 @@ on:
         type: choice
         options: [compile, test, ipa]
         default: compile
+      only:
+        description: "test mode: run one test target or class, e.g. NuviaUITests/MainFlowTests (skips screenshots)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -52,15 +56,26 @@ jobs:
 
       - name: Test
         if: inputs.mode == 'test'
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           set -o pipefail
           xcodebuild test -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
+            ${ONLY:+-only-testing:"$ONLY"} \
             -parallel-testing-enabled NO | xcbeautify
 
+      - uses: actions/upload-artifact@v7
+        if: inputs.mode == 'test' && failure()
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/Tests.xcresult
+          retention-days: 3
+
       - name: Screenshots
-        if: inputs.mode == 'test' && !cancelled()
+        if: inputs.mode == 'test' && inputs.only == '' && !cancelled()
         run: tools/screenshots.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Nuvia.app" "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7
