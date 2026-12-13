@@ -409,7 +409,7 @@ struct PaceQuestion: View {
     private func option(_ rate: Double) -> some View {
         let plan = plan(at: rate)
         return ChoiceCard(
-            title: Text("\(unit.rateText(rate)) a week"), detail: plan.map(detail),
+            title: Text("\(unit.rateText(rate)) a week"), detail: plan.map { detail($0) },
             isSelected: !draft.usesCustomPace && draft.weeklyRate == rate
         ) {
             draft.usesCustomPace = false
