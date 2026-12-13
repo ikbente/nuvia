@@ -74,7 +74,6 @@ struct ProfileFlow: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query private var profiles: [Profile]
-    @Query private var goalRecords: [GoalRecord]
     @Query(sort: \WeightEntry.dayKey) private var weights: [WeightEntry]
 
     @State private var draft = ProfileDraft()
@@ -121,13 +120,9 @@ struct ProfileFlow: View {
         case .body: BodyStep(draft: $draft) { path.append(.activity) }
         case .activity: ActivityStep(draft: $draft) { path.append(.goal) }
         case .goal: GoalStep(draft: $draft) { path.append(.result) }
-        case .result:
-            if let profile = draft.profile {
-                ResultStep(
-                    plan: EnergyPlan(profile: profile, kilograms: draft.kilograms, today: .today()),
-                    current: goalRecords.goals(on: .today()),
-                    accept: { finish(profile, usesPlan: true) }, keep: { finish(profile, usesPlan: false) })
-            }
+        // Like the other steps it gets a binding: this closure is not run again when `draft` changes,
+        // so values read here would be those from before the first answer.
+        case .result: ResultStep(draft: $draft, finish: finish)
         }
     }
 
@@ -141,7 +136,8 @@ struct ProfileFlow: View {
         }
     }
 
-    private func finish(_ profile: BodyProfile, usesPlan: Bool) {
+    private func finish(_ draft: ProfileDraft, usesPlan: Bool) {
+        guard let profile = draft.profile else { return }
         do {
             if weights.last.map({ abs($0.kilograms - draft.kilograms) >= 0.05 }) ?? true {
                 try context.setWeight(kilograms: draft.kilograms, on: .today())
@@ -360,12 +356,18 @@ private struct GoalStep: View {
 }
 
 private struct ResultStep: View {
-    let plan: EnergyPlan
-    let current: DailyGoals?
-    let accept: () -> Void
-    let keep: () -> Void
+    @Binding var draft: ProfileDraft
+    let finish: (_ draft: ProfileDraft, _ usesPlan: Bool) -> Void
+
+    @Query private var goalRecords: [GoalRecord]
 
     var body: some View {
+        if let profile = draft.profile {
+            result(EnergyPlan(profile: profile, kilograms: draft.kilograms, today: .today()))
+        }
+    }
+
+    private func result(_ plan: EnergyPlan) -> some View {
         Form {
             PlanSections(plan: plan)
         }
@@ -374,12 +376,12 @@ private struct ResultStep: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 2) {
-                if let current, current.calories != plan.calories {
-                    Button(action: keep) { Text("Keep My Current \(current.calories.wholeNumber) kcal") }
+                if let current = goalRecords.goals(on: .today()), current.calories != plan.calories {
+                    Button { finish(draft, false) } label: { Text("Keep My Current \(current.calories.wholeNumber) kcal") }
                         .font(.subheadline.weight(.medium))
                         .padding(.vertical, 8)
                 }
-                PrimaryButton(title: "Use This Target", action: accept)
+                PrimaryButton(title: "Use This Target") { finish(draft, true) }
             }
             .background(Color.page.opacity(0.9))
         }
