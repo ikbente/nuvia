@@ -44,16 +44,27 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.ikbente.nuvia.tests
+  NuviaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [NuviaUITests]
+    dependencies:
+      - target: Nuvia
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikbente.nuvia.uitests
 schemes:
   Nuvia:
     build:
       targets:
         Nuvia: all
         NuviaTests: [test]
+        NuviaUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
-      targets: [NuviaTests]
+      targets: [NuviaTests, NuviaUITests]
     archive:
       config: Release

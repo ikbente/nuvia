@@ -1,7 +1,11 @@
-# Values accepted by the Debug-only "-screen" launch argument (see DebugLaunch.swift)
-today
-addFood
-weight
-scan
-product
-settings
+# <"-screen" launch argument, see DebugLaunch.swift> <variants: light dark large>
+today large
+diary large
+foods large
+progress large
+editor dark large
+recipe large
+online light
+product light
+weight dark
+scan light

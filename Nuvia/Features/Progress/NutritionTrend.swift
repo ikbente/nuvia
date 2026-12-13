@@ -193,7 +193,7 @@ extension View {
         case .year: (.month, 2, .dateTime.month(.abbreviated))
         }
         return chartXAxis {
-            AxisMarks(values: .stride(by: unit, count: count)) { _ in
+            AxisMarks(preset: range == .month ? .aligned : .automatic, values: .stride(by: unit, count: count)) { _ in
                 AxisValueLabel(format: format, centered: range == .week)
             }
         }

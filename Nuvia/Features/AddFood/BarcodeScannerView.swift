@@ -58,7 +58,7 @@ struct BarcodeScannerView: View {
             }
         }
         .task {
-            if cameraAccess == .notDetermined {
+            if cameraAccess == .notDetermined && DataScannerViewController.isSupported {
                 _ = await AVCaptureDevice.requestAccess(for: .video)
                 cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
             }

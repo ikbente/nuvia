@@ -97,7 +97,16 @@ struct AddFoodView: View {
         }
         .errorAlert($errorMessage)
         .sensoryFeedback(.success, trigger: justAdded)
-        .onAppear { searchIsActive = true }
+        .onAppear {
+            #if DEBUG
+            if let text = DebugLaunch.onlineQuery {
+                query = text
+                Task { startOnlineSearch() }
+                return
+            }
+            #endif
+            searchIsActive = true
+        }
     }
 
     // MARK: Lists

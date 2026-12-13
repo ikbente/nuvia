@@ -42,6 +42,14 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify --quieter
 
+      - name: Prepare simulator
+        if: inputs.mode == 'test'
+        run: |
+          xcrun simctl boot "iPhone 17" || true
+          xcrun simctl bootstatus "iPhone 17" -b >/dev/null
+          # Skip the first-use keyboard introduction, which covers the keys.
+          xcrun simctl spawn "iPhone 17" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+
       - name: Test
         if: inputs.mode == 'test'
         run: |
@@ -52,7 +60,7 @@ jobs:
             -parallel-testing-enabled NO | xcbeautify
 
       - name: Screenshots
-        if: inputs.mode == 'test'
+        if: inputs.mode == 'test' && !cancelled()
         run: tools/screenshots.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Nuvia.app" "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7

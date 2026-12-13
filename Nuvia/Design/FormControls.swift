@@ -102,6 +102,7 @@ struct PrimaryButton: View {
         }
         .buttonStyle(.glassProminent)
         .controlSize(.large)
+        .accessibilityIdentifier("primaryAction")
         .padding(.horizontal, Metrics.pagePadding)
         .padding(.bottom, 8)
     }

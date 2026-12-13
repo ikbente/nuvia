@@ -12,8 +12,12 @@ enum DebugLaunch {
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) }
 
+    /// Runs a real online search, to check the live service from the simulator.
+    static var onlineQuery: String? { screen == "online" ? "ayran" : nil }
+
     static var sheet: AnyView? {
         switch screen {
+        case "online": AnyView(AddFoodView(request: AddFoodRequest(day: .today(), meal: .snacks)))
         case "addFood": AnyView(AddFoodView(request: AddFoodRequest(day: .today())))
         case "editor":
             AnyView(

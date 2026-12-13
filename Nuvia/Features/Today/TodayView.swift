@@ -6,6 +6,7 @@ struct TodayView: View {
     @Query private var entries: [DiaryEntry]
     @Query private var goalRecords: [GoalRecord]
     @State private var addRequest: AddFoodRequest?
+    @State private var editsGoals = false
 
     private let day: DayKey
     private let openDiary: () -> Void
@@ -32,6 +33,15 @@ struct TodayView: View {
                         .monospacedDigit()
                         .padding(.top, -8)
                         .accessibilityHidden(true)
+                    if goalRecords.isEmpty {
+                        Button { editsGoals = true } label: {
+                            Text("\(Text("Set your own goals").fontWeight(.semibold).foregroundStyle(.tint)) to replace the general starting values.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, -8)
+                    }
                     MacroBars(facts: eaten, goals: goals)
                         .surface()
                     Button { addRequest = AddFoodRequest(day: day) } label: {
@@ -55,6 +65,16 @@ struct TodayView: View {
             .navigationSubtitle(Text(day.noon(), format: .dateTime.weekday(.wide).day().month(.wide)))
         }
         .sheet(item: $addRequest) { AddFoodView(request: $0) }
+        .sheet(isPresented: $editsGoals) {
+            NavigationStack {
+                GoalsView(goals: goals)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel", systemImage: "xmark") { editsGoals = false }.tint(.primary)
+                        }
+                    }
+            }
+        }
         .sensoryFeedback(.success, trigger: entries.count) { $1 > $0 }
     }
 
