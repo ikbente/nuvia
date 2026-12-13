@@ -3,6 +3,8 @@ import SwiftUI
 enum SettingsKey {
     static let appearance = "appearance"
     static let weightUnit = "weightUnit"
+    /// Seconds since 1970; 0 when no backup was made.
+    static let lastBackup = "lastBackup"
 }
 
 enum Appearance: String, CaseIterable, Identifiable {

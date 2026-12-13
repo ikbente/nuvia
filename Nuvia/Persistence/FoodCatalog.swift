@@ -35,6 +35,7 @@ final class FoodCatalog {
 struct CatalogSync: ViewModifier {
     let catalog: FoodCatalog
     @Query(sort: \Food.name) private var foods: [Food]
+    @Query(sort: \Recipe.name) private var recipes: [Recipe]
     @Query private var oneOffEntries: [DiaryEntry]
 
     init(catalog: FoodCatalog) {
@@ -46,7 +47,7 @@ struct CatalogSync: ViewModifier {
     }
 
     private var items: [FoodItem] {
-        let saved = foods.map(\.item)
+        let saved = recipes.map(\.item) + foods.map(\.item)
         var seen = Set(saved.map { $0.name.lowercased() })
         let logged = oneOffEntries.filter { seen.insert($0.name.lowercased()).inserted }.map(\.item)
         return saved + logged

@@ -81,11 +81,22 @@ extension DayKey {
 
     public var startOfMonth: DayKey { DayKey(rawValue: rawValue / 100 * 100 + 1) }
 
-    func periodStart(_ grouping: TrendRange.Grouping, firstWeekday: Int) -> DayKey {
+    public func periodStart(
+        _ grouping: TrendRange.Grouping, firstWeekday: Int = Calendar.current.firstWeekday
+    ) -> DayKey {
         switch grouping {
         case .day: self
         case .week: startOfWeek(firstWeekday: firstWeekday)
         case .month: startOfMonth
+        }
+    }
+
+    /// First day after the period that starts on this day.
+    public func periodEnd(_ grouping: TrendRange.Grouping) -> DayKey {
+        switch grouping {
+        case .day: adding(days: 1)
+        case .week: adding(days: 7)
+        case .month: startOfMonth.adding(days: 31).startOfMonth
         }
     }
 }

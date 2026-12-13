@@ -26,6 +26,10 @@ enum DebugLaunch {
                 })
         case "detail":
             AnyView(NavigationStack { FoodDetailView(item: FoodLibrary.food(id: "builtin:yaprak-sarma-etli")!.item) })
+        case "recipe":
+            AnyView(RecipeEditorView(draft: RecipeDraft(dish: FoodLibrary.food(id: "builtin:kuru-fasulye")!), recipe: nil))
+        case "data":
+            AnyView(NavigationStack { DataView() })
         case "foodForm":
             AnyView(FoodForm(mode: .copy(FoodLibrary.food(id: "builtin:menemen")!.item)))
         default: nil
@@ -55,6 +59,12 @@ enum DebugLaunch {
                 name: "Anne's börek", brand: "Homemade", basis: .per100g,
                 facts: .init(calories: 290, protein: 9, carbs: 28, fat: 15.5),
                 servings: [PortionUnit(label: "slice", amount: 140)]))
+
+        try context.save(RecipeDraft(dish: FoodLibrary.food(id: "builtin:mercimek-corbasi")!), to: nil)
+        for offset in stride(from: 80, through: 0, by: -4) {
+            let wobble = Double((offset * 7) % 5) * 0.15
+            try context.setWeight(kilograms: 80 + Double(offset) * 0.03 + wobble, on: today.adding(days: -offset))
+        }
 
         // Earlier days, so the diary and charts have something to show.
         for offset in 1...45 where offset % 9 != 0 {

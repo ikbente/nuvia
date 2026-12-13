@@ -37,7 +37,7 @@ struct EntryEditorView: View {
     var body: some View {
         Form {
             summary
-            amount
+            AmountSection(draft: $draft)
             when
             nutrition
             if isManual && !isEditing {
@@ -87,43 +87,20 @@ struct EntryEditorView: View {
                         .focused($nameIsFocused)
                         .submitLabel(.done)
                 } else {
-                    Text(draft.name)
-                        .font(.title2.weight(.semibold))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(draft.name)
+                            .font(.title2.weight(.semibold))
+                        if let key = draft.foodKey, FoodLibrary.food(id: key)?.kind == .dish {
+                            Text("Estimate based on a typical recipe")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 FactsSummary(facts: draft.total)
             }
             .padding(.vertical, 4)
         }
-    }
-
-    private var amount: some View {
-        Section("Amount") {
-            HStack(spacing: 12) {
-                stepButton("Less", symbol: "minus", up: false)
-                DecimalField(title: "Quantity", value: $draft.portion.quantity, alignment: .center)
-                    .font(.title3.weight(.semibold))
-                    .frame(minWidth: 60)
-                stepButton("More", symbol: "plus", up: true)
-            }
-            Picker("Unit", selection: Binding(get: { draft.portion.unit }, set: { draft.setUnit($0) })) {
-                ForEach(draft.units) { unit in
-                    Text(unit.menuTitle(basis: draft.basis)).tag(unit)
-                }
-            }
-        }
-    }
-
-    private func stepButton(_ title: LocalizedStringKey, symbol: String, up: Bool) -> some View {
-        Button { draft.step(up: up) } label: {
-            Label(title, systemImage: symbol)
-                .labelStyle(.iconOnly)
-                .font(.body.weight(.semibold))
-                .frame(width: 44, height: 36)
-                .background(.fill.tertiary, in: .capsule)
-        }
-        .buttonStyle(.borderless)
-        .buttonRepeatBehavior(.enabled)
-        .sensoryFeedback(.selection, trigger: draft.portion.quantity)
     }
 
     private var when: some View {

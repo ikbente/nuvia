@@ -8,10 +8,12 @@ struct FoodDetailView: View {
     @Environment(FoodCatalog.self) private var catalog
     @Query private var usages: [FoodUsage]
     @Query private var foods: [Food]
+    @Query private var recipes: [Recipe]
 
     @State private var unit: PortionUnit
     @State private var logDraft: EntryDraft?
     @State private var formMode: FoodForm.Mode?
+    @State private var recipeDraft: RecipeDraft?
     @State private var confirmsDelete = false
     @State private var errorMessage: String?
 
@@ -28,6 +30,7 @@ struct FoodDetailView: View {
     private var item: FoodItem { catalog.item(initialItem.id) ?? initialItem }
     private var builtIn: BuiltInFood? { FoodLibrary.food(id: item.id) }
     private var food: Food? { foods.first { $0.key == item.id } }
+    private var recipe: Recipe? { recipes.first { $0.key == item.id } }
     private var isFavorite: Bool { usages.first?.isFavorite ?? false }
 
     /// 1 serving, or 100 of a plain measure.
@@ -59,6 +62,7 @@ struct FoodDetailView: View {
                 }
             }
             if let builtIn { source(builtIn) }
+            if let recipe { contents(recipe) }
             actions
         }
         .scrollContentBackground(.hidden)
@@ -89,6 +93,7 @@ struct FoodDetailView: View {
             }
         }
         .sheet(item: $formMode) { FoodForm(mode: $0) }
+        .sheet(item: $recipeDraft) { RecipeEditorView(draft: $0, recipe: recipe) }
         .errorAlert($errorMessage)
     }
 
@@ -118,6 +123,22 @@ struct FoodDetailView: View {
     }
 
     @ViewBuilder
+    private func contents(_ recipe: Recipe) -> some View {
+        Section("Ingredients") {
+            ForEach(recipe.sortedIngredients) { ingredient in
+                LabeledContent(ingredient.name, value: ingredient.portion.text)
+            }
+            if let weight = recipe.totalWeight {
+                LabeledContent("Finished weight", value: "\(weight.upToOneDecimal) g")
+                    .fontWeight(.medium)
+            }
+        }
+        if !recipe.notes.isEmpty {
+            Section("Notes") { Text(recipe.notes) }
+        }
+    }
+
+    @ViewBuilder
     private var actions: some View {
         if let food {
             Section {
@@ -130,19 +151,33 @@ struct FoodDetailView: View {
                         Text("Diary entries you already logged stay as they are.")
                     }
             }
+        } else if let recipe {
+            Section {
+                Button("Edit Recipe", systemImage: "pencil") { recipeDraft = RecipeDraft(recipe: recipe) }
+                Button("Delete Recipe", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    .foregroundStyle(.red)
+                    .confirmationDialog("Delete \(recipe.name)?", isPresented: $confirmsDelete, titleVisibility: .visible) {
+                        Button("Delete Recipe", role: .destructive) { delete(recipe) }
+                    } message: {
+                        Text("Diary entries you already logged stay as they are.")
+                    }
+            }
         } else if item.source == .builtIn {
             Section {
+                if let builtIn, builtIn.composition != nil {
+                    Button("Make My Own Recipe", systemImage: "frying.pan") { recipeDraft = RecipeDraft(dish: builtIn) }
+                }
                 Button("Customize a Copy", systemImage: "plus.square.on.square") { formMode = .copy(item) }
             } footer: {
-                Text("Saves an editable version with your own values in My Foods.")
+                Text("Your own recipe starts from these ingredients. A copy starts from these values. The original stays available.")
             }
         }
     }
 
-    private func delete(_ food: Food) {
+    private func delete(_ model: any PersistentModel) {
         perform {
             for usage in usages { context.delete(usage) }
-            context.delete(food)
+            context.delete(model)
         }
         dismiss()
     }

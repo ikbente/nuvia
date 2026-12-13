@@ -37,6 +37,7 @@ struct TodayView: View {
                     Button { addRequest = AddFoodRequest(day: day) } label: {
                         Label("Add Food", systemImage: "plus")
                             .font(.headline)
+                            .foregroundStyle(Color.onBrand)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                     }

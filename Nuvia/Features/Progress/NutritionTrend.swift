@@ -1,0 +1,209 @@
+import Charts
+import NuviaCore
+import SwiftData
+import SwiftUI
+
+/// One measure at a time, so the chart never needs two scales.
+enum TrendMetric: Hashable, CaseIterable, Identifiable {
+    case calories
+    case macro(Macro)
+
+    static let allCases: [TrendMetric] = [.calories] + Macro.allCases.map(TrendMetric.macro)
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .calories: "Calories"
+        case .macro(let macro): macro.title
+        }
+    }
+
+    var unit: String { self == .calories ? "kcal" : "g" }
+
+    var color: Color {
+        switch self {
+        case .calories: .brand
+        case .macro(let macro): macro.color
+        }
+    }
+
+    func value(in facts: NutritionFacts) -> Double {
+        switch self {
+        case .calories: facts.calories
+        case .macro(let macro): macro.grams(in: facts)
+        }
+    }
+}
+
+struct NutritionTrend: View {
+    let range: TrendRange
+    let today: DayKey
+
+    @State private var metric = TrendMetric.calories
+    @Query private var entries: [DiaryEntry]
+    @Query private var goalRecords: [GoalRecord]
+
+    init(range: TrendRange, today: DayKey) {
+        self.range = range
+        self.today = today
+        let first = range.start(endingOn: today).rawValue, last = today.rawValue
+        _entries = Query(filter: #Predicate<DiaryEntry> { $0.dayKey >= first && $0.dayKey <= last })
+    }
+
+    var body: some View {
+        let totals = Statistics.dailyTotals(entries.map { (day: $0.day, facts: $0.facts) })
+        let average = Statistics.average(totals, today: today)
+        let goals = goalRecords.goals(on: today)
+
+        VStack(alignment: .leading, spacing: 16) {
+            if totals.isEmpty {
+                ContentUnavailableView(
+                    "Nothing logged in this period", systemImage: "chart.bar",
+                    description: Text("Your intake appears here as soon as you log a meal."))
+            } else {
+                IntakeChart(
+                    points: Statistics.points(
+                        totals, grouping: range.grouping, today: today,
+                        firstWeekday: Calendar.current.firstWeekday),
+                    average: average.facts, goals: goals, range: range, today: today, metric: $metric)
+                Divider()
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Average macros")
+                        .font(.subheadline.weight(.semibold))
+                    MacroBars(facts: average.facts, goals: goals)
+                }
+                Text("Averages cover \(average.days) logged days. Days without entries are left out, and so is today until it is over.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .surface()
+    }
+}
+
+/// Bars per day, week or month. Touching a bar replaces the headline with its value.
+private struct IntakeChart: View {
+    let points: [TrendPoint]
+    let average: NutritionFacts
+    let goals: DailyGoals
+    let range: TrendRange
+    let today: DayKey
+    @Binding var metric: TrendMetric
+
+    @State private var touchedDate: Date?
+
+    private var selected: TrendPoint? {
+        guard let touchedDate else { return nil }
+        let start = DayKey(touchedDate).periodStart(range.grouping)
+        return points.first { $0.day == start }
+    }
+
+    private var barWidth: MarkDimension {
+        switch range {
+        case .week: .fixed(22)
+        case .month: .ratio(0.7)
+        case .quarter: .fixed(14)
+        case .year: .fixed(16)
+        }
+    }
+
+    var body: some View {
+        let target = metric.value(in: goals.facts)
+        VStack(alignment: .leading, spacing: 14) {
+            header
+            Chart {
+                ForEach(points) { point in
+                    BarMark(
+                        x: .value("Date", point.day.noon(), unit: range.grouping.calendarUnit),
+                        y: .value("Intake", metric.value(in: point.average)),
+                        width: barWidth
+                    )
+                    .cornerRadius(4)
+                    .foregroundStyle(metric.color)
+                    .opacity(selected == nil || selected == point ? 1 : 0.35)
+                }
+                if target > 0 {
+                    RuleMark(y: .value("Goal", target))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                        .foregroundStyle(.secondary)
+                        .annotation(position: .top, alignment: .leading, spacing: 2) {
+                            Text("Goal \(target.wholeNumber)")
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 4)
+                                .background(Color.surface.opacity(0.85), in: .capsule)
+                        }
+                }
+            }
+            .chartXScale(domain: range.dates(endingOn: today))
+            .chartXAxis { TrendAxis(range: range) }
+            .chartYAxis {
+                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                    AxisValueLabel()
+                }
+            }
+            .chartXSelection(value: $touchedDate)
+            .sensoryFeedback(.selection, trigger: selected)
+            .frame(height: 190)
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                caption
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(metric.value(in: selected?.average ?? average).wholeNumber)
+                        .font(.system(.title, design: .rounded, weight: .semibold))
+                        .monospacedDigit()
+                    Text(metric.unit)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Picker("Measure", selection: $metric) {
+                ForEach(TrendMetric.allCases) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+        }
+    }
+
+    private var caption: Text {
+        guard let selected else { return Text("Daily average") }
+        let date = selected.day.noon()
+        switch range.grouping {
+        case .day: return Text(date, format: .dateTime.weekday().day().month())
+        case .week: return Text("Daily average, week of \(date, format: .dateTime.day().month())")
+        case .month: return Text("Daily average, \(date, format: .dateTime.month(.wide).year())")
+        }
+    }
+}
+
+struct TrendAxis: AxisContent {
+    let range: TrendRange
+
+    var body: some AxisContent {
+        switch range {
+        case .week:
+            AxisMarks(values: .stride(by: .day)) { _ in
+                AxisValueLabel(format: .dateTime.weekday(.abbreviated), centered: true)
+            }
+        case .month:
+            AxisMarks(values: .stride(by: .day, count: 7)) { _ in
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+            }
+        case .quarter:
+            AxisMarks(values: .stride(by: .month)) { _ in
+                AxisValueLabel(format: .dateTime.month(.abbreviated))
+            }
+        case .year:
+            AxisMarks(values: .stride(by: .month, count: 2)) { _ in
+                AxisValueLabel(format: .dateTime.month(.abbreviated), centered: false)
+            }
+        }
+    }
+}

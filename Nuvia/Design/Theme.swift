@@ -9,6 +9,8 @@ extension Color {
     /// Unfilled part of rings and bars.
     static let track = Color(light: 0xE3E6E0, dark: 0x2A2F2C)
     static let brand = Color(light: 0x1E7355, dark: 0x58C79C)
+    /// Text and symbols on a `brand` background.
+    static let onBrand = Color(light: 0xFFFFFF, dark: 0x06281C)
     /// Deeper brand shade, used where progress passes the target.
     static let brandDeep = Color(light: 0x0F4534, dark: 0xA6EBCF)
 
@@ -30,11 +32,12 @@ extension UIColor {
 }
 
 extension Macro {
+    /// Checked for colour-blind separation and contrast on `surface` in both appearances.
     var color: Color {
         switch self {
-        case .protein: Color(light: 0x3F66C8, dark: 0x7E9DF0)
-        case .carbs: Color(light: 0xB97908, dark: 0xE0A63A)
-        case .fat: Color(light: 0xB4487A, dark: 0xE382AE)
+        case .protein: Color(light: 0x3F66C8, dark: 0x5F8BEE)
+        case .carbs: Color(light: 0xB97908, dark: 0xC88B1F)
+        case .fat: Color(light: 0xB4487A, dark: 0xD95F94)
         }
     }
 

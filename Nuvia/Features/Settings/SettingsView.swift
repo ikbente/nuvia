@@ -28,9 +28,12 @@ struct SettingsView: View {
                     }
                 }
                 Section {
+                    NavigationLink("Data and Backup") { DataView() }
+                }
+                Section {
                     LabeledContent("Version", value: Bundle.main.versionText)
                 } footer: {
-                    Text("Your diary and weight history stay on this iPhone.")
+                    Text("Your diary and weight history stay on this iPhone. Ingredient values come from USDA FoodData Central; Turkish dishes are estimates from typical recipes.")
                 }
             }
             .scrollContentBackground(.hidden)

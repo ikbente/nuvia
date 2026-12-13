@@ -13,7 +13,7 @@ struct RecoveryView: View {
             Text(error.localizedDescription)
                 .font(.footnote)
         } actions: {
-            Button("Try Again", action: retry)
+            Button(action: retry) { Text("Try Again").foregroundStyle(Color.onBrand) }
                 .buttonStyle(.borderedProminent)
             if !Store.files.isEmpty {
                 ShareLink("Save Database Files", items: Store.files)

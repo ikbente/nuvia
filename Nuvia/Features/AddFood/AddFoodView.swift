@@ -51,11 +51,6 @@ struct AddFoodView: View {
             .autocorrectionDisabled()
             .navigationTitle(Text("Add to \(Text(request.meal.title))"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarTitleMenu {
-                Picker("Meal", selection: $request.meal) {
-                    ForEach(Meal.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
-                }
-            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark") { dismiss() }
@@ -76,6 +71,10 @@ struct AddFoodView: View {
     @ViewBuilder
     private func suggestions(_ usage: [String: FoodUsage]) -> some View {
         Section {
+            // Repeated here because the active search field hides the title.
+            Picker("Meal", selection: $request.meal) {
+                ForEach(Meal.allCases) { Text($0.title).tag($0) }
+            }
             Button { path.append(EntryDraft(meal: request.meal, day: request.day)) } label: {
                 Label("Enter Manually", systemImage: "square.and.pencil")
             }

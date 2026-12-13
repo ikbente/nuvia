@@ -96,6 +96,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             title
                 .font(.headline)
+                .foregroundStyle(Color.onBrand)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
         }

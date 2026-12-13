@@ -1,8 +1,9 @@
 # Values accepted by the Debug-only "-screen" launch argument (see DebugLaunch.swift)
 today
-diary
 foods
+progress
+settings
 addFood
 detail
-editor
-foodForm
+recipe
+data

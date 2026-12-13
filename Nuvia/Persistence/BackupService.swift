@@ -1,0 +1,128 @@
+import Foundation
+import NuviaCore
+import SwiftData
+
+extension ModelContext {
+    func makeBackup() throws -> Backup {
+        var backup = Backup(exportedAt: .now)
+        backup.foods = try fetch(FetchDescriptor<Food>()).map {
+            .init(
+                id: $0.id, name: $0.name, brand: $0.brand, barcode: $0.barcode,
+                isFromOpenFoodFacts: $0.isFromOpenFoodFacts, basis: $0.basis, facts: $0.basisFacts,
+                servings: $0.servings, createdAt: $0.createdAt)
+        }
+        backup.entries = try fetch(FetchDescriptor<DiaryEntry>(sortBy: [SortDescriptor(\.date)])).map {
+            .init(
+                id: $0.id, day: $0.day, date: $0.date, meal: $0.meal,
+                food: .init(
+                    name: $0.name, foodKey: $0.foodKey, basis: $0.basis, facts: $0.basisFacts,
+                    servings: $0.servings, portion: $0.portion))
+        }
+        backup.recipes = try fetch(FetchDescriptor<Recipe>()).map { recipe in
+            .init(
+                id: recipe.id, name: recipe.name, notes: recipe.notes, servings: recipe.servings,
+                totalWeight: recipe.totalWeight, createdAt: recipe.createdAt,
+                ingredients: recipe.sortedIngredients.map {
+                    .init(
+                        name: $0.name, foodKey: $0.foodKey, basis: $0.basis, facts: $0.basisFacts,
+                        servings: $0.servings, portion: $0.portion)
+                })
+        }
+        backup.weights = try fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.dayKey)])).map {
+            .init(id: $0.id, day: $0.day, date: $0.date, kilograms: $0.kilograms)
+        }
+        backup.goals = try fetch(FetchDescriptor<GoalRecord>(sortBy: [SortDescriptor(\.dayKey)])).map {
+            .init(from: DayKey(rawValue: $0.dayKey), goals: $0.goals)
+        }
+        backup.usages = try fetch(FetchDescriptor<FoodUsage>()).map {
+            .init(
+                foodKey: $0.foodKey, isFavorite: $0.isFavorite, useCount: $0.useCount, lastUsedAt: $0.lastUsedAt,
+                lastQuantity: $0.lastQuantity, lastUnitLabel: $0.lastUnitLabel)
+        }
+        return backup
+    }
+
+    /// Replaces all data with the backup. The current data is written to `Store.safetyCopy`
+    /// first, so a failure part-way can always be undone.
+    func restore(_ backup: Backup, safetyCopy: URL = Store.safetyCopy) throws {
+        try FileManager.default.createDirectory(
+            at: safetyCopy.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let current = try makeBackup()
+        try current.encoded().write(to: safetyCopy, options: .atomic)
+        do {
+            try replaceEverything(with: backup)
+        } catch {
+            rollback()
+            try? replaceEverything(with: current)
+            throw error
+        }
+    }
+
+    func deleteAllData() throws {
+        try deleteEverything()
+        try saveOrRollback()
+    }
+
+    /// Two saves, because deleting and inserting the same unique id in one is ambiguous.
+    private func replaceEverything(with backup: Backup) throws {
+        try deleteEverything()
+        try save()
+        insertContents(of: backup)
+        try save()
+    }
+
+    private func deleteEverything() throws {
+        for model in try fetch(FetchDescriptor<Recipe>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<DiaryEntry>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<Food>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<WeightEntry>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<GoalRecord>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<FoodUsage>()) { delete(model) }
+    }
+
+    private func insertContents(of backup: Backup) {
+        for food in backup.foods {
+            insert(
+                Food(
+                    id: food.id, name: food.name, brand: food.brand, barcode: food.barcode,
+                    isFromOpenFoodFacts: food.isFromOpenFoodFacts, basis: food.basis, facts: food.facts,
+                    servings: food.servings, createdAt: food.createdAt))
+        }
+        for entry in backup.entries {
+            insert(
+                DiaryEntry(
+                    id: entry.id, day: entry.day, date: entry.date, meal: entry.meal, name: entry.food.name,
+                    foodKey: entry.food.foodKey, basis: entry.food.basis, facts: entry.food.facts,
+                    servings: entry.food.servings, portion: entry.food.portion))
+        }
+        for saved in backup.recipes {
+            let recipe = Recipe(
+                id: saved.id, name: saved.name, notes: saved.notes, servings: saved.servings,
+                totalWeight: saved.totalWeight, createdAt: saved.createdAt)
+            insert(recipe)
+            recipe.ingredients = saved.ingredients.enumerated().map { index, food in
+                RecipeIngredient(
+                    sortIndex: index, name: food.name, foodKey: food.foodKey, basis: food.basis,
+                    facts: food.facts, servings: food.servings, portion: food.portion)
+            }
+        }
+        for weight in backup.weights {
+            insert(WeightEntry(id: weight.id, day: weight.day, date: weight.date, kilograms: weight.kilograms))
+        }
+        for goal in backup.goals { insert(GoalRecord(day: goal.from, goals: goal.goals)) }
+        for saved in backup.usages {
+            let usage = FoodUsage(foodKey: saved.foodKey)
+            usage.isFavorite = saved.isFavorite
+            usage.useCount = saved.useCount
+            usage.lastUsedAt = saved.lastUsedAt
+            usage.lastQuantity = saved.lastQuantity
+            usage.lastUnitLabel = saved.lastUnitLabel
+            insert(usage)
+        }
+    }
+}
+
+extension Store {
+    /// Data as it was before the last restore.
+    static let safetyCopy = directory.appending(path: "before-restore.json")
+}

@@ -8,6 +8,7 @@ struct FoodsView: View {
     @Query private var usages: [FoodUsage]
     @State private var query = ""
     @State private var newFood: FoodForm.Mode?
+    @State private var newRecipe: RecipeDraft?
 
     var body: some View {
         let usage = usages.byKey
@@ -32,13 +33,17 @@ struct FoodsView: View {
             .navigationTitle("Foods")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("New Food", systemImage: "plus") { newFood = .create }
+                    Menu("New", systemImage: "plus") {
+                        Button("New Recipe", systemImage: "frying.pan") { newRecipe = RecipeDraft() }
+                        Button("New Food", systemImage: "carrot") { newFood = .create }
+                    }
                 }
             }
             .navigationDestination(for: FoodItem.self) { FoodDetailView(item: $0) }
             .navigationDestination(for: BuiltInFood.Category.self) { CategoryView(category: $0) }
         }
         .sheet(item: $newFood) { FoodForm(mode: $0) }
+        .sheet(item: $newRecipe) { RecipeEditorView(draft: $0, recipe: nil) }
     }
 
     @ViewBuilder
@@ -47,6 +52,13 @@ struct FoodsView: View {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         if !favorites.isEmpty {
             Section("Favorites") { FoodLinks(items: favorites, usage: usage) }
+        }
+        Section("My recipes") {
+            let recipes = catalog.userItems.filter { $0.source == .recipe }
+            FoodLinks(items: recipes, usage: usage)
+            if recipes.isEmpty {
+                Button("Create Your First Recipe", systemImage: "plus") { newRecipe = RecipeDraft() }
+            }
         }
         Section("My foods") {
             let own = catalog.userItems.filter { $0.source == .custom }
