@@ -41,6 +41,6 @@ extension ModelContext {
         } else {
             insert(GoalRecord(day: day, goals: goals))
         }
-        try save()
+        try saveOrRollback()
     }
 }

@@ -42,8 +42,7 @@ struct GoalsView: View {
                 Text("The starting values are the EU reference intakes for an average adult. They are general estimates, not medical advice: set whatever suits you. Changes apply from today; earlier days keep their targets.")
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.page)
+        .editorForm()
         .navigationTitle("Daily Goals")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -1,22 +1,53 @@
 import SwiftUI
 
-/// A titled decimal field with a trailing unit. Accepts the locale's decimal separator.
+/// Decimal text field bound to a number. Accepts "," or "." and shows zero as empty.
+struct DecimalField: View {
+    let title: LocalizedStringKey
+    @Binding var value: Double
+    var alignment = TextAlignment.trailing
+
+    @State private var text = ""
+
+    var body: some View {
+        TextField(title, text: $text, prompt: Text(verbatim: "0"))
+            .labelsHidden()
+            .keyboardType(.decimalPad)
+            .multilineTextAlignment(alignment)
+            .monospacedDigit()
+            .onAppear { text = Self.format(value) }
+            .onChange(of: text) { _, newText in
+                let parsed = Self.parse(newText) ?? 0
+                if parsed != value { value = parsed }
+            }
+            .onChange(of: value) { _, newValue in
+                // Reformat only for outside changes, never while the user is typing.
+                if (Self.parse(text) ?? 0) != newValue { text = Self.format(newValue) }
+            }
+    }
+
+    static func format(_ value: Double) -> String {
+        value == 0 ? "" : value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
+    }
+
+    static func parse(_ text: String) -> Double? {
+        let normalized = text.replacing(",", with: ".").trimmingCharacters(in: .whitespaces)
+        guard let value = Double(normalized), value.isFinite, value >= 0 else { return nil }
+        return value
+    }
+}
+
+/// A form row with a title, a decimal field and a unit. Tapping anywhere starts editing.
 struct NumberRow: View {
     let title: LocalizedStringKey
     let unit: String
     @Binding var value: Double
 
     @FocusState private var isFocused: Bool
-    @State private var text = ""
 
     var body: some View {
         LabeledContent {
             HStack(spacing: 6) {
-                TextField(title, text: $text, prompt: Text(verbatim: "0"))
-                    .labelsHidden()
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
+                DecimalField(title: title, value: $value)
                     .focused($isFocused)
                 Text(unit)
                     .foregroundStyle(.secondary)
@@ -27,25 +58,6 @@ struct NumberRow: View {
         }
         .contentShape(.rect)
         .onTapGesture { isFocused = true }
-        .onAppear { text = Self.format(value) }
-        .onChange(of: text) { _, newText in
-            let parsed = Self.parse(newText) ?? 0
-            if parsed != value { value = parsed }
-        }
-        .onChange(of: value) { _, newValue in
-            // Reformat only for outside changes, never while the user is typing.
-            if (Self.parse(text) ?? 0) != newValue { text = Self.format(newValue) }
-        }
-    }
-
-    static func format(_ value: Double) -> String {
-        value == 0 ? "" : value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
-    }
-
-    static func parse(_ text: String) -> Double? {
-        let normalized = text.replacing(",", with: ".").trimmingCharacters(in: .whitespaces)
-        guard !normalized.isEmpty, let value = Double(normalized), value.isFinite, value >= 0 else { return nil }
-        return value
     }
 }
 
@@ -59,5 +71,22 @@ extension View {
         ) { _ in
             Button("OK", role: .cancel) {}
         } message: { Text($0) }
+    }
+
+    /// Form styling shared by all editing screens, including a way to close the number pad.
+    func editorForm() -> some View {
+        self
+            .scrollContentBackground(.hidden)
+            .background(Color.page)
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        UIApplication.shared.sendAction(
+                            #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    }
+                }
+            }
     }
 }

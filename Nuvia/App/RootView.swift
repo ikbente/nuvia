@@ -8,23 +8,37 @@ enum AppTab: String {
 struct RootView: View {
     @State private var tab = AppTab.today
     @State private var today = DayKey.today()
+    @State private var diaryDay = DayKey.today()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Today", systemImage: "circle.dashed.inset.filled", value: .today) { TodayView(day: today) }
-            Tab("Diary", systemImage: "book", value: .diary) { DiaryView() }
+            Tab("Today", systemImage: "circle.dashed.inset.filled", value: .today) {
+                TodayView(day: today) {
+                    diaryDay = today
+                    tab = .diary
+                }
+            }
+            Tab("Diary", systemImage: "book", value: .diary) { DiaryView(today: today, day: $diaryDay) }
             Tab("Foods", systemImage: "fork.knife", value: .foods) { FoodsView() }
             Tab("Progress", systemImage: "chart.bar.xaxis", value: .progress) { TrendsView() }
             Tab("Settings", systemImage: "gearshape", value: .settings) { SettingsView() }
         }
         // The app can stay in memory for days, so the current day has to be refreshed.
-        .onChange(of: scenePhase) { today = .today() }
+        .onChange(of: scenePhase) { refreshDay() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            today = .today()
+            refreshDay()
         }
         #if DEBUG
         .onAppear { if let initial = DebugLaunch.tab { tab = initial } }
+        .sheet(isPresented: .constant(DebugLaunch.sheet != nil)) { DebugLaunch.sheet }
         #endif
+    }
+
+    private func refreshDay() {
+        let now = DayKey.today()
+        guard now != today else { return }
+        if diaryDay == today { diaryDay = now }
+        today = now
     }
 }

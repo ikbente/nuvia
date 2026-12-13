@@ -23,7 +23,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Generate Xcode project
         run: |
@@ -55,7 +55,7 @@ jobs:
         if: inputs.mode == 'test'
         run: tools/screenshots.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Nuvia.app" "$RUNNER_TEMP/screenshots"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.mode == 'test' && !cancelled()
         with:
           name: screenshots
@@ -78,7 +78,7 @@ jobs:
           cd "$RUNNER_TEMP/ipa"
           zip -qry "$GITHUB_WORKSPACE/Nuvia-unsigned.ipa" Payload
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.mode == 'ipa'
         with:
           name: Nuvia-unsigned-IPA

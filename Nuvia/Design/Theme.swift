@@ -68,7 +68,7 @@ extension Meal {
 }
 
 enum Metrics {
-    static let pagePadding: CGFloat = 20
+    static let pagePadding: CGFloat = 16
     static let cornerRadius: CGFloat = 22
 }
 
