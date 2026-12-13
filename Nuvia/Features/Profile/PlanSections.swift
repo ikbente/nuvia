@@ -4,6 +4,8 @@ import SwiftUI
 /// A daily target with the steps that led to it.
 struct PlanSections: View {
     let plan: EnergyPlan
+    /// The fastest pace that fits without a limit, offered as an alternative.
+    let unlimitedRate: Double?
 
     @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
 
@@ -26,14 +28,10 @@ struct PlanSections: View {
             .padding(.vertical, 6)
             .accessibilityElement(children: .combine)
         } footer: {
-            if !plan.limits.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(plan.limits, id: \.self) { limit in
-                        Label { Text(limit.explanation) } icon: { Image(systemName: "info.circle") }
-                    }
-                }
-            }
+            let others = plan.limits.filter { !$0.slowsPace }
+            if !others.isEmpty { LimitNotes(limits: others) }
         }
+        if plan.isPaceLimited { PaceSection(plan: plan, unlimitedRate: unlimitedRate) }
         Section {
             row("Basal rate (BMR)", "What your body uses at complete rest", plan.basal)
             row("Maintenance (TDEE)", "With your activity; keeps your weight stable", plan.maintenance)
@@ -78,5 +76,65 @@ struct PlanSections: View {
 
     private func nutrient(_ title: LocalizedStringKey, _ grams: Double) -> some View {
         LabeledContent { Text("\(grams.wholeNumber) g").monospacedDigit() } label: { Text(title) }
+    }
+}
+
+extension PlanSections {
+    init(profile: BodyProfile, kilograms: Double) {
+        let today = DayKey.today()
+        plan = EnergyPlan(profile: profile, kilograms: kilograms, today: today)
+        unlimitedRate = EnergyPlan.fastestUnlimitedRate(profile: profile, kilograms: kilograms, today: today)
+    }
+}
+
+/// What was asked for beside what is safe. The chosen goal is never replaced, only explained.
+private struct PaceSection: View {
+    let plan: EnergyPlan
+    let unlimitedRate: Double?
+
+    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
+
+    var body: some View {
+        Section {
+            row("Your goal", "Saved as you chose it", "\(unit.rateText(plan.requestedRate)) a week")
+            row("Deficit it would need", "At 7,700 kcal per kilogram", "\(plan.requestedAdjustment.wholeNumber) kcal a day")
+            row("Recommended deficit", "Within the safety limits", "\(abs(plan.adjustment).wholeNumber) kcal a day")
+            row("Expected pace", "At the recommended target", "about \(unit.rateText(abs(plan.weeklyChange))) a week")
+        } header: {
+            Text("Your goal and a safe pace")
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                LimitNotes(limits: plan.limits.filter(\.slowsPace))
+                if let unlimitedRate, unlimitedRate < plan.requestedRate {
+                    Label {
+                        Text("\(unit.rateText(unlimitedRate)) a week is the fastest choice that fits all limits for you.")
+                    } icon: {
+                        Image(systemName: "checkmark.circle")
+                    }
+                }
+            }
+        }
+        .monospacedDigit()
+    }
+
+    private func row(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ value: LocalizedStringKey) -> some View {
+        LabeledContent {
+            Text(value)
+        } label: {
+            Text(title)
+            Text(detail)
+        }
+    }
+}
+
+private struct LimitNotes: View {
+    let limits: [EnergyPlan.Limit]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(limits, id: \.self) { limit in
+                Label { Text(limit.explanation) } icon: { Image(systemName: "info.circle") }
+            }
+        }
     }
 }

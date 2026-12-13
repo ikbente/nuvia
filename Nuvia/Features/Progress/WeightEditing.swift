@@ -4,7 +4,8 @@ import SwiftUI
 
 extension ModelContext {
     /// Records the weight for a day. Each day keeps one value, so a second entry corrects the first.
-    func setWeight(kilograms: Double, on day: DayKey) throws {
+    func setWeight(kilograms: Double, on day: DayKey, today: DayKey = .today()) throws {
+        try day.requireStarted(today: today)
         let key = day.rawValue
         let existing = try fetch(FetchDescriptor<WeightEntry>(predicate: #Predicate { $0.dayKey == key }))
         if let entry = existing.first {

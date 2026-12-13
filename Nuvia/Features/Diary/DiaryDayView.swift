@@ -2,22 +2,29 @@ import NuviaCore
 import SwiftData
 import SwiftUI
 
-/// One day of the diary, grouped by meal.
+/// One day: calories and nutrients, the meals, water and habits.
 struct DiaryDayView: View {
     @Environment(\.modelContext) private var context
     @Query private var entries: [DiaryEntry]
     @Query private var entriesBefore: [DiaryEntry]
     @Query private var goalRecords: [GoalRecord]
+    @Query private var profiles: [Profile]
+    @AppStorage(SettingsKey.showsWater) private var showsWater = false
+    @AppStorage(SettingsKey.showsHabits) private var showsHabits = true
 
     @State private var editing: DiaryEntry?
     @State private var deleted: EntryDraft?
+    @State private var newMeal: MealDraft?
+    @State private var setsUpProfile = false
     @State private var errorMessage: String?
 
     private let day: DayKey
+    private let today: DayKey
     private let add: (Meal) -> Void
 
-    init(day: DayKey, add: @escaping (Meal) -> Void) {
+    init(day: DayKey, today: DayKey, add: @escaping (Meal) -> Void) {
         self.day = day
+        self.today = today
         self.add = add
         let key = day.rawValue
         _entries = Query(filter: #Predicate<DiaryEntry> { $0.dayKey == key }, sort: \DiaryEntry.date)
@@ -25,13 +32,25 @@ struct DiaryDayView: View {
         _entriesBefore = Query(filter: #Predicate<DiaryEntry> { $0.dayKey == before }, sort: \DiaryEntry.date)
     }
 
+    /// Entries may exist on later days from before this was prevented. They can be moved or
+    /// deleted, but nothing can be added.
+    private var isOpen: Bool { day.isLoggable(today: today) }
+
     var body: some View {
         let total = entries.map(\.facts).total()
         let goals = goalRecords.goals(on: day)
         List {
+            if day == today {
+                Group {
+                    if profiles.isEmpty { profilePrompt(hasGoals: goals != nil) }
+                    TargetAdviceCard(today: today)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
             Section {
-                VStack(alignment: .leading, spacing: 14) {
-                    FactsHeadline(total: total, goals: goals)
+                VStack(spacing: 18) {
+                    DaySummary(total: total, goals: goals)
                     MacroBars(facts: total, goals: goals)
                     FiberBar(
                         fiber: total.fiber, target: goals?.fiber, isIncomplete: entries.map(\.facts).hasUnknownFiber)
@@ -41,6 +60,15 @@ struct DiaryDayView: View {
             ForEach(Meal.allCases) { meal in
                 mealSection(meal)
             }
+            if isOpen {
+                if showsWater {
+                    Section {
+                        WaterRow(day: day)
+                            .listRowInsets(EdgeInsets())
+                    }
+                }
+                if showsHabits { HabitsSection(day: day, today: today, protein: total.protein, goals: goals) }
+            }
         }
         .scrollContentBackground(.hidden)
         .listSectionSpacing(18)
@@ -48,6 +76,8 @@ struct DiaryDayView: View {
         .sheet(item: $editing) { entry in
             EditEntrySheet(entry: entry)
         }
+        .sheet(item: $newMeal) { MealEditorView(draft: $0, saved: nil) }
+        .sheet(isPresented: $setsUpProfile) { ProfileFlow() }
         .overlay(alignment: .bottom) {
             if let deleted { undoBar(deleted) }
         }
@@ -66,12 +96,14 @@ struct DiaryDayView: View {
                     }
                     .contextMenu { menu(for: entry) }
             }
-            Button("Add Food", systemImage: "plus") { add(meal) }
-                .font(.subheadline.weight(.medium))
+            if isOpen {
+                Button("Add Food", systemImage: "plus") { add(meal) }
+                    .font(.subheadline.weight(.medium))
+            }
             let before = entriesBefore.filter { $0.meal == meal }
-            if logged.isEmpty && !before.isEmpty {
+            if isOpen && logged.isEmpty && !before.isEmpty {
                 Button {
-                    perform { context.copy(before, to: day) }
+                    perform { try context.copy(before, to: day) }
                 } label: {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
@@ -95,6 +127,16 @@ struct DiaryDayView: View {
                     Text("\(logged.map(\.facts).total().calories.wholeNumber) kcal")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                    Menu {
+                        Button("Save as Meal", systemImage: "square.and.arrow.down") {
+                            newMeal = MealDraft(entries: logged, meal: meal)
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .frame(width: 36, height: 28)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel("More for \(Text(meal.title))")
                 }
             }
             .font(.subheadline.weight(.semibold))
@@ -107,14 +149,38 @@ struct DiaryDayView: View {
     private func menu(for entry: DiaryEntry) -> some View {
         Button("Edit", systemImage: "pencil") { editing = entry }
         Button("Duplicate", systemImage: "plus.square.on.square") {
-            perform { context.insert(DiaryEntry(draft: EntryDraft(entry: entry))) }
+            perform { try context.copy([entry], to: entry.day) }
         }
+        .disabled(!isOpen)
         Menu("Move to", systemImage: "arrow.right") {
             ForEach(Meal.allCases.filter { $0 != entry.meal }) { meal in
                 Button(meal.title, systemImage: meal.symbol) { perform { entry.meal = meal } }
             }
         }
         Button("Delete", systemImage: "trash", role: .destructive) { delete(entry) }
+    }
+
+    private func profilePrompt(hasGoals: Bool) -> some View {
+        Button { setsUpProfile = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "target")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(hasGoals ? "Check your calorie target" : "Get your calorie target")
+                        .font(.body.weight(.semibold))
+                    Text("Based on your body, activity and goal")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .surface(padding: 16)
+        }
+        .buttonStyle(.plain)
     }
 
     private func undoBar(_ draft: EntryDraft) -> some View {
@@ -150,10 +216,12 @@ struct DiaryDayView: View {
         }
     }
 
-    private func perform(_ change: () -> Void) {
+    private func perform(_ change: () throws -> Void) {
         withAnimation {
-            change()
-            do { try context.saveOrRollback() } catch {
+            do {
+                try change()
+                try context.saveOrRollback()
+            } catch {
                 deleted = nil
                 errorMessage = error.localizedDescription
             }
@@ -161,40 +229,50 @@ struct DiaryDayView: View {
     }
 }
 
-private struct FactsHeadline: View {
+/// The calorie ring between what was eaten and the target.
+private struct DaySummary: View {
     let total: NutritionFacts
     let goals: DailyGoals?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let progress = GoalProgress(consumed: total.calories, target: goals?.calories ?? 0)
-        let isLarge = typeSize.isAccessibilitySize
-        let layout = isLarge
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 5))
-        layout {
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(total.calories.wholeNumber)
-                    .font(.system(.title, design: .rounded, weight: .semibold))
-                    .contentTransition(.numericText(value: total.calories))
-                Group {
-                    if let goals { Text("of \(goals.calories.wholeNumber) kcal") } else { Text("kcal") }
+        let ring = CalorieRing(progress: GoalProgress(consumed: total.calories, target: goals?.calories ?? 0))
+        if let goals, !typeSize.isAccessibilitySize {
+            HStack(spacing: 8) {
+                number(total.calories, "Eaten")
+                ring.frame(width: 178)
+                number(goals.calories, "Target")
+            }
+        } else {
+            VStack(spacing: 10) {
+                ring.frame(maxWidth: 220)
+                if let goals {
+                    Text("\(Text(total.calories.wholeNumber).foregroundStyle(.primary).fontWeight(.semibold)) eaten of \(goals.calories.wholeNumber) kcal")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
-                .foregroundStyle(.secondary)
             }
-            if !isLarge { Spacer() }
-            if goals != nil {
-                Text(progress.isOver
-                    ? "\(abs(progress.remaining).wholeNumber) over"
-                    : "\(abs(progress.remaining).wholeNumber) left")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.tint)
-            }
+            .frame(maxWidth: .infinity)
         }
-        .monospacedDigit()
+    }
+
+    /// The ring already says both numbers to VoiceOver.
+    private func number(_ value: Double, _ title: LocalizedStringKey) -> some View {
+        VStack(spacing: 2) {
+            Text(value.wholeNumber)
+                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .contentTransition(.numericText(value: value))
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 }
 

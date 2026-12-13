@@ -14,7 +14,7 @@ struct NuviaApp: App {
 
 private struct AppContent: View {
     @State private var launch = LaunchState()
-    @State private var tab = AppTab.today
+    @State private var tab = AppTab.diary
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system
 
     var body: some View {

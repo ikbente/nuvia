@@ -23,6 +23,7 @@ struct AddFoodView: View {
     @Environment(FoodCatalog.self) private var catalog
     @Query private var usages: [FoodUsage]
     @Query private var lately: [DiaryEntry]
+    @Query(sort: \SavedMeal.name) private var meals: [SavedMeal]
 
     @State private var request: AddFoodRequest
     @State private var query = ""
@@ -31,11 +32,14 @@ struct AddFoodView: View {
     @State private var online = OnlineSearch.idle
     @State private var scans = false
     @State private var justAdded: [String: Int] = [:]
+    @State private var loggingMeal: SavedMeal?
     @State private var errorMessage: String?
+    private let startsScanning: Bool
 
     private enum Route: Hashable {
         case entry(EntryDraft)
         case product(Product)
+        case category(BuiltInFood.Category)
     }
 
     private enum OnlineSearch: Equatable {
@@ -45,7 +49,8 @@ struct AddFoodView: View {
         case failed(String)
     }
 
-    init(request: AddFoodRequest) {
+    init(request: AddFoodRequest, startsScanning: Bool = false) {
+        self.startsScanning = startsScanning
         _request = State(initialValue: request)
         let first = DayKey.today().adding(days: -42).rawValue
         _lately = Query(filter: #Predicate<DiaryEntry> { $0.dayKey >= first })
@@ -85,6 +90,7 @@ struct AddFoodView: View {
                         draft: EntryDraft(product: product, meal: request.meal, day: request.day), mode: .add,
                         product: product
                     ) { dismiss() }
+                case .category(let category): library(category)
                 }
             }
             .onSubmit(of: .search) { startOnlineSearch() }
@@ -100,6 +106,7 @@ struct AddFoodView: View {
                 }
             }
         }
+        .sheet(item: $loggingMeal) { LogMealView(meal: $0, request: request) { dismiss() } }
         .errorAlert($errorMessage)
         .sensoryFeedback(.success, trigger: justAdded)
         .onAppear {
@@ -111,7 +118,7 @@ struct AddFoodView: View {
             }
             if let text = DebugLaunch.query { query = text }
             #endif
-            searchIsActive = true
+            if startsScanning { scans = true } else { searchIsActive = true }
         }
     }
 
@@ -129,6 +136,7 @@ struct AddFoodView: View {
                 path.append(.entry(EntryDraft(meal: request.meal, day: request.day)))
             }
         }
+        mealSection(meals.filter { $0.meal == nil || $0.meal == request.meal })
         let recent = recentItems
         if !recent.isEmpty {
             Section("Recent") { ForEach(recent) { row($0, usage) } }
@@ -143,6 +151,61 @@ struct AddFoodView: View {
                 ForEach(request.meal.ideas.compactMap { catalog.item(FoodLibrary.idPrefix + $0) }) { row($0, usage) }
             }
         }
+        Section("Browse dishes") { categories(BuiltInFood.Category.dishes) }
+        Section("Browse basic foods") { categories(BuiltInFood.Category.ingredients) }
+    }
+
+    @ViewBuilder
+    private func mealSection(_ meals: [SavedMeal]) -> some View {
+        if !meals.isEmpty {
+            Section("Your meals") {
+                ForEach(meals) { meal in
+                    Button { loggingMeal = meal } label: {
+                        HStack(spacing: 12) {
+                            FoodCollage(
+                                foodKeys: meal.sortedItems.compactMap(\.foodKey), symbol: "takeoutbag.and.cup.and.straw")
+                                .frame(width: 46, height: 46)
+                                .clipShape(.rect(cornerRadius: 11, style: .continuous))
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(meal.name)
+                                Text("\(meal.items.count) foods").font(.footnote).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 8)
+                            Text("\(meal.facts.calories.wholeNumber) kcal").monospacedDigit()
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func categories(_ categories: [BuiltInFood.Category]) -> some View {
+        ForEach(categories) { category in
+            NavigationLink(value: Route.category(category)) {
+                LabeledContent {
+                    Text(FoodLibrary.foods.count { $0.category == category }, format: .number)
+                } label: {
+                    Text(category.title)
+                }
+            }
+        }
+    }
+
+    private func library(_ category: BuiltInFood.Category) -> some View {
+        let usage = usages.byKey
+        return List {
+            ForEach(
+                FoodLibrary.foods.filter { $0.category == category }.map(\.item)
+                    .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            ) { row($0, usage) }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Color.page)
+        .navigationTitle(category.title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// Recently used foods, those eaten at this meal first, then recent one-off entries.
@@ -158,6 +221,7 @@ struct AddFoodView: View {
     @ViewBuilder
     private func results(_ usage: [String: FoodUsage]) -> some View {
         let found = catalog.search(query, usage: usage)
+        mealSection(meals.filter { $0.name.localizedStandardContains(query.trimmingCharacters(in: .whitespaces)) })
         Section {
             ForEach(found) { row($0, usage) }
             Button("Enter “\(query)” Manually", systemImage: "square.and.pencil") {

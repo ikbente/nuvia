@@ -306,9 +306,14 @@ private struct GoalStep: View {
                     targetNote(objective)
                 }
                 Section {
-                    Picker("Pace per week", selection: $draft.weeklyRate) {
-                        ForEach(objective.weeklyRates, id: \.self) { Text(unit.rateText($0)).tag($0) }
+                    ForEach(objective.weeklyRates, id: \.self) { rate in
+                        ChoiceRow(
+                            title: "\(unit.rateText(rate)) a week", detail: paceDetail(rate),
+                            isSelected: draft.weeklyRate == rate
+                        ) { draft.weeklyRate = rate }
                     }
+                } header: {
+                    Text("Pace")
                 } footer: {
                     paceNote(objective)
                 }
@@ -339,6 +344,17 @@ private struct GoalStep: View {
         }
     }
 
+    /// The target each pace leads to, and the pace to expect where a limit applies.
+    private func paceDetail(_ rate: Double) -> LocalizedStringKey? {
+        guard draft.targetIsValid, var option = draft.profile else { return nil }
+        option.weeklyRate = rate
+        let plan = EnergyPlan(profile: option, kilograms: draft.kilograms, today: .today())
+        if plan.objective == .maintain { return nil }
+        return plan.isPaceLimited
+            ? "\(plan.calories.wholeNumber) kcal a day, limited to about \(unit.rateText(abs(plan.weeklyChange))) a week"
+            : "\(plan.calories.wholeNumber) kcal a day"
+    }
+
     @ViewBuilder
     private func paceNote(_ objective: WeightObjective) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -348,7 +364,6 @@ private struct GoalStep: View {
                 Text("Gaining slowly adds less fat. A faster pace means a larger daily surplus.")
             }
             if let plan, draft.targetIsValid {
-                Text("This pace leads to about \(plan.calories.wholeNumber) kcal a day.")
                 ForEach(plan.limits, id: \.self) { Text($0.explanation) }
             }
         }
@@ -363,13 +378,13 @@ private struct ResultStep: View {
 
     var body: some View {
         if let profile = draft.profile {
-            result(EnergyPlan(profile: profile, kilograms: draft.kilograms, today: .today()))
+            result(EnergyPlan(profile: profile, kilograms: draft.kilograms, today: .today()), profile)
         }
     }
 
-    private func result(_ plan: EnergyPlan) -> some View {
+    private func result(_ plan: EnergyPlan, _ profile: BodyProfile) -> some View {
         Form {
-            PlanSections(plan: plan)
+            PlanSections(profile: profile, kilograms: draft.kilograms)
         }
         .editorForm()
         .navigationTitle("Your Target")

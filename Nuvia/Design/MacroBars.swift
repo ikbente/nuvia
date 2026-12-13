@@ -47,17 +47,7 @@ private struct MacroBar: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            Capsule()
-                .fill(Color.track)
-                .frame(height: 6)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule()
-                            .fill(macro.color)
-                            .frame(width: proxy.size.width * min(max(progress.fraction, 0), 1))
-                    }
-                }
-                .clipShape(.capsule)
+            ProgressBar(fraction: progress.fraction, color: macro.color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(reduceMotion ? nil : .smooth, value: progress)
@@ -67,6 +57,28 @@ private struct MacroBar: View {
             progress.target > 0
                 ? Text("\(progress.consumed.wholeNumber) of \(progress.target.wholeNumber) grams")
                 : Text("\(progress.consumed.wholeNumber) grams"))
+    }
+}
+
+/// A horizontal bar that is full at the target.
+struct ProgressBar: View {
+    let fraction: Double
+    let color: Color
+    var height: CGFloat = 6
+
+    var body: some View {
+        Capsule()
+            .fill(Color.track)
+            .frame(height: height)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule()
+                        .fill(color)
+                        .frame(width: proxy.size.width * min(max(fraction, 0), 1))
+                }
+            }
+            .clipShape(.capsule)
+            .accessibilityHidden(true)
     }
 }
 
@@ -102,17 +114,7 @@ struct FiberBar: View {
                 .font(.footnote)
                 .monospacedDigit()
                 if let target, target > 0 {
-                    Capsule()
-                        .fill(Color.track)
-                        .frame(height: 4)
-                        .overlay(alignment: .leading) {
-                            GeometryReader { proxy in
-                                Capsule()
-                                    .fill(Color.fiber)
-                                    .frame(width: proxy.size.width * min(max((fiber ?? 0) / target, 0), 1))
-                            }
-                        }
-                        .clipShape(.capsule)
+                    ProgressBar(fraction: (fiber ?? 0) / target, color: .fiber, height: 4)
                 }
                 if isIncomplete, fiber != nil {
                     Text("At least: some foods have no fiber value.")

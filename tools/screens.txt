@@ -1,16 +1,25 @@
 # <"-screen" launch argument, see DebugLaunch.swift> <variants: light dark large fr, end and frend (scrolled to the end), or a theme>
-today light dark fr plum
-diary light large fr ocean
-foods light fr
-progress light dark fr end frend terracotta
-settings light fr end frend graphite
+diary light dark large fr end frend plum
+addMenu light dark fr
+quickCalories light
+progress light dark fr end terracotta
+meals light dark fr
+recipes light
+prep light fr
+foods light
+profile light dark fr end frend graphite
+body light fr end
 search light fr
-detail light fr
+detail light fr end
+recipeDetail light fr end
 recipe light
-editor light fr frend
-profile light fr end frend
-weightDetail light fr end frend
+mealEditor light
+logMeal light fr
+habits light fr
+habitForm light fr
+editor light fr
+pace light fr
+weightDetail light dark fr end
 welcome fr
 data fr
 reminders fr
-credits light

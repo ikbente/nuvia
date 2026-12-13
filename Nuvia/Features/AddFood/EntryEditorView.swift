@@ -11,6 +11,7 @@ struct EntryEditorView: View {
     }
 
     @Environment(\.modelContext) private var context
+    @Environment(FoodCatalog.self) private var catalog
     @State private var draft: EntryDraft
     @State private var savesToFoods = false
     @State private var showsNutrition: Bool
@@ -44,6 +45,11 @@ struct EntryEditorView: View {
             AmountSection(draft: $draft)
             when
             nutrition
+            if !isEditing, let key = draft.foodKey, let item = catalog.item(key), item.source != .recipe {
+                Section {
+                    NavigationLink("About This Food") { FoodDetailView(item: item, isLoggable: false) }
+                }
+            }
             if isManual && !isEditing && product == nil {
                 Section {
                     Toggle("Save to My Foods", isOn: $savesToFoods)
@@ -138,7 +144,9 @@ struct EntryEditorView: View {
                 "Time",
                 selection: Binding(
                     get: { draft.day.date(withTimeOf: draft.time) },
-                    set: { draft.day = DayKey($0); draft.time = $0 }))
+                    set: { draft.day = DayKey($0); draft.time = $0 }),
+                // An entry already on a later day stays editable; saving refuses any other later day.
+                in: ...max(DayKey.today(), original.day).lastMoment)
         }
     }
 
@@ -174,8 +182,7 @@ struct EntryEditorView: View {
                 }
                 try context.log(draft)
             case .edit(let entry):
-                entry.apply(draft)
-                try context.saveOrRollback()
+                try context.update(entry, with: draft)
             }
             onFinish()
         } catch {

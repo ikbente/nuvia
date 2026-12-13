@@ -1,7 +1,7 @@
 import Foundation
 import NuviaCore
 
-/// Stored nutrition columns shared by foods, diary entries and recipe ingredients.
+/// Stored nutrition columns shared by foods, diary entries, recipe ingredients and saved meals.
 protocol NutritionStoring: AnyObject {
     var basisRaw: String { get set }
     var calories: Double { get set }
@@ -60,6 +60,7 @@ extension PortionStoring {
 extension Food: NutritionStoring {}
 extension DiaryEntry: PortionStoring {}
 extension RecipeIngredient: PortionStoring {}
+extension SavedMealItem: PortionStoring {}
 
 extension DiaryEntry {
     var day: DayKey {
@@ -71,6 +72,38 @@ extension DiaryEntry {
         get { Meal(rawValue: mealRaw) ?? .snacks }
         set { mealRaw = newValue.rawValue }
     }
+}
+
+extension SavedMeal {
+    var meal: Meal? {
+        get { mealRaw.flatMap(Meal.init(rawValue:)) }
+        set { mealRaw = newValue?.rawValue }
+    }
+
+    var sortedItems: [SavedMealItem] { items.sorted { $0.sortIndex < $1.sortIndex } }
+    var facts: NutritionFacts { items.map(\.facts).total() }
+}
+
+extension Recipe {
+    var preparedDay: DayKey? {
+        get { preparedDayKey.map(DayKey.init(rawValue:)) }
+        set { preparedDayKey = newValue?.rawValue }
+    }
+}
+
+extension Habit {
+    var source: HabitSource {
+        get { HabitSource(rawValue: sourceRaw) ?? .manual }
+        set { sourceRaw = newValue.rawValue }
+    }
+
+    /// Done or not done, without an amount.
+    var isCheck: Bool { source == .manual && target == 1 && unit.isEmpty }
+}
+
+extension HabitDay {
+    var day: DayKey { DayKey(rawValue: dayKey) }
+    var progress: HabitProgress { HabitProgress(value: value, target: target) }
 }
 
 extension WeightEntry {

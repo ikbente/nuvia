@@ -9,11 +9,11 @@ struct WeekStrip: View {
 
     @State private var visibleWeek: DayKey?
 
-    /// About two years back and one week ahead; older days are reachable with the date picker.
+    /// About two years back, up to this week; older days are reachable with the date picker.
     private var weeks: [DayKey] {
         let current = today.startOfWeek()
         let first = min(day.startOfWeek(), current.adding(days: -7 * 104))
-        let last = max(day.startOfWeek(), current.adding(days: 7))
+        let last = max(day.startOfWeek(), current)
         return stride(from: 0, through: first.days(until: last), by: 7).map { first.adding(days: $0) }
     }
 
@@ -65,6 +65,9 @@ private struct WeekRow: View {
                 }
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
+                // Days that have not started cannot be opened, so nothing is logged there by accident.
+                .disabled(!day.isLoggable(today: today))
+                .opacity(day.isLoggable(today: today) ? 1 : 0.35)
                 .accessibilityLabel(Text(day.noon(), format: .dateTime.weekday(.wide).day().month(.wide)))
                 .accessibilityValue("\(progress.consumed.wholeNumber) kcal")
                 .accessibilityAddTraits(day == selection ? .isSelected : [])

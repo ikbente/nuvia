@@ -23,7 +23,7 @@ struct EnergyDetailView: View {
                             Text("Your current target is \(goals.calories.wholeNumber) kcal. Choose Edit to switch to the one below.")
                         }
                     }
-                    PlanSections(plan: plan)
+                    PlanSections(profile: body, kilograms: weight)
                     RecordsSection(plan: plan)
                 }
             } else {
@@ -38,7 +38,7 @@ struct EnergyDetailView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Color.page)
-        .navigationTitle("Profile")
+        .navigationTitle("Body and Target")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !profiles.isEmpty {
@@ -56,6 +56,9 @@ struct EnergyDetailView: View {
             LabeledContent("Weight") { Text(weightUnit.text(weight)) }
             LabeledContent("Activity") { Text(profile.activity.title) }
             LabeledContent("Goal") { Text(profile.objective.title) }
+            if profile.objective != .maintain {
+                LabeledContent("Pace per week") { Text(weightUnit.rateText(profile.weeklyRate)) }
+            }
             if let target = profile.targetKilograms {
                 LabeledContent("Target weight") { Text(weightUnit.text(target)) }
             }

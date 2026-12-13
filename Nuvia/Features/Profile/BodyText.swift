@@ -56,7 +56,32 @@ extension BodyMass.Category {
         case .underweight: "Underweight"
         case .healthy: "Healthy weight"
         case .overweight: "Overweight"
-        case .obese: "Obesity"
+        case .obesityOne: "Obesity, class 1"
+        case .obesityTwo: "Obesity, class 2"
+        case .obesityThree: "Obesity, class 3"
+        }
+    }
+
+    /// Blue, green, orange and reds, whatever the theme. The category is always written out too.
+    var color: Color {
+        switch self {
+        case .underweight: Color(light: 0x3B7DD8, dark: 0x6FA8F2)
+        case .healthy: Color(light: 0x2F9E5B, dark: 0x5CC486)
+        case .overweight: Color(light: 0xDD8210, dark: 0xF2A444)
+        case .obesityOne: Color(light: 0xDB5A4F, dark: 0xF08077)
+        case .obesityTwo: Color(light: 0xC23B34, dark: 0xDE5A52)
+        case .obesityThree: Color(light: 0x93231F, dark: 0xB84139)
+        }
+    }
+
+    /// "18.5–24.9"
+    var rangeText: String {
+        let next = Self.allCases.first { ($0.lowerBound ?? 0) > (lowerBound ?? 0) }?.lowerBound
+        switch (lowerBound, next) {
+        case (nil, let end?): return String.app("below \(end.upToOneDecimal)")
+        case (let start?, let end?): return "\(start.upToOneDecimal)–\((end - 0.1).oneDecimal)"
+        case (let start?, nil): return String.app("\(start.upToOneDecimal) and above")
+        case (nil, nil): return ""
         }
     }
 }

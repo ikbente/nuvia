@@ -17,18 +17,21 @@ enum Store {
     }
 
     /// Major version of the current schema.
-    private static let version = 2
+    private static let version = 3
 
-    /// The database as it was before the last upgrade. Only deleting all data removes it.
-    static let upgradeCopy = directory.appending(path: "before-v\(version)", directoryHint: .isDirectory)
+    /// The database as it was before each upgrade. Only deleting all data removes them.
+    static let upgradeCopies = (2...version).map {
+        directory.appending(path: "before-v\($0)", directoryHint: .isDirectory)
+    }
 
     /// Copies the closed database files before a newer schema opens them for the first time. A
     /// failed copy does not stop the app: the migration itself only adds columns and tables.
     private static func keepCopyBeforeUpgrade() {
-        guard UserDefaults.standard.integer(forKey: SettingsKey.storeVersion) < version, !files.isEmpty else { return }
-        copyFiles(files, to: upgradeCopy)
+        let last = UserDefaults.standard.integer(forKey: SettingsKey.storeVersion)
+        guard last < version, !files.isEmpty else { return }
+        copyFiles(files, to: upgradeCopies[upgradeCopies.count - 1])
         // Version 1 always showed kilograms unless told otherwise; an update must not change that.
-        if UserDefaults.standard.string(forKey: SettingsKey.weightUnit) == nil {
+        if last < 2, UserDefaults.standard.string(forKey: SettingsKey.weightUnit) == nil {
             UserDefaults.standard.set(WeightUnit.kilograms.rawValue, forKey: SettingsKey.weightUnit)
         }
     }
@@ -56,7 +59,7 @@ enum Store {
         try ModelContainer(for: schema, migrationPlan: NuviaMigrationPlan.self, configurations: configuration)
     }
 
-    static var schema: Schema { Schema(versionedSchema: SchemaV2.self) }
+    static var schema: Schema { Schema(versionedSchema: SchemaV3.self) }
 
     /// Database files that exist on disk, for rescue export.
     static var files: [URL] {

@@ -8,7 +8,6 @@ struct FoodDetailView: View {
     @Environment(FoodCatalog.self) private var catalog
     @Query private var usages: [FoodUsage]
     @Query private var foods: [Food]
-    @Query private var recipes: [Recipe]
 
     @State private var unit: PortionUnit
     @State private var logDraft: EntryDraft?
@@ -18,9 +17,12 @@ struct FoodDetailView: View {
     @State private var errorMessage: String?
 
     private let initialItem: FoodItem
+    private let isLoggable: Bool
 
-    init(item: FoodItem) {
+    /// `isLoggable`: false when the food is already being added, so only information is shown.
+    init(item: FoodItem, isLoggable: Bool = true) {
         initialItem = item
+        self.isLoggable = isLoggable
         _unit = State(initialValue: item.defaultPortion.unit)
     }
 
@@ -36,7 +38,6 @@ struct FoodDetailView: View {
     private var product: Product? {
         food == nil ? ProductLibrary.product(id: initialItem.id, in: L10n.language) : nil
     }
-    private var recipe: Recipe? { recipes.first { $0.key == item.id } }
     private var usage: FoodUsage? { usages.first { $0.foodKey == item.id } }
     private var isFavorite: Bool { usage?.isFavorite ?? false }
 
@@ -70,7 +71,7 @@ struct FoodDetailView: View {
                 }
             }
             if let builtIn { source(builtIn) }
-            if let recipe { contents(recipe) }
+            ActivitySection(calories: item.defaultPortion.facts(for: item.facts, basis: item.basis).calories)
             actions
         }
         .scrollContentBackground(.hidden)
@@ -88,24 +89,17 @@ struct FoodDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Add to Diary") {
-                let request = AddFoodRequest(day: .today())
-                logDraft = product.map { EntryDraft(product: $0, meal: request.meal, day: request.day) }
-                    ?? EntryDraft(item: item, usage: usage, meal: request.meal, day: request.day)
+            if isLoggable {
+                PrimaryButton(title: "Add to Diary") {
+                    let request = AddFoodRequest(day: .today())
+                    logDraft = product.map { EntryDraft(product: $0, meal: request.meal, day: request.day) }
+                        ?? EntryDraft(item: item, usage: usage, meal: request.meal, day: request.day)
+                }
             }
         }
-        .sheet(item: $logDraft) { draft in
-            NavigationStack {
-                EntryEditorView(draft: draft, mode: .add, product: product) { logDraft = nil }
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel", systemImage: "xmark") { logDraft = nil }.tint(.primary)
-                        }
-                    }
-            }
-        }
+        .sheet(item: $logDraft) { LogSheet(draft: $0, product: product) }
         .sheet(item: $formMode) { FoodForm(mode: $0) }
-        .sheet(item: $recipeDraft) { RecipeEditorView(draft: $0, recipe: recipe) }
+        .sheet(item: $recipeDraft) { RecipeEditorView(draft: $0, recipe: nil) }
         .errorAlert($errorMessage)
     }
 
@@ -152,22 +146,6 @@ struct FoodDetailView: View {
     }
 
     @ViewBuilder
-    private func contents(_ recipe: Recipe) -> some View {
-        Section("Ingredients") {
-            ForEach(recipe.sortedIngredients) { ingredient in
-                self.ingredient(ingredient.foodKey, ingredient.name, ingredient.portion.text)
-            }
-            if let weight = recipe.totalWeight {
-                LabeledContent("Finished weight", value: "\(weight.upToOneDecimal) g")
-                    .fontWeight(.medium)
-            }
-        }
-        if !recipe.notes.isEmpty {
-            Section("Notes") { Text(recipe.notes) }
-        }
-    }
-
-    @ViewBuilder
     private var actions: some View {
         if let food {
             if let barcode = food.barcode {
@@ -185,17 +163,6 @@ struct FoodDetailView: View {
                     .foregroundStyle(.red)
                     .confirmationDialog("Delete \(food.name)?", isPresented: $confirmsDelete, titleVisibility: .visible) {
                         Button("Delete Food", role: .destructive) { delete(food) }
-                    } message: {
-                        Text("Diary entries you already logged stay as they are.")
-                    }
-            }
-        } else if let recipe {
-            Section {
-                Button("Edit Recipe", systemImage: "pencil") { recipeDraft = RecipeDraft(recipe: recipe) }
-                Button("Delete Recipe", systemImage: "trash", role: .destructive) { confirmsDelete = true }
-                    .foregroundStyle(.red)
-                    .confirmationDialog("Delete \(recipe.name)?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-                        Button("Delete Recipe", role: .destructive) { delete(recipe) }
                     } message: {
                         Text("Diary entries you already logged stay as they are.")
                     }

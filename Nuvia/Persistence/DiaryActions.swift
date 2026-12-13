@@ -34,6 +34,19 @@ extension DiaryEntry {
     }
 }
 
+/// Nothing can be recorded for a day that has not started.
+struct FutureDayError: LocalizedError {
+    var errorDescription: String? { String.app("This day has not started yet. Choose today or an earlier day.") }
+}
+
+extension DayKey {
+    /// Every function that records something for a day calls this first, with the date of that
+    /// moment, so no screen can get around it.
+    func requireStarted(today: DayKey) throws {
+        guard isLoggable(today: today) else { throw FutureDayError() }
+    }
+}
+
 extension ModelContext {
     /// Saves pending changes, or rolls them back so the screen never shows unsaved data.
     func saveOrRollback() throws {
@@ -44,9 +57,14 @@ extension ModelContext {
     }
 
     /// Adds a confirmed draft to the diary and remembers the portion for next time.
-    func log(_ draft: EntryDraft) throws {
-        insert(DiaryEntry(draft: draft))
-        if let key = draft.foodKey {
+    func log(_ draft: EntryDraft, today: DayKey = .today()) throws { try log([draft], today: today) }
+
+    /// Adds several entries at once: all of them or, after an error, none.
+    func log(_ drafts: [EntryDraft], today: DayKey = .today()) throws {
+        for draft in drafts { try draft.day.requireStarted(today: today) }
+        for draft in drafts {
+            insert(DiaryEntry(draft: draft))
+            guard let key = draft.foodKey else { continue }
             let usage = try usage(for: key)
             usage.useCount += 1
             usage.lastUsedAt = .now
@@ -56,8 +74,16 @@ extension ModelContext {
         try saveOrRollback()
     }
 
+    /// Applies an edit. An entry that is already on a later day may stay there, but not move to one.
+    func update(_ entry: DiaryEntry, with draft: EntryDraft, today: DayKey = .today()) throws {
+        if draft.day != entry.day { try draft.day.requireStarted(today: today) }
+        entry.apply(draft)
+        try saveOrRollback()
+    }
+
     /// Repeats entries on another day, at the same time of day. Does not save.
-    func copy(_ entries: [DiaryEntry], to day: DayKey) {
+    func copy(_ entries: [DiaryEntry], to day: DayKey, today: DayKey = .today()) throws {
+        try day.requireStarted(today: today)
         for entry in entries {
             var draft = EntryDraft(entry: entry)
             draft.day = day
@@ -66,7 +92,8 @@ extension ModelContext {
     }
 
     /// Adds or removes water. A day never goes below zero.
-    func addWater(_ milliliters: Double, on day: DayKey) throws {
+    func addWater(_ milliliters: Double, on day: DayKey, today: DayKey = .today()) throws {
+        try day.requireStarted(today: today)
         let key = day.rawValue
         let existing = try fetch(FetchDescriptor<WaterDay>(predicate: #Predicate { $0.dayKey == key })).first
         let total = max(0, (existing?.milliliters ?? 0) + milliliters)
