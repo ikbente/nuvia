@@ -6,21 +6,23 @@ public struct DailyGoals: Codable, Hashable, Sendable {
     public var protein: Double
     public var carbs: Double
     public var fat: Double
+    /// Nil for targets set before fibre was tracked.
+    public var fiber: Double?
 
-    public init(calories: Double, protein: Double, carbs: Double, fat: Double) {
+    public init(calories: Double, protein: Double, carbs: Double, fat: Double, fiber: Double? = nil) {
         self.calories = calories
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.fiber = fiber
     }
-
-    /// EU reference intakes for an average adult (Regulation 1169/2011, Annex XIII).
-    /// A neutral starting point, not a recommendation for a particular person.
-    public static let reference = DailyGoals(calories: 2000, protein: 50, carbs: 260, fat: 70)
 
     public var facts: NutritionFacts {
-        NutritionFacts(calories: calories, protein: protein, carbs: carbs, fat: fat)
+        NutritionFacts(calories: calories, protein: protein, carbs: carbs, fat: fat, fiber: fiber)
     }
+
+    /// Adequate intake for adults (EFSA, 2010), used when a target has no fibre value.
+    public static let adequateFiber = 25.0
 
     public static let calorieRange: ClosedRange<Double> = 500...10_000
     public static let macroRange: ClosedRange<Double> = 0...1_000

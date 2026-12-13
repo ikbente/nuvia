@@ -42,6 +42,15 @@ import Testing
         #expect([NutritionFacts]().total() == .zero)
     }
 
+    @Test func unknownFibreIsNotZero() {
+        let oats = NutritionFacts(calories: 370, protein: 13, carbs: 58, fat: 7, fiber: 10)
+        #expect((rice + rice).fiber == nil)
+        #expect((rice + oats).fiber == 10)
+        #expect(oats.scaled(by: 0.5).fiber == 5)
+        #expect(oats.caloriesFromMacros == 13 * 4 + 58 * 4 + 7 * 9 + 20)
+        #expect(!NutritionFacts(calories: 1, protein: 0, carbs: 0, fat: 0, fiber: -1).isValid)
+    }
+
     @Test func flagsOnlyClearInconsistency() {
         #expect(!rice.looksInconsistent)
         #expect(NutritionFacts(calories: 50, protein: 20, carbs: 50, fat: 10).looksInconsistent)

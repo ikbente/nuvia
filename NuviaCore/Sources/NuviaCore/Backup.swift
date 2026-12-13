@@ -3,7 +3,8 @@ import Foundation
 /// Everything the user owns, in a documented format independent of the database.
 /// Built-in foods are not included: they ship with the app.
 public struct Backup: Codable, Equatable, Sendable {
-    public static let currentVersion = 1
+    /// Version 2 added fibre, product images, photos, the profile and water. Version 1 still restores.
+    public static let currentVersion = 2
     static let formatName = "nuvia-backup"
 
     public struct Food: Codable, Equatable, Sendable {
@@ -12,6 +13,7 @@ public struct Backup: Codable, Equatable, Sendable {
         public var brand: String
         public var barcode: String?
         public var isFromOpenFoodFacts: Bool
+        public var imageURL: String?
         public var basis: NutritionBasis
         public var facts: NutritionFacts
         public var servings: [PortionUnit]
@@ -19,13 +21,15 @@ public struct Backup: Codable, Equatable, Sendable {
 
         public init(
             id: UUID, name: String, brand: String, barcode: String?, isFromOpenFoodFacts: Bool,
-            basis: NutritionBasis, facts: NutritionFacts, servings: [PortionUnit], createdAt: Date
+            imageURL: String? = nil, basis: NutritionBasis, facts: NutritionFacts, servings: [PortionUnit],
+            createdAt: Date
         ) {
             self.id = id
             self.name = name
             self.brand = brand
             self.barcode = barcode
             self.isFromOpenFoodFacts = isFromOpenFoodFacts
+            self.imageURL = imageURL
             self.basis = basis
             self.facts = facts
             self.servings = servings
@@ -113,10 +117,34 @@ public struct Backup: Codable, Equatable, Sendable {
     public struct Goal: Codable, Equatable, Sendable {
         public var from: DayKey
         public var goals: DailyGoals
+        /// True when the target was worked out from the profile instead of typed in.
+        public var isRecommended: Bool?
 
-        public init(from: DayKey, goals: DailyGoals) {
+        public init(from: DayKey, goals: DailyGoals, isRecommended: Bool? = nil) {
             self.from = from
             self.goals = goals
+            self.isRecommended = isRecommended
+        }
+    }
+
+    /// A picture the user took, as JPEG.
+    public struct Photo: Codable, Equatable, Sendable {
+        public var foodKey: String
+        public var data: Data
+
+        public init(foodKey: String, data: Data) {
+            self.foodKey = foodKey
+            self.data = data
+        }
+    }
+
+    public struct Water: Codable, Equatable, Sendable {
+        public var day: DayKey
+        public var milliliters: Double
+
+        public init(day: DayKey, milliliters: Double) {
+            self.day = day
+            self.milliliters = milliliters
         }
     }
 
@@ -150,21 +178,37 @@ public struct Backup: Codable, Equatable, Sendable {
     public var weights: [Weight] = []
     public var goals: [Goal] = []
     public var usages: [Usage] = []
+    public var profile: BodyProfile?
+    public var photos: [Photo] = []
+    public var water: [Water] = []
 
     public init(exportedAt: Date) { self.exportedAt = exportedAt }
 
-    public enum ReadError: LocalizedError, Equatable {
+    private enum CodingKeys: String, CodingKey {
+        case format, version, exportedAt, foods, entries, recipes, weights, goals, usages
+        case profile, photos, water
+    }
+
+    /// Parts from version 1 are required; later ones are optional so older backups still load.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        exportedAt = try values.decode(Date.self, forKey: .exportedAt)
+        foods = try values.decode([Food].self, forKey: .foods)
+        entries = try values.decode([Entry].self, forKey: .entries)
+        recipes = try values.decode([Recipe].self, forKey: .recipes)
+        weights = try values.decode([Weight].self, forKey: .weights)
+        goals = try values.decode([Goal].self, forKey: .goals)
+        usages = try values.decode([Usage].self, forKey: .usages)
+        profile = try values.decodeIfPresent(BodyProfile.self, forKey: .profile)
+        photos = try values.decodeIfPresent([Photo].self, forKey: .photos) ?? []
+        water = try values.decodeIfPresent([Water].self, forKey: .water) ?? []
+    }
+
+    /// The app supplies the wording.
+    public enum ReadError: Error, Equatable {
         case notABackup
         case newerVersion
         case damaged
-
-        public var errorDescription: String? {
-            switch self {
-            case .notABackup: "This file is not a Nuvia backup."
-            case .newerVersion: "This backup was made by a newer version of Nuvia. Update the app first."
-            case .damaged: "This backup is damaged and cannot be restored. Nothing was changed."
-            }
-        }
     }
 
     public func encoded() throws -> Data {
@@ -202,6 +246,9 @@ public struct Backup: Codable, Equatable, Sendable {
             && foods.allSatisfy(\.facts.isValid) && entries.allSatisfy { valid($0.food) }
             && recipes.allSatisfy { $0.servings > 0 && $0.ingredients.allSatisfy(valid) }
             && weights.allSatisfy { $0.kilograms > 0 }
+            && unique(photos.map(\.foodKey)) && unique(water.map(\.day))
+            && water.allSatisfy { $0.milliliters.isFinite && $0.milliliters >= 0 }
+            && profile?.heightCm != 0
     }
 }
 
@@ -214,9 +261,10 @@ public enum CSV {
                 entry.day.isoText, entry.meal.rawValue, entry.food.name,
                 number(entry.food.portion.quantity), entry.food.portion.unit.label,
                 number(total.calories), number(total.protein), number(total.carbs), number(total.fat),
+                total.fiber.map(number) ?? "",
             ]
         }
-        return table(["date", "meal", "food", "quantity", "unit", "kcal", "protein_g", "carbs_g", "fat_g"], rows)
+        return table(["date", "meal", "food", "quantity", "unit", "kcal", "protein_g", "carbs_g", "fat_g", "fiber_g"], rows)
     }
 
     public static func weight(_ weights: [Backup.Weight]) -> String {

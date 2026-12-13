@@ -54,7 +54,11 @@ public enum Statistics {
         let finished = totals.filter { $0.key != today }
         let used = finished.isEmpty ? totals : finished
         guard !used.isEmpty else { return (.zero, 0) }
-        return (used.values.total().scaled(by: 1 / Double(used.count)), used.count)
+        var facts = used.values.total().scaled(by: 1 / Double(used.count))
+        // Days without any fibre value would pull the average towards zero.
+        let fiber = used.values.compactMap(\.fiber)
+        facts.fiber = fiber.isEmpty ? nil : fiber.reduce(0, +) / Double(fiber.count)
+        return (facts, used.count)
     }
 
     public static func points(

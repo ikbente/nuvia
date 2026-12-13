@@ -6,12 +6,15 @@ public struct NutritionFacts: Codable, Hashable, Sendable {
     public var protein: Double
     public var carbs: Double
     public var fat: Double
+    /// Nil when unknown, which is common on labels and in product databases. Never treated as zero.
+    public var fiber: Double?
 
-    public init(calories: Double, protein: Double, carbs: Double, fat: Double) {
+    public init(calories: Double, protein: Double, carbs: Double, fat: Double, fiber: Double? = nil) {
         self.calories = calories
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.fiber = fiber
     }
 
     public static let zero = NutritionFacts(calories: 0, protein: 0, carbs: 0, fat: 0)
@@ -21,7 +24,9 @@ public struct NutritionFacts: Codable, Hashable, Sendable {
             calories: lhs.calories + rhs.calories,
             protein: lhs.protein + rhs.protein,
             carbs: lhs.carbs + rhs.carbs,
-            fat: lhs.fat + rhs.fat
+            fat: lhs.fat + rhs.fat,
+            // The sum of what is known; nil only when neither side is known.
+            fiber: lhs.fiber == nil && rhs.fiber == nil ? nil : (lhs.fiber ?? 0) + (rhs.fiber ?? 0)
         )
     }
 
@@ -32,12 +37,14 @@ public struct NutritionFacts: Codable, Hashable, Sendable {
             calories: calories * factor,
             protein: protein * factor,
             carbs: carbs * factor,
-            fat: fat * factor
+            fat: fat * factor,
+            fiber: fiber.map { $0 * factor }
         )
     }
 
-    /// Energy implied by the macros (4/4/9 kcal per gram).
-    public var caloriesFromMacros: Double { protein * 4 + carbs * 4 + fat * 9 }
+    /// Energy implied by the macros: 4/4/9 kcal per gram, and 2 for fibre, which is not part of
+    /// carbs on European labels.
+    public var caloriesFromMacros: Double { protein * 4 + carbs * 4 + fat * 9 + (fiber ?? 0) * 2 }
 
     /// True when stated calories and macros disagree by more than rounding, fibre or
     /// polyols would normally explain. Used for a gentle hint, never to block saving.
@@ -47,7 +54,7 @@ public struct NutritionFacts: Codable, Hashable, Sendable {
     }
 
     public var isValid: Bool {
-        [calories, protein, carbs, fat].allSatisfy { $0.isFinite && $0 >= 0 }
+        [calories, protein, carbs, fat, fiber ?? 0].allSatisfy { $0.isFinite && $0 >= 0 }
     }
 }
 

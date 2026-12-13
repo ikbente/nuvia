@@ -84,6 +84,13 @@ import Testing
         #expect(result.days == 2)
     }
 
+    @Test func averageFibreUsesKnownDays() {
+        var known = facts(2000)
+        known.fiber = 30
+        let totals = [today.adding(days: -1): known, today.adding(days: -2): facts(2000)]
+        #expect(Statistics.average(totals, today: today).facts.fiber == 30)
+    }
+
     @Test func averageUsesTodayWhenAlone() {
         let result = Statistics.average([today: facts(400)], today: today)
         #expect(result.facts.calories == 400)

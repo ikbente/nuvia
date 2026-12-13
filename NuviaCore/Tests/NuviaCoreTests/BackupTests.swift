@@ -25,11 +25,86 @@ import Testing
                 ingredients: [soup])
         ]
         backup.weights = [.init(id: UUID(), day: day, date: date, kilograms: 80.25)]
-        backup.goals = [.init(from: day, goals: .reference)]
+        backup.goals = [.init(from: day, goals: DailyGoals(calories: 2000, protein: 50, carbs: 260, fat: 70, fiber: 25), isRecommended: true)]
         backup.usages = [
             .init(foodKey: "builtin:x", isFavorite: true, useCount: 2, lastUsedAt: date, lastQuantity: 1, lastUnitLabel: "g")
         ]
+        backup.profile = BodyProfile(
+            birthDay: DayKey(rawValue: 19_960_504), sex: .male, heightCm: 180, activity: .moderate,
+            objective: .lose, weeklyRate: 0.5, targetKilograms: 75, startKilograms: 81, startDay: day)
+        backup.photos = [.init(foodKey: "recipe:x", data: Data([1, 2, 3]))]
+        backup.water = [.init(day: day, milliliters: 750)]
         return backup
+    }
+
+    /// Written by Nuvia 1.0.0. This text must never be updated to match newer code.
+    static let versionOne = """
+        {
+          "entries" : [
+            {
+              "date" : "2026-12-12T18:40:00Z",
+              "day" : 20261212,
+              "food" : {
+                "basis" : "per100g",
+                "facts" : { "calories" : 62.9, "carbs" : 7.3, "fat" : 2, "protein" : 2.9 },
+                "foodKey" : "builtin:mercimek-corbasi",
+                "name" : "Mercimek çorbası",
+                "portion" : { "quantity" : 1.5, "unit" : { "amount" : 250, "label" : "bowl" } },
+                "servings" : [ { "amount" : 250, "label" : "bowl" } ]
+              },
+              "id" : "0B7E4C0E-7A3C-4B0B-9D0E-1F2A3B4C5D6E",
+              "meal" : "dinner"
+            }
+          ],
+          "exportedAt" : "2026-12-13T08:00:00Z",
+          "foods" : [
+            {
+              "barcode" : "4056489018353", "basis" : "per100ml", "brand" : "Milbona",
+              "createdAt" : "2026-12-12T18:00:00Z",
+              "facts" : { "calories" : 38, "carbs" : 2.8, "fat" : 2, "protein" : 1.9 },
+              "id" : "1B7E4C0E-7A3C-4B0B-9D0E-1F2A3B4C5D6E",
+              "isFromOpenFoodFacts" : true, "name" : "Ayran", "servings" : [ ]
+            }
+          ],
+          "format" : "nuvia-backup",
+          "goals" : [
+            { "from" : 20261201, "goals" : { "calories" : 2200, "carbs" : 260, "fat" : 70, "protein" : 120 } }
+          ],
+          "recipes" : [
+            {
+              "createdAt" : "2026-12-10T08:00:00Z", "id" : "2B7E4C0E-7A3C-4B0B-9D0E-1F2A3B4C5D6E",
+              "ingredients" : [
+                {
+                  "basis" : "per100g",
+                  "facts" : { "calories" : 364, "carbs" : 73.6, "fat" : 1, "protein" : 10.3 },
+                  "name" : "Wheat flour",
+                  "portion" : { "quantity" : 500, "unit" : { "amount" : 1, "label" : "g" } },
+                  "servings" : [ ]
+                }
+              ],
+              "name" : "Ekmek", "notes" : "", "servings" : 8, "totalWeight" : 750
+            }
+          ],
+          "usages" : [ { "foodKey" : "builtin:cacik", "isFavorite" : true, "useCount" : 0 } ],
+          "version" : 1,
+          "weights" : [
+            { "date" : "2026-12-12T11:00:00Z", "day" : 20261212, "id" : "3B7E4C0E-7A3C-4B0B-9D0E-1F2A3B4C5D6E", "kilograms" : 80.4 }
+          ]
+        }
+        """
+
+    @Test func readsVersionOne() throws {
+        let backup = try Backup.decode(Data(Self.versionOne.utf8))
+        #expect(backup.entries.first?.food.total.calories == 62.9 * 3.75)
+        #expect(backup.entries.first?.food.facts.fiber == nil)
+        #expect(backup.foods.first?.barcode == "4056489018353")
+        #expect(backup.recipes.first?.ingredients.count == 1)
+        #expect(backup.goals.first?.goals.calories == 2200)
+        #expect(backup.weights.first?.kilograms == 80.4)
+        #expect(backup.usages.first?.isFavorite == true)
+        #expect(backup.profile == nil && backup.photos.isEmpty && backup.water.isEmpty)
+        #expect(backup.version == 2, "Saved again, it becomes the current format")
+        #expect(try Backup.decode(backup.encoded()) == backup)
     }
 
     @Test func roundTrips() throws {
@@ -57,8 +132,8 @@ import Testing
 
     @Test func writesCSV() {
         let lines = CSV.diary(sample.entries).components(separatedBy: "\r\n")
-        #expect(lines[0] == "date,meal,food,quantity,unit,kcal,protein_g,carbs_g,fat_g")
-        #expect(lines[1] == "2026-12-13,lunch,\"Çorba, \"\"anne\"\" usulü\",1.5,bowl,235.88,10.88,27.38,7.5")
+        #expect(lines[0] == "date,meal,food,quantity,unit,kcal,protein_g,carbs_g,fat_g,fiber_g")
+        #expect(lines[1] == "2026-12-13,lunch,\"Çorba, \"\"anne\"\" usulü\",1.5,bowl,235.88,10.88,27.38,7.5,")
         #expect(CSV.weight(sample.weights) == "date,weight_kg\r\n2026-12-13,80.25\r\n")
     }
 }
