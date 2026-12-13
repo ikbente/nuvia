@@ -20,13 +20,14 @@ enum DebugLaunch {
                 NavigationStack {
                     EntryEditorView(
                         draft: EntryDraft(
-                            item: FoodItem(
-                                id: "demo", source: .builtIn, name: "Mercimek çorbası", basis: .per100g,
-                                facts: NutritionFacts(calories: 62, protein: 3.2, carbs: 9, fat: 1.6),
-                                servings: [PortionUnit(label: "bowl", amount: 250)]),
+                            item: FoodLibrary.food(id: "builtin:mercimek-corbasi")!.item,
                             meal: .lunch, day: .today()),
                         mode: .add) {}
                 })
+        case "detail":
+            AnyView(NavigationStack { FoodDetailView(item: FoodLibrary.food(id: "builtin:yaprak-sarma-etli")!.item) })
+        case "foodForm":
+            AnyView(FoodForm(mode: .copy(FoodLibrary.food(id: "builtin:menemen")!.item)))
         default: nil
         }
     }
@@ -36,21 +37,25 @@ enum DebugLaunch {
         let context = container.mainContext
         let today = DayKey.today()
 
-        let samples: [(Meal, Int, String, NutritionFacts, Double)] = [
-            (.breakfast, 8, "Menemen", .init(calories: 95, protein: 5, carbs: 4, fat: 6.8), 250),
-            (.breakfast, 8, "Whole wheat bread", .init(calories: 252, protein: 12.5, carbs: 42.7, fat: 3.5), 60),
-            (.lunch, 13, "Mercimek çorbası", .init(calories: 62, protein: 3.2, carbs: 9, fat: 1.6), 300),
-            (.lunch, 13, "Bulgur pilavı", .init(calories: 130, protein: 3.4, carbs: 21, fat: 3.8), 180),
-            (.snacks, 16, "Apple", .init(calories: 52, protein: 0.3, carbs: 13.8, fat: 0.2), 180),
-        ]
-        for (meal, hour, name, facts, grams) in samples {
-            let noon = today.noon()
-            context.insert(
-                DiaryEntry(
-                    day: today, date: noon.addingTimeInterval(Double(hour - 12) * 3600), meal: meal,
-                    name: name, foodKey: nil, basis: .per100g, facts: facts, servings: [],
-                    portion: Portion(quantity: grams, unit: .gram)))
+        for (meal, id, quantity, unit) in [
+            (Meal.breakfast, "menemen", 1.0, "plate"), (.breakfast, "bread-whole-wheat", 2, "slice"),
+            (.lunch, "mercimek-corbasi", 1, "bowl"), (.lunch, "bulgur-pilavi", 1, "portion"),
+            (.snacks, "apple", 1, "medium"),
+        ] {
+            let item = FoodLibrary.food(id: "builtin:\(id)")!.item
+            try context.log(
+                EntryDraft(
+                    item: item, lastQuantity: quantity, lastUnit: unit, meal: meal, day: today, time: today.noon()))
         }
+        for id in ["yaprak-sarma-zeytinyagli", "lahmacun"] {
+            try context.usage(for: "builtin:\(id)").isFavorite = true
+        }
+        context.insert(
+            Food(
+                name: "Anne's börek", brand: "Homemade", basis: .per100g,
+                facts: .init(calories: 290, protein: 9, carbs: 28, fat: 15.5),
+                servings: [PortionUnit(label: "slice", amount: 140)]))
+
         // Earlier days, so the diary and charts have something to show.
         for offset in 1...45 where offset % 9 != 0 {
             let day = today.adding(days: -offset)

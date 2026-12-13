@@ -30,9 +30,6 @@ struct DiaryView: View {
                         .popover(isPresented: $picksDate) { datePicker }
                 }
             }
-            .safeAreaInset(edge: .bottom, alignment: .trailing) {
-                AddFoodButton { addRequest = AddFoodRequest(day: day) }
-            }
         }
         .sheet(item: $addRequest) { AddFoodView(request: $0) }
     }

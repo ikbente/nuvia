@@ -23,9 +23,9 @@ struct TodayView: View {
 
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 20) {
                     CalorieRing(progress: GoalProgress(consumed: eaten.calories, target: goals.calories))
-                        .frame(maxWidth: 250)
+                        .frame(maxWidth: 220)
                     Text("\(Text(eaten.calories.wholeNumber).foregroundStyle(.primary).fontWeight(.semibold)) eaten of \(goals.calories.wholeNumber) kcal")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -34,6 +34,15 @@ struct TodayView: View {
                         .accessibilityHidden(true)
                     MacroBars(facts: eaten, goals: goals)
                         .surface()
+                    Button { addRequest = AddFoodRequest(day: day) } label: {
+                        Label("Add Food", systemImage: "plus")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
                     meals
                 }
                 .padding(.horizontal, Metrics.pagePadding)
@@ -43,9 +52,6 @@ struct TodayView: View {
             .background(Color.page)
             .navigationTitle("Today")
             .navigationSubtitle(Text(day.noon(), format: .dateTime.weekday(.wide).day().month(.wide)))
-            .safeAreaInset(edge: .bottom, alignment: .trailing) {
-                AddFoodButton { addRequest = AddFoodRequest(day: day) }
-            }
         }
         .sheet(item: $addRequest) { AddFoodView(request: $0) }
         .sensoryFeedback(.success, trigger: entries.count) { $1 > $0 }

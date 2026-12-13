@@ -7,6 +7,7 @@ enum AppTab: String {
 
 struct RootView: View {
     @State private var tab = AppTab.today
+    @State private var catalog = FoodCatalog()
     @State private var today = DayKey.today()
     @State private var diaryDay = DayKey.today()
     @Environment(\.scenePhase) private var scenePhase
@@ -33,6 +34,7 @@ struct RootView: View {
         .onAppear { if let initial = DebugLaunch.tab { tab = initial } }
         .sheet(isPresented: .constant(DebugLaunch.sheet != nil)) { DebugLaunch.sheet }
         #endif
+        .modifier(CatalogSync(catalog: catalog))
     }
 
     private func refreshDay() {

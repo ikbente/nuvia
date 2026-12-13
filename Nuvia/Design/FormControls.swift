@@ -73,20 +73,35 @@ extension View {
         } message: { Text($0) }
     }
 
-    /// Form styling shared by all editing screens, including a way to close the number pad.
+    /// Form styling shared by all editing screens. Scrolling closes the number pad.
     func editorForm() -> some View {
         self
             .scrollContentBackground(.hidden)
             .background(Color.page)
             .scrollDismissesKeyboard(.interactively)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        UIApplication.shared.sendAction(
-                            #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    }
-                }
-            }
+    }
+}
+
+/// The main action of a screen, pinned above the bottom edge or keyboard.
+struct PrimaryButton: View {
+    let title: Text
+    let action: () -> Void
+
+    init(title: LocalizedStringKey, action: @escaping () -> Void) {
+        self.title = Text(title)
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            title
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+        }
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+        .padding(.horizontal, Metrics.pagePadding)
+        .padding(.bottom, 8)
     }
 }

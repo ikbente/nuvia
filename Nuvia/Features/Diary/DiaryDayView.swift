@@ -194,7 +194,7 @@ private struct EditEntrySheet: View {
             EntryEditorView(draft: EntryDraft(entry: entry), mode: .edit(entry)) { dismiss() }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", systemImage: "xmark") { dismiss() }
+                        Button("Cancel", systemImage: "xmark") { dismiss() }.tint(.primary)
                     }
                 }
         }

@@ -67,17 +67,8 @@ struct EntryEditorView: View {
         }
         .safeAreaInset(edge: .bottom) {
             if !isEditing {
-                Button(action: save) {
-                    Text("Add to \(Text(draft.meal.title))")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                }
-                .buttonStyle(.glassProminent)
-                .controlSize(.large)
-                .disabled(!draft.isValid)
-                .padding(.horizontal, Metrics.pagePadding)
-                .padding(.bottom, 8)
+                PrimaryButton(title: "Add to \(Text(draft.meal.title))", action: save)
+                    .disabled(!draft.isValid)
             }
         }
         .interactiveDismissDisabled(draft != original)
@@ -128,7 +119,7 @@ struct EntryEditorView: View {
                 .labelStyle(.iconOnly)
                 .font(.body.weight(.semibold))
                 .frame(width: 44, height: 36)
-                .background(Color.track, in: .capsule)
+                .background(.fill.tertiary, in: .capsule)
         }
         .buttonStyle(.borderless)
         .buttonRepeatBehavior(.enabled)
