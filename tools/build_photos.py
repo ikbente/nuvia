@@ -50,7 +50,9 @@ def text(value):
     """Plain text of an author field, which Commons stores as HTML."""
     value = re.sub(r"<(style|script).*?</\1>", "", value, flags=re.S)
     value = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
-    return value.replace(" ,", ",")[:90]
+    value = re.sub(r"No machine-readable author provided\. (.*?) assumed \(based on copyright claims\)\.", r"\1", value)
+    value = re.sub(r"\s*\(\s*(talk|T ALK|deed)\s*\)", "", value)
+    return value.replace(" ,", ",").replace("( ", "(").replace(" )", ")")[:140]
 
 
 def describe(files):

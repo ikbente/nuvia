@@ -5,6 +5,8 @@ public enum SearchText {
     struct Token: Hashable, Sendable {
         /// Comparable form: "chocolats" → "cocolat".
         let folded: String
+        /// Without accents, otherwise as written: "chocolats".
+        let plain: String
         /// Lowercased spelling as written: "chocolats".
         let written: String
     }
@@ -17,7 +19,7 @@ public enum SearchText {
         var folded = "", written = ""
 
         func finish() {
-            if !folded.isEmpty { tokens.append(Token(folded: simplify(folded), written: written)) }
+            if !folded.isEmpty { tokens.append(Token(folded: simplify(folded), plain: folded, written: written)) }
             folded = ""
             written = ""
         }
@@ -94,14 +96,22 @@ public struct FoodSearchIndex: Sendable {
 
     private struct Word: Sendable {
         let text: String
+        /// Spellings that fold to `text`, without accents.
+        var plains: [String]
         let written: String
         let bytes: [UInt8]
         /// One bit per letter, to rule out typos quickly.
         let letters: UInt32
+
+        /// Whether `plain` is this word or its beginning, apart from accents and plural endings.
+        func isSpelled(_ plain: String) -> Bool {
+            plains.contains { $0.hasPrefix(plain) || plain.hasPrefix($0) }
+        }
     }
 
     private enum Match: UInt8, Comparable {
-        case none, typo, partial, prefix, exact
+        /// The loose ones hold only after folding, such as "choc" and "coco".
+        case none, typo, partial, loosePrefix, prefix, looseExact, exact
         static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
     }
 
@@ -114,11 +124,16 @@ public struct FoodSearchIndex: Sendable {
         var positions: [String: Int] = [:]
 
         func position(_ token: SearchText.Token) -> Int {
-            if let known = positions[token.folded] { return known }
+            if let known = positions[token.folded] {
+                if !vocabulary[known].plains.contains(token.plain) { vocabulary[known].plains.append(token.plain) }
+                return known
+            }
             let bytes = Array(token.folded.utf8)
             positions[token.folded] = vocabulary.count
             vocabulary.append(
-                Word(text: token.folded, written: token.written, bytes: bytes, letters: Self.letters(bytes)))
+                Word(
+                    text: token.folded, plains: [token.plain], written: token.written, bytes: bytes,
+                    letters: Self.letters(bytes)))
             return vocabulary.count - 1
         }
 
@@ -128,7 +143,7 @@ public struct FoodSearchIndex: Sendable {
             if item.source == .product, name.count >= 2 {
                 // "redbull" for Red Bull
                 let joined = name[0].folded + name[1].folded
-                extra.append(.init(folded: joined, written: joined))
+                extra.append(.init(folded: joined, plain: name[0].plain + name[1].plain, written: joined))
             }
             return Entry(
                 item: item, name: name.map(position), aliases: item.aliases.map { SearchText.tokens($0).map(position) },
@@ -153,7 +168,7 @@ public struct FoodSearchIndex: Sendable {
         guard let query = Query(query) else { return [] }
         let found = indexes.map { (index: $0, matches: $0.matches(query)) }
         // "kit kat" also means "kitkat"
-        let joined = query.words.count == 2 ? Query(query.words.joined()) : nil
+        let joined = query.words.count == 2 ? Query(query.plains.joined()) : nil
         let spellings = joined.map { joined in
             indexes.filter { $0.positions[joined.words[0]] != nil }
                 .flatMap { $0.scored(joined, $0.matches(joined), missing: 0, boost: boost) }
@@ -175,30 +190,41 @@ public struct FoodSearchIndex: Sendable {
 
     private struct Query {
         let words: [String]
+        let plains: [String]
         /// Small words and numbers, which may be missing.
         let optional: [Bool]
 
         init?(_ text: String) {
-            let words = SearchText.words(text)
+            let tokens = SearchText.tokens(text)
+            let words = tokens.map(\.folded)
             let optional = words.map { SearchText.fillers.contains($0) || $0.first!.isNumber }
             guard let first = words.first else { return nil }
             let onlySmallWords = optional.allSatisfy { $0 }
             self.words = onlySmallWords ? [first] : words
+            plains = onlySmallWords ? [tokens[0].plain] : tokens.map(\.plain)
             self.optional = onlySmallWords ? [false] : optional
         }
     }
 
     private func matches(_ query: Query) -> [[Match]] {
-        zip(query.words, query.optional).map { word, isOptional in
+        query.words.indices.map { index in
+            let word = query.words[index], plain = query.plains[index]
+            if query.optional[index] { return vocabulary.map { $0.text == word ? Match.exact : Match.none } }
             let bytes = Array(word.utf8)
-            return vocabulary.map { isOptional ? ($0.text == word ? Match.exact : Match.none) : Self.match(word, bytes, $0) }
+            return vocabulary.map { candidate in
+                let match = Self.match(word, bytes, candidate)
+                guard match >= .prefix, !candidate.isSpelled(plain) else { return match }
+                return match == .exact ? .looseExact : .loosePrefix
+            }
         }
     }
 
     private func scored(
         _ query: Query, _ matches: [[Match]], missing allowed: Int, boost: (String) -> Double
     ) -> [(item: FoodItem, score: Double)] {
-        let known = query.words.compactMap { positions[$0] }
+        let known = zip(query.words, query.plains).compactMap { word, plain in
+            positions[word].flatMap { vocabulary[$0].isSpelled(plain) ? $0 : nil }
+        }
         let phrase = known.count == query.words.count ? known : nil
         return entries.compactMap { entry in
             guard var score = Self.score(entry, matches, query.optional, missing: allowed) else { return nil }
@@ -290,7 +316,9 @@ public struct FoodSearchIndex: Sendable {
         for position in field { best = max(best, match[position]) }
         return switch best {
         case .exact: exact
+        case .looseExact: exact - 25
         case .prefix: prefix
+        case .loosePrefix: prefix - 25
         case .partial: partial
         case .typo: typo
         case .none: 0

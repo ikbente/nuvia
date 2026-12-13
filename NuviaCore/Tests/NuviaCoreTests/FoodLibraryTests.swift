@@ -132,6 +132,13 @@ extension BuiltInFood {
         #expect(top(query).hasPrefix(expected), "\(query) → \(ids(query).prefix(4))")
     }
 
+    @Test(arguments: ["choc", "choco", "chocolat"])
+    func chocolateComesBeforeCoconut(query: String) throws {
+        let found = ids(query)
+        let chocolate = try #require(found.firstIndex(of: "builtin:dark-chocolate"))
+        if let coconut = found.firstIndex(of: "builtin:coconut") { #expect(chocolate < coconut, "\(found)") }
+    }
+
     @Test(arguments: [("lahmacn", "builtin:lahmacun"), ("baklvaa", "builtin:baklava"), ("menemn", "builtin:menemen")])
     func toleratesTypos(query: String, expected: String) {
         #expect(top(query).hasPrefix(expected), "\(query) → \(ids(query).prefix(4))")

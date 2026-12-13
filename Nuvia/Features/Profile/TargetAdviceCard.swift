@@ -71,12 +71,15 @@ struct TargetAdviceCard: View {
         }
     }
 
+    /// An estimate is not known to the calorie.
+    private static func rounded(_ calories: Double) -> String { ((calories / 10).rounded() * 10).wholeNumber }
+
     private func explanation(_ advice: TargetAdvice) -> Text {
         switch advice {
         case .correctMaintenance(let amount, let evidence):
             amount < 0
-                ? Text("Over \(evidence.period) days you ate \(evidence.averageIntake.wholeNumber) kcal a day on average. Your weight trend shows that you use less energy than estimated, about \(evidence.maintenance.wholeNumber) kcal a day.")
-                : Text("Over \(evidence.period) days you ate \(evidence.averageIntake.wholeNumber) kcal a day on average. Your weight trend shows that you use more energy than estimated, about \(evidence.maintenance.wholeNumber) kcal a day.")
+                ? Text("Over \(evidence.period) days you ate \(evidence.averageIntake.wholeNumber) kcal a day on average. Your weight trend shows that you use less energy than estimated, about \(Self.rounded(evidence.maintenance)) kcal a day.")
+                : Text("Over \(evidence.period) days you ate \(evidence.averageIntake.wholeNumber) kcal a day on average. Your weight trend shows that you use more energy than estimated, about \(Self.rounded(evidence.maintenance)) kcal a day.")
         case .weightChanged: Text("A different weight needs a different amount of energy.")
         case .targetReached: Text("You can now eat at maintenance to keep it.")
         }
