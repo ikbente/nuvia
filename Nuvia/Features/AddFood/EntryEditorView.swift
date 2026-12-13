@@ -20,9 +20,13 @@ struct EntryEditorView: View {
 
     private let mode: Mode
     private let original: EntryDraft
+    private let product: Product?
     private let onFinish: () -> Void
 
-    init(draft: EntryDraft, mode: Mode, onFinish: @escaping () -> Void) {
+    /// `product`: the scanned or searched product this draft came from. It is kept in My Foods
+    /// with any corrections made here, so it works offline next time.
+    init(draft: EntryDraft, mode: Mode, product: Product? = nil, onFinish: @escaping () -> Void) {
+        self.product = product
         _draft = State(initialValue: draft)
         _showsNutrition = State(initialValue: draft.foodKey == nil)
         self.mode = mode
@@ -40,7 +44,7 @@ struct EntryEditorView: View {
             AmountSection(draft: $draft)
             when
             nutrition
-            if isManual && !isEditing {
+            if isManual && !isEditing && product == nil {
                 Section {
                     Toggle("Save to My Foods", isOn: $savesToFoods)
                 }
@@ -55,7 +59,7 @@ struct EntryEditorView: View {
             }
         }
         .editorForm()
-        .navigationTitle(isEditing ? "Edit Entry" : isManual ? "New Entry" : "Add Food")
+        .navigationTitle(isEditing ? "Edit Entry" : product != nil ? "Add Product" : isManual ? "New Entry" : "Add Food")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isEditing {
@@ -98,8 +102,25 @@ struct EntryEditorView: View {
                     }
                 }
                 FactsSummary(facts: draft.total)
+                if let product { productNote(product) }
             }
             .padding(.vertical, 4)
+        }
+    }
+
+    @ViewBuilder
+    private func productNote(_ product: Product) -> some View {
+        if !product.isFromOpenFoodFacts {
+            Text("New barcode \(product.barcode). Copy the values from the label.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else if product.isComplete {
+            Text("From Open Food Facts. Compare with the label and correct it if needed.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else {
+            Label("Some values are missing in Open Food Facts. Fill them in from the label.", systemImage: "exclamationmark.triangle")
+                .font(.footnote)
         }
     }
 
@@ -139,7 +160,9 @@ struct EntryEditorView: View {
         do {
             switch mode {
             case .add:
-                if isManual && savesToFoods {
+                if let product {
+                    draft.foodKey = try saveProduct(product).key
+                } else if isManual && savesToFoods {
                     let food = Food(name: draft.trimmedName, basis: draft.basis, facts: draft.facts)
                     context.insert(food)
                     draft.foodKey = food.key
@@ -153,6 +176,22 @@ struct EntryEditorView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func saveProduct(_ product: Product) throws -> Food {
+        if let existing = try context.food(barcode: product.barcode) {
+            existing.name = draft.trimmedName
+            existing.basis = draft.basis
+            existing.basisFacts = draft.facts
+            existing.servings = draft.servings
+            return existing
+        }
+        let food = Food(
+            name: draft.trimmedName, brand: product.brand, barcode: product.barcode,
+            isFromOpenFoodFacts: product.isFromOpenFoodFacts, basis: draft.basis, facts: draft.facts,
+            servings: draft.servings)
+        context.insert(food)
+        return food
     }
 
     private func delete(_ entry: DiaryEntry) {

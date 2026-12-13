@@ -126,7 +126,7 @@ private struct IntakeChart: View {
                 if target > 0 {
                     RuleMark(y: .value("Goal", target))
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.secondary)
                         .annotation(position: .top, alignment: .leading, spacing: 2) {
                             Text("Goal \(target.wholeNumber)")
                                 .font(.caption2.weight(.medium))

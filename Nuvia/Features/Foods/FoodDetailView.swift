@@ -141,6 +141,15 @@ struct FoodDetailView: View {
     @ViewBuilder
     private var actions: some View {
         if let food {
+            if let barcode = food.barcode {
+                Section {
+                    LabeledContent("Barcode", value: barcode)
+                } footer: {
+                    if food.isFromOpenFoodFacts {
+                        Text("Based on data from Open Food Facts contributors, available under the Open Database License.")
+                    }
+                }
+            }
             Section {
                 Button("Edit Food", systemImage: "pencil") { formMode = .edit(food) }
                 Button("Delete Food", systemImage: "trash", role: .destructive) { confirmsDelete = true }

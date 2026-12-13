@@ -20,7 +20,7 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    Picker("Weight", selection: $weightUnit) {
+                    Picker("Weight unit", selection: $weightUnit) {
                         ForEach(WeightUnit.allCases) { Text($0.symbol).tag($0) }
                     }
                     Picker("Appearance", selection: $appearance) {
@@ -31,9 +31,10 @@ struct SettingsView: View {
                     NavigationLink("Data and Backup") { DataView() }
                 }
                 Section {
+                    Link("Open Food Facts", destination: URL(string: "https://world.openfoodfacts.org")!)
                     LabeledContent("Version", value: Bundle.main.versionText)
                 } footer: {
-                    Text("Your diary and weight history stay on this iPhone. Ingredient values come from USDA FoodData Central; Turkish dishes are estimates from typical recipes.")
+                    Text("Your diary and weight history stay on this iPhone. Only barcodes and online searches are sent to Open Food Facts, whose data is licensed under the ODbL. Ingredient values come from USDA FoodData Central; Turkish dishes are estimates from typical recipes.")
                 }
             }
             .scrollContentBackground(.hidden)

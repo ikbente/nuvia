@@ -28,12 +28,42 @@ enum DebugLaunch {
             AnyView(NavigationStack { FoodDetailView(item: FoodLibrary.food(id: "builtin:yaprak-sarma-etli")!.item) })
         case "recipe":
             AnyView(RecipeEditorView(draft: RecipeDraft(dish: FoodLibrary.food(id: "builtin:kuru-fasulye")!), recipe: nil))
+        case "weight":
+            AnyView(
+                NavigationStack {
+                    ScrollView {
+                        WeightTrend(range: .quarter, today: .today())
+                        NutritionTrend(range: .month, today: .today())
+                    }
+                    .padding().background(Color.page)
+                })
+        case "scan":
+            AnyView(BarcodeScannerView { _ in })
+        case "product":
+            AnyView(
+                NavigationStack {
+                    EntryEditorView(
+                        draft: EntryDraft(product: demoProduct, meal: .snacks, day: .today()), mode: .add,
+                        product: demoProduct) {}
+                })
         case "data":
             AnyView(NavigationStack { DataView() })
         case "foodForm":
             AnyView(FoodForm(mode: .copy(FoodLibrary.food(id: "builtin:menemen")!.item)))
         default: nil
         }
+    }
+
+    /// Incomplete on purpose, to show the missing-value note.
+    private static var demoProduct: Product {
+        var product = Product(unknownBarcode: "4056489018353")
+        product.isFromOpenFoodFacts = true
+        product.name = "Ayran"
+        product.brand = "Milbona"
+        product.basis = .per100ml
+        product.calories = 38
+        product.serving = PortionUnit(label: "serving", amount: 250)
+        return product
     }
 
     static func demoContainer() throws -> ModelContainer {

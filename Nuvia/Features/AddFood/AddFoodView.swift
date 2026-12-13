@@ -26,9 +26,23 @@ struct AddFoodView: View {
     @State private var request: AddFoodRequest
     @State private var query = ""
     @State private var searchIsActive = false
-    @State private var path: [EntryDraft] = []
+    @State private var path: [Route] = []
+    @State private var online = OnlineSearch.idle
+    @State private var scans = false
     @State private var justAdded: [String: Int] = [:]
     @State private var errorMessage: String?
+
+    private enum Route: Hashable {
+        case entry(EntryDraft)
+        case product(Product)
+    }
+
+    private enum OnlineSearch: Equatable {
+        case idle
+        case loading(String)
+        case results([Product])
+        case failed(String)
+    }
 
     init(request: AddFoodRequest) { _request = State(initialValue: request) }
 
@@ -57,8 +71,28 @@ struct AddFoodView: View {
                         .tint(.primary)
                 }
             }
-            .navigationDestination(for: EntryDraft.self) { draft in
-                EntryEditorView(draft: draft, mode: .add) { dismiss() }
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .entry(let draft):
+                    EntryEditorView(draft: draft, mode: .add) { dismiss() }
+                case .product(let product):
+                    EntryEditorView(
+                        draft: EntryDraft(product: product, meal: request.meal, day: request.day), mode: .add,
+                        product: product
+                    ) { dismiss() }
+                }
+            }
+            .onSubmit(of: .search) { startOnlineSearch() }
+            .onChange(of: query) { online = .idle }
+            .task(id: online) { await runOnlineSearch() }
+        }
+        .sheet(isPresented: $scans) {
+            BarcodeScannerView { result in
+                scans = false
+                switch result {
+                case .own(let item): path.append(.entry(draft(item, usages.byKey)))
+                case .product(let product): path.append(.product(product))
+                }
             }
         }
         .errorAlert($errorMessage)
@@ -75,8 +109,9 @@ struct AddFoodView: View {
             Picker("Meal", selection: $request.meal) {
                 ForEach(Meal.allCases) { Text($0.title).tag($0) }
             }
-            Button { path.append(EntryDraft(meal: request.meal, day: request.day)) } label: {
-                Label("Enter Manually", systemImage: "square.and.pencil")
+            Button("Scan Barcode", systemImage: "barcode.viewfinder") { scans = true }
+            Button("Enter Manually", systemImage: "square.and.pencil") {
+                path.append(.entry(EntryDraft(meal: request.meal, day: request.day)))
             }
         }
         let recent = recentItems
@@ -107,22 +142,67 @@ struct AddFoodView: View {
     @ViewBuilder
     private func results(_ usage: [String: FoodUsage]) -> some View {
         let found = catalog.search(query, usage: usage)
-        Section { ForEach(found) { row($0, usage) } }
         Section {
-            Button {
+            ForEach(found) { row($0, usage) }
+            Button("Enter “\(query)” Manually", systemImage: "square.and.pencil") {
                 path.append(
-                    EntryDraft(name: query.trimmingCharacters(in: .whitespaces), meal: request.meal, day: request.day))
-            } label: {
-                Label("Enter “\(query)” Manually", systemImage: "square.and.pencil")
+                    .entry(
+                        EntryDraft(
+                            name: query.trimmingCharacters(in: .whitespaces), meal: request.meal, day: request.day)))
             }
         } header: {
             if found.isEmpty { Text("No matching foods") }
+        }
+        packaged
+    }
+
+    /// Online results, only after an explicit request: the service forbids search-as-you-type.
+    private var packaged: some View {
+        Section {
+            switch online {
+            case .idle:
+                Button("Search Packaged Foods Online", systemImage: "magnifyingglass") { startOnlineSearch() }
+            case .loading:
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text("Searching Open Food Facts…").foregroundStyle(.secondary)
+                }
+            case .results(let products):
+                if products.isEmpty { Text("No packaged foods found").foregroundStyle(.secondary) }
+                ForEach(products) { product in
+                    Button { path.append(.product(product)) } label: { ProductRow(product: product) }
+                        .buttonStyle(.plain)
+                }
+            case .failed(let message):
+                Text(message).foregroundStyle(.secondary)
+                Button("Try Again", systemImage: "arrow.clockwise") { startOnlineSearch() }
+            }
+        } header: {
+            Text("Packaged foods")
+        } footer: {
+            if case .results = online { Text("Data: Open Food Facts contributors, ODbL.") }
+        }
+    }
+
+    private func startOnlineSearch() {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.count >= 2 { online = .loading(text) }
+    }
+
+    private func runOnlineSearch() async {
+        guard case .loading(let text) = online else { return }
+        do {
+            let results = try await ProductService.shared.search(text)
+            if online == .loading(text) { online = .results(results) }
+        } catch is CancellationError {
+        } catch {
+            if online == .loading(text) { online = .failed(error.localizedDescription) }
         }
     }
 
     private func row(_ item: FoodItem, _ usage: [String: FoodUsage]) -> some View {
         HStack(spacing: 4) {
-            Button { path.append(draft(item, usage)) } label: { FoodRow(item: item, usage: usage[item.id]) }
+            Button { path.append(.entry(draft(item, usage))) } label: { FoodRow(item: item, usage: usage[item.id]) }
                 .buttonStyle(.plain)
             Button { quickAdd(item, usage) } label: {
                 Image(systemName: justAdded[item.id] == nil ? "plus.circle.fill" : "checkmark.circle.fill")

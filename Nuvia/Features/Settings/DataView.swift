@@ -49,6 +49,16 @@ struct DataView: View {
                 Text("Spreadsheet")
             }
             Section {
+                Button("Clear Product Cache", systemImage: "eraser") {
+                    Task {
+                        await ProductService.shared.clearCache()
+                        message = String(localized: "The product cache is empty.")
+                    }
+                }
+            } footer: {
+                Text("Removes downloaded product information. Foods you logged or saved are kept.")
+            }
+            Section {
                 Button("Delete All Data", systemImage: "trash", role: .destructive) { confirmsDelete = true }
                     .foregroundStyle(.red)
             } footer: {
@@ -140,6 +150,7 @@ struct DataView: View {
         do {
             try context.deleteAllData()
             try? FileManager.default.removeItem(at: Store.safetyCopy)
+            Task { await ProductService.shared.clearCache() }
             message = String(localized: "All data was deleted.")
         } catch {
             errorMessage = error.localizedDescription
