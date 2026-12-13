@@ -14,8 +14,8 @@ import Testing
         var draft = EntryDraft(item: item, meal: .dinner, day: day)
         draft.setUnit(.gram)
         draft.portion.quantity = 320
-        try context.log(draft)
-        try context.log(draft)
+        try context.log(draft, today: day)
+        try context.log(draft, today: day)
 
         #expect(try context.fetchCount(FetchDescriptor<DiaryEntry>()) == 2)
         let usages = try context.fetch(FetchDescriptor<FoodUsage>())
@@ -28,14 +28,13 @@ import Testing
     @Test func editingAnEntryRoundTrips() throws {
         let context = ModelContext(try Store.inMemory())
         let item = try #require(FoodLibrary.food(id: "builtin:lahmacun")).item
-        try context.log(EntryDraft(item: item, meal: .lunch, day: day))
+        try context.log(EntryDraft(item: item, meal: .lunch, day: day), today: day)
         let entry = try #require(try context.fetch(FetchDescriptor<DiaryEntry>()).first)
         var draft = EntryDraft(entry: entry)
         draft.portion.quantity = 2
         draft.meal = .dinner
         draft.day = day.adding(days: -1)
-        entry.apply(draft)
-        try context.save()
+        try context.update(entry, with: draft, today: day)
         #expect(entry.facts.calories == item.facts.calories * 2.6)
         #expect(entry.meal == .dinner)
         #expect(DayKey(entry.date) == entry.day)
@@ -75,9 +74,9 @@ import Testing
     @Test func copyingAMealKeepsAmountsAndTime() throws {
         let context = ModelContext(try Store.inMemory())
         let item = try #require(FoodLibrary.food(id: "builtin:menemen")).item
-        try context.log(EntryDraft(item: item, meal: .breakfast, day: day.adding(days: -1)))
+        try context.log(EntryDraft(item: item, meal: .breakfast, day: day.adding(days: -1)), today: day)
         let before = try context.fetch(FetchDescriptor<DiaryEntry>())
-        context.copy(before, to: day)
+        try context.copy(before, to: day, today: day)
         try context.save()
         let key = day.rawValue
         let copies = try context.fetch(FetchDescriptor<DiaryEntry>(predicate: #Predicate { $0.dayKey == key }))
@@ -91,15 +90,68 @@ import Testing
 
     @Test func waterAddsUpAndNeverGoesBelowZero() throws {
         let context = ModelContext(try Store.inMemory())
-        try context.addWater(250, on: day)
-        try context.addWater(250, on: day)
-        try context.addWater(250, on: day.adding(days: 1))
+        let next = day.adding(days: 1)
+        try context.addWater(250, on: day, today: next)
+        try context.addWater(250, on: day, today: next)
+        try context.addWater(250, on: next, today: next)
         var days = try context.fetch(FetchDescriptor<WaterDay>(sortBy: [SortDescriptor(\.dayKey)]))
         #expect(days.map(\.milliliters) == [500, 250])
-        try context.addWater(-1_000, on: day)
+        try context.addWater(-1_000, on: day, today: next)
         days = try context.fetch(FetchDescriptor<WaterDay>())
         #expect(days.map(\.dayKey) == [day.adding(days: 1).rawValue])
-        try context.addWater(-250, on: day)
+        try context.addWater(-250, on: day, today: next)
         #expect(try context.fetchCount(FetchDescriptor<WaterDay>()) == 1)
+    }
+
+    @Test func nothingIsRecordedForALaterDay() throws {
+        let context = ModelContext(try Store.inMemory())
+        let item = try #require(FoodLibrary.food(id: "builtin:cacik")).item
+        let tomorrow = day.adding(days: 1)
+        let draft = EntryDraft(item: item, meal: .lunch, day: tomorrow)
+        let habit = Habit(name: "Walk", symbol: "figure.walk", sortIndex: 0)
+        context.insert(habit)
+        let recipe = try context.save(RecipeDraft(dish: #require(FoodLibrary.food(id: "builtin:cacik"))), to: nil)
+        try context.markPrepared(recipe, on: day, today: day)
+        let left = recipe.portionsLeft
+        try context.log(EntryDraft(item: item, meal: .lunch, day: day), today: day)
+        let entry = try #require(try context.fetch(FetchDescriptor<DiaryEntry>()).first)
+
+        #expect(throws: FutureDayError.self) { try context.log(draft, today: day) }
+        #expect(throws: FutureDayError.self) {
+            // One bad day stops the whole group.
+            try context.log([EntryDraft(item: item, meal: .lunch, day: day), draft], today: day)
+        }
+        #expect(throws: FutureDayError.self) { try context.copy([entry], to: tomorrow, today: day) }
+        #expect(throws: FutureDayError.self) { try context.update(entry, with: draft, today: day) }
+        #expect(throws: FutureDayError.self) { try context.addWater(250, on: tomorrow, today: day) }
+        #expect(throws: FutureDayError.self) { try context.setWeight(kilograms: 80, on: tomorrow, today: day) }
+        #expect(throws: FutureDayError.self) { try context.setHabit(habit, to: 1, on: tomorrow, today: day) }
+        #expect(throws: FutureDayError.self) { try context.markPrepared(recipe, on: tomorrow, today: day) }
+        #expect(throws: FutureDayError.self) { try context.logPrepared(recipe, meal: .lunch, day: tomorrow, today: day) }
+
+        try context.save()
+        #expect(recipe.portionsLeft == left)
+        #expect(try context.fetch(FetchDescriptor<DiaryEntry>()).map(\.day) == [day])
+        #expect(try context.fetchCount(FetchDescriptor<WaterDay>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<WeightEntry>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<HabitDay>()) == 0)
+        // Without an explicit day, the date of the phone decides.
+        let later = EntryDraft(item: item, meal: .lunch, day: DayKey.today().adding(days: 1))
+        #expect(throws: FutureDayError.self) { try context.log(later) }
+    }
+
+    /// Entries made for a later day before this was prevented are kept and can be corrected.
+    @Test func anOldEntryOnALaterDayCanBeMovedBack() throws {
+        let context = ModelContext(try Store.inMemory())
+        let item = try #require(FoodLibrary.food(id: "builtin:cacik")).item
+        let entry = DiaryEntry(draft: EntryDraft(item: item, meal: .lunch, day: day.adding(days: 3)))
+        context.insert(entry)
+        var draft = EntryDraft(entry: entry)
+        draft.portion.quantity = 2
+        try context.update(entry, with: draft, today: day)
+        #expect(entry.portion.quantity == 2 && entry.day == day.adding(days: 3))
+        draft.day = day
+        try context.update(entry, with: draft, today: day)
+        #expect(entry.day == day)
     }
 }

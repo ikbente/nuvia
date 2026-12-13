@@ -13,7 +13,7 @@ struct RecipesView: View {
             switch self {
             case .meals: "Meals"
             case .recipes: "Recipes"
-            case .prep: "Meal prep"
+            case .prep: "Prepped"
             case .foods: "Foods"
             }
         }

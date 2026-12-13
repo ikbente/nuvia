@@ -56,7 +56,7 @@ struct RecipeDetailView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(recipe.name).font(.title2.weight(.semibold))
-                        Text("\(recipe.servings.upToTwoDecimals) servings · \(recipe.ingredients.count) ingredients")
+                        Text("Serves \(recipe.servings.upToTwoDecimals) · \(recipe.ingredients.count) ingredients")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -92,7 +92,7 @@ struct RecipeDetailView: View {
                 Text("Ingredients")
             } footer: {
                 if factor != 1 {
-                    Text("Amounts are for \(servings.upToTwoDecimals) servings. The saved recipe stays at \(recipe.servings.upToTwoDecimals).")
+                    Text("Amounts are adjusted here only. The saved recipe serves \(recipe.servings.upToTwoDecimals).")
                 }
             }
             if !recipe.notes.isEmpty {

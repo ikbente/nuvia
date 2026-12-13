@@ -16,9 +16,19 @@ import Testing
 
     func fill(_ context: ModelContext) throws {
         let dish = try #require(FoodLibrary.food(id: "builtin:kuru-fasulye"))
-        try context.log(EntryDraft(item: dish.item, meal: .dinner, day: day))
-        try context.save(RecipeDraft(dish: dish), to: nil)
-        try context.setWeight(kilograms: 80.5, on: day)
+        try context.log(EntryDraft(item: dish.item, meal: .dinner, day: day), today: day)
+        let recipe = try context.save(RecipeDraft(dish: dish), to: nil)
+        try context.markPrepared(recipe, on: day, today: day)
+        try context.save(
+            MealDraft(name: "Breakfast", meal: .breakfast, items: [.init(food: .ingredient(dish.item)), .init(food: .ingredient(dish.item))]),
+            to: nil)
+        let walk = Habit(
+            name: "Walk", symbol: "figure.walk", target: 30, unit: "min", step: 10, reminder: 1_080, sortIndex: 1)
+        let gym = Habit(name: "Gym", symbol: "dumbbell", sortIndex: 0)
+        context.insert(walk)
+        context.insert(gym)
+        try context.setHabit(walk, to: 20, on: day, today: day)
+        try context.setWeight(kilograms: 80.5, on: day, today: day)
         try context.setGoals(DailyGoals(calories: 2000, protein: 50, carbs: 260, fat: 70, fiber: 25), from: day, isRecommended: true)
         try context.setProfile(
             BodyProfile(
@@ -43,6 +53,8 @@ import Testing
         let source = try makeContext(), target = try makeContext()
         try fill(source)
         let backup = try source.makeBackup()
+        #expect(backup.habits.map(\.name) == ["Gym", "Walk"] && backup.habitDays.count == 1)
+        #expect(backup.meals.first?.items.count == 2 && backup.recipes.first?.portionsLeft != nil)
         try target.restore(Backup.decode(backup.encoded()), safetyCopy: .temporaryDirectory.appending(path: "\(UUID()).json"))
         #expect(try normalized(target.makeBackup()) == normalized(backup))
     }
@@ -53,7 +65,7 @@ import Testing
         let backup = try context.makeBackup()
         let entry = try #require(try context.fetch(FetchDescriptor<DiaryEntry>()).first)
         entry.name = "Changed"
-        try context.setWeight(kilograms: 90, on: day.adding(days: -1))
+        try context.setWeight(kilograms: 90, on: day.adding(days: -1), today: day)
 
         let safety = URL.temporaryDirectory.appending(path: "\(UUID()).json")
         try context.restore(backup, safetyCopy: safety)
@@ -69,6 +81,9 @@ import Testing
         #expect(left.entries.isEmpty && left.foods.isEmpty && left.recipes.isEmpty)
         #expect(left.weights.isEmpty && left.goals.isEmpty && left.usages.isEmpty)
         #expect(left.profile == nil && left.photos.isEmpty && left.water.isEmpty)
+        #expect(left.meals.isEmpty && left.habits.isEmpty && left.habitDays.isEmpty)
+        #expect(try context.fetchCount(FetchDescriptor<SavedMealItem>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<HabitDay>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<RecipeIngredient>()) == 0)
     }
 
@@ -90,8 +105,8 @@ import Testing
 
     @Test func oneWeightPerDay() throws {
         let context = try makeContext()
-        try context.setWeight(kilograms: 80, on: day)
-        try context.setWeight(kilograms: 79.4, on: day)
+        try context.setWeight(kilograms: 80, on: day, today: day)
+        try context.setWeight(kilograms: 79.4, on: day, today: day)
         let weights = try context.fetch(FetchDescriptor<WeightEntry>())
         #expect(weights.map(\.kilograms) == [79.4])
     }
