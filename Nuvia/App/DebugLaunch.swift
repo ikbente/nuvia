@@ -38,7 +38,9 @@ enum DebugLaunch {
     /// which belongs to the system and cannot be driven reliably by a test.
     static var backupFile: Data? {
         guard let kind = UserDefaults.standard.string(forKey: "backupFile") else { return nil }
-        guard kind != "other", var backup = try? demoContainer().mainContext.makeBackup() else { return Data("{}".utf8) }
+        guard kind != "other", let container = try? demoContainer() else { return Data("{}".utf8) }
+        // A context does not keep its container alive, and reading without one crashes.
+        guard var backup = withExtendedLifetime(container, { try? container.mainContext.makeBackup() }) else { return nil }
         if kind == "noProfile" { backup.profile = nil }
         return try? backup.encoded()
     }

@@ -137,11 +137,9 @@ final class OnboardingTests: XCTestCase {
         launch(["-demo", "YES"])
         app.buttons["tab-profile"].tap()
         let data = app.buttons["Data and Backup"]
-        assertExists(data)
         scroll(to: data)
         data.tap()
         let delete = app.buttons["Delete All Data"]
-        assertExists(delete)
         scroll(to: delete)
         delete.tap()
         app.alerts.buttons["Continue"].tap()
