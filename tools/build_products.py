@@ -28,6 +28,18 @@ OUT = pathlib.Path(__file__).parent.parent / "NuviaCore/Sources/NuviaCore/Resour
 IMAGES = "https://images.openfoodfacts.org/images/products/"
 # Number of products per market. A product popular in several markets counts once.
 MARKETS = {"fr": 1000, "ca": 600, "us": 700, "be": 350, "ch": 350}
+# People who scan products scan few sweets and soft drinks, so the best-known brands of these
+# markets get their most scanned products whatever the rank.
+BRANDS = """kitkat|kit kat|twix|snickers|mars|bounty|milka|haribo|toblerone|smarties|m&m's|kinder|raffaello|ferrero rocher
+lindt|cote d'or|oreo|lu|pringles|doritos|lay's|cheetos|ritz|tuc|ruffles|fritos|cheez-it|goldfish|reese's|hershey's|skittles
+starburst|ben & jerry's|haagen-dazs|magnum|cornetto|fanta|sprite|pepsi|7up|dr pepper|mountain dew|schweppes|lipton|red bull
+monster|gatorade|powerade|tropicana|innocent|starbucks|leibniz|bonne maman|st michel|nesquik|kellogg's|cheerios|quaker
+danone|activia|la laitiere|yoplait|chobani|fage|president|babybel|la vache qui rit|boursin|philadelphia|kraft|heinz|amora
+maille|knorr|maggi|barilla|panzani|buitoni|findus|picard|mccain|fleury michon|herta|president's choice|compliments
+no name|selection|coop|migros|m-classic|emmi|zweifel|ovomaltine|rivella|delhaize|vico|tyrrell's|clif|nature valley
+quest|kind|skippy|jif|campbell's|stouffer's|digiorno|eggo|pillsbury|nutella|vachon|tim hortons|black diamond|cracker barrel"""
+BRANDS = [b.strip() for line in BRANDS.splitlines() for b in line.split("|")]
+PER_BRAND = 6
 YEARS = ("2026", "2025")
 RANK = re.compile(r"top-(\d+)-(" + "|".join(MARKETS) + r")-scans-(" + "|".join(YEARS) + ")")
 LIQUID = re.compile(r"\d\s*(ml|cl|dl|l|litres?|liters?|fl\.? ?oz)\b", re.I)
@@ -99,7 +111,7 @@ def read(line, columns):
     serving = number(row["serving_quantity"])
     image = row["image_small_url"] or row["image_url"]
     return dict(
-        code=row["code"], name=name, brand=brand, facts=[kcal, protein, carbs, fat, fibre], liquid=liquid,
+        code=row["code"], name=name, brand=brand, brands=brands, facts=[kcal, protein, carbs, fat, fibre], liquid=liquid,
         serving=serving if serving and 1 <= serving <= 1000 else None,
         image=image.removeprefix(IMAGES) if image.startswith(IMAGES) else None,
         scans=number(row["unique_scans_n"]) or 0, ranks=ranks)
@@ -163,6 +175,15 @@ def main():
         ranked = sorted((p for p in unique if market in p["ranks"]), key=lambda p: (p["ranks"][market], -p["scans"]))
         for p in ranked[:wanted]:
             chosen[p["code"]] = p
+    by_brand = collections.defaultdict(list)
+    for p in sorted(unique, key=lambda p: -p["scans"]):
+        for brand in {p["brand"], *p["brands"]}:
+            by_brand[fold(brand)].append(p)
+    for brand in BRANDS:
+        found = by_brand[fold(brand)]
+        if not found:
+            print(f"nothing from {brand}")
+        chosen |= {p["code"]: p for p in found[:PER_BRAND]}
     rows = sorted(chosen.values(), key=lambda p: (-p["scans"], p["code"]))
     add_names(rows)
 
