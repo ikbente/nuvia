@@ -71,4 +71,35 @@ import Testing
         #expect(first.imageURL != nil)
         #expect(first.isFromOpenFoodFacts)
     }
+
+    @Test func copyingAMealKeepsAmountsAndTime() throws {
+        let context = ModelContext(try Store.inMemory())
+        let item = try #require(FoodLibrary.food(id: "builtin:menemen")).item
+        try context.log(EntryDraft(item: item, meal: .breakfast, day: day.adding(days: -1)))
+        let before = try context.fetch(FetchDescriptor<DiaryEntry>())
+        context.copy(before, to: day)
+        try context.save()
+        let key = day.rawValue
+        let copies = try context.fetch(FetchDescriptor<DiaryEntry>(predicate: #Predicate { $0.dayKey == key }))
+        #expect(copies.count == 1)
+        #expect(copies.first?.facts == before.first?.facts)
+        #expect(copies.first?.meal == .breakfast)
+        #expect(copies.first.map { DayKey($0.date) } == day)
+        #expect(copies.first?.id != before.first?.id)
+        #expect(before.first?.day == day.adding(days: -1), "the original stays")
+    }
+
+    @Test func waterAddsUpAndNeverGoesBelowZero() throws {
+        let context = ModelContext(try Store.inMemory())
+        try context.addWater(250, on: day)
+        try context.addWater(250, on: day)
+        try context.addWater(250, on: day.adding(days: 1))
+        var days = try context.fetch(FetchDescriptor<WaterDay>(sortBy: [SortDescriptor(\.dayKey)]))
+        #expect(days.map(\.milliliters) == [500, 250])
+        try context.addWater(-1_000, on: day)
+        days = try context.fetch(FetchDescriptor<WaterDay>())
+        #expect(days.map(\.dayKey) == [day.adding(days: 1).rawValue])
+        try context.addWater(-250, on: day)
+        #expect(try context.fetchCount(FetchDescriptor<WaterDay>()) == 1)
+    }
 }

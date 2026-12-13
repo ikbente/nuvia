@@ -67,6 +67,10 @@ jobs:
             ${ONLY:+-only-testing:"$ONLY"} \
             -parallel-testing-enabled NO | xcbeautify
 
+      - name: Check French texts
+        if: inputs.mode != 'ipa'
+        run: python3 tools/check_translations.py "$RUNNER_TEMP/DerivedData"
+
       - uses: actions/upload-artifact@v7
         if: inputs.mode == 'test' && failure()
         with:
