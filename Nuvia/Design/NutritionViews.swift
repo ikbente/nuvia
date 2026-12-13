@@ -21,7 +21,9 @@ struct FactsSummary: View {
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             ForEach(Macro.allCases) { macro in
-                VStack(alignment: .leading, spacing: 2) {
+                let pair = typeSize.isAccessibilitySize
+                    ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                pair {
                     HStack(spacing: 4) {
                         Circle().fill(macro.color).frame(width: 7, height: 7)
                         Text(macro.title).font(.caption).foregroundStyle(.secondary)

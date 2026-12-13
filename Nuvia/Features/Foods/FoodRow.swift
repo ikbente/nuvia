@@ -6,10 +6,15 @@ struct FoodRow: View {
     let item: FoodItem
     var usage: FoodUsage?
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var draft: EntryDraft { EntryDraft(item: item, usage: usage, meal: .snacks, day: .today()) }
 
     var body: some View {
-        HStack(spacing: 12) {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(item.name)
@@ -28,8 +33,8 @@ struct FoodRow: View {
                         .lineLimit(1)
                 }
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
+            if !isLarge { Spacer(minLength: 8) }
+            VStack(alignment: isLarge ? .leading : .trailing, spacing: 2) {
                 Text("\(isEstimate ? "~" : "")\(draft.total.calories.wholeNumber)")
                     .font(.body.weight(.medium))
                     .monospacedDigit()
@@ -40,6 +45,7 @@ struct FoodRow: View {
                     .lineLimit(1)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

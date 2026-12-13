@@ -141,15 +141,23 @@ private struct FactsHeadline: View {
     let total: NutritionFacts
     let goals: DailyGoals
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         let progress = GoalProgress(consumed: total.calories, target: goals.calories)
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Text(total.calories.wholeNumber)
-                .font(.system(.title, design: .rounded, weight: .semibold))
-                .contentTransition(.numericText(value: total.calories))
-            Text("of \(goals.calories.wholeNumber) kcal")
-                .foregroundStyle(.secondary)
-            Spacer()
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 5))
+        layout {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(total.calories.wholeNumber)
+                    .font(.system(.title, design: .rounded, weight: .semibold))
+                    .contentTransition(.numericText(value: total.calories))
+                Text("of \(goals.calories.wholeNumber) kcal")
+                    .foregroundStyle(.secondary)
+            }
+            if !isLarge { Spacer() }
             Text(progress.isOver
                 ? "\(abs(progress.remaining).wholeNumber) over"
                 : "\(abs(progress.remaining).wholeNumber) left")

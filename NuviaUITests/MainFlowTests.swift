@@ -18,6 +18,10 @@ final class MainFlowTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
     }
 
+    private func scroll(to element: XCUIElement) {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+    }
+
     private func assertExists(_ element: XCUIElement, _ message: String = "", line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: 8), message, line: line)
     }
@@ -38,7 +42,7 @@ final class MainFlowTests: XCTestCase {
 
         tab("Diary")
         let entry = button(containing: "Karnıyarık")
-        for _ in 0..<5 where !entry.isHittable { app.swipeUp() }
+        scroll(to: entry)
         assertExists(entry, "The entry is in the diary")
         XCTAssertTrue(entry.label.contains("1.5"), "The changed portion was saved: \(entry.label)")
 
@@ -61,13 +65,13 @@ final class MainFlowTests: XCTestCase {
         name.tap()
         name.typeText("Test snack\n")
         let calories = app.textFields["Calories"]
-        for _ in 0..<4 where !calories.isHittable { app.swipeUp() }
+        scroll(to: calories)
         calories.tap()
         calories.typeText("123")
         app.buttons["primaryAction"].tap()
         tab("Diary")
         let entry = button(containing: "Test snack")
-        for _ in 0..<5 where !entry.isHittable { app.swipeUp() }
+        scroll(to: entry)
         assertExists(entry)
         XCTAssertTrue(entry.label.contains("123"), entry.label)
     }
@@ -81,10 +85,11 @@ final class MainFlowTests: XCTestCase {
         assertExists(row)
         row.tap()
         let make = app.buttons["Make My Own Recipe"]
-        for _ in 0..<6 where !(make.exists && make.isHittable) { app.swipeUp() }
+        scroll(to: make)
         make.tap()
         let name = app.textFields["Recipe name"]
         assertExists(name)
+        scroll(to: app.buttons["Add Ingredients"])
         app.buttons["Add Ingredients"].tap()
         let ingredients = app.searchFields["Search foods"].firstMatch
         assertExists(ingredients)
@@ -103,12 +108,13 @@ final class MainFlowTests: XCTestCase {
     func testWeightAndGoals() {
         tab("Progress")
         let add = app.buttons["Add Weight"]
-        for _ in 0..<4 where !(add.exists && add.isHittable) { app.swipeUp() }
+        scroll(to: add)
         add.tap()
         let field = app.textFields["Weight"]
         assertExists(field)
+        // Tapping selects the old value, so typing replaces it.
         field.tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "77.7")
+        field.typeText("77.7")
         app.navigationBars["Add Weight"].buttons["Save"].tap()
         assertExists(app.staticTexts["77.7"], "The new weight is shown")
 
@@ -117,7 +123,7 @@ final class MainFlowTests: XCTestCase {
         let calories = app.textFields["Calories"]
         assertExists(calories)
         calories.tap()
-        calories.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "2300")
+        calories.typeText("2300")
         app.navigationBars["Daily Goals"].buttons["Save"].tap()
         assertExists(button(containing: "2,300"), "The new goal is shown")
     }

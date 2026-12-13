@@ -92,6 +92,7 @@ private struct IntakeChart: View {
     @Binding var metric: TrendMetric
 
     @State private var touchedDate: Date?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var selected: TrendPoint? {
         guard let touchedDate else { return nil }
@@ -137,7 +138,7 @@ private struct IntakeChart: View {
                 }
             }
             .chartXScale(domain: range.dates(endingOn: today))
-            .trendAxis(range)
+            .trendAxis(range, today: today)
             .chartYAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
@@ -151,7 +152,10 @@ private struct IntakeChart: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top))
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 caption
                     .font(.subheadline)
@@ -164,7 +168,7 @@ private struct IntakeChart: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Spacer()
+            if !isLarge { Spacer() }
             Picker("Measure", selection: $metric) {
                 ForEach(TrendMetric.allCases) { Text($0.title).tag($0) }
             }
@@ -184,18 +188,31 @@ private struct IntakeChart: View {
 }
 
 extension View {
-    /// Date axis shared by the progress charts: one label per day, week or month.
-    func trendAxis(_ range: TrendRange) -> some View {
-        let (unit, count, format): (Calendar.Component, Int, Date.FormatStyle) = switch range {
-        case .week: (.day, 1, .dateTime.weekday(.abbreviated))
-        case .month: (.day, 7, .dateTime.day().month(.abbreviated))
-        case .quarter: (.month, 1, .dateTime.month(.abbreviated))
-        case .year: (.month, 2, .dateTime.month(.abbreviated))
-        }
-        return chartXAxis {
-            AxisMarks(preset: range == .month ? .aligned : .automatic, values: .stride(by: unit, count: count)) { _ in
-                AxisValueLabel(format: format, centered: range == .week)
+    /// Date axis shared by the progress charts. Labels stop growing where they would collide;
+    /// the headline above each chart repeats the values at full size.
+    func trendAxis(_ range: TrendRange, today: DayKey) -> some View {
+        chartXAxis {
+            switch range {
+            case .week:
+                AxisMarks(values: .stride(by: .day)) { _ in
+                    AxisValueLabel(format: .dateTime.weekday(.abbreviated), centered: true)
+                }
+            case .month:
+                // Four labels; a fifth would not fit before the edge.
+                let first = range.start(endingOn: today)
+                AxisMarks(values: [0, 7, 14, 21].map { range.startDate(first.adding(days: $0)) }) { _ in
+                    AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+                }
+            case .quarter:
+                AxisMarks(values: .stride(by: .month)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.abbreviated))
+                }
+            case .year:
+                AxisMarks(values: .stride(by: .month, count: 2)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.abbreviated))
+                }
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }

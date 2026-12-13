@@ -1,11 +1,6 @@
 # <"-screen" launch argument, see DebugLaunch.swift> <variants: light dark large>
-today large
-diary large
+today light dark
+diary dark large
 foods large
-progress large
-editor dark large
-recipe large
-online light
-product light
-weight dark
-scan light
+progress light large
+weight light

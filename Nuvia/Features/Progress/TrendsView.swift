@@ -52,11 +52,12 @@ extension TrendRange {
 
     /// Dates covered by a chart, from the first period's start to the last one's end.
     func dates(endingOn today: DayKey) -> ClosedRange<Date> {
-        let calendar = Calendar.current
         let first = start(endingOn: today).periodStart(grouping)
         let last = today.periodStart(grouping).periodEnd(grouping)
-        return calendar.startOfDay(for: first.noon())...calendar.startOfDay(for: last.noon())
+        return startDate(first)...startDate(last)
     }
+
+    func startDate(_ day: DayKey) -> Date { Calendar.current.startOfDay(for: day.noon()) }
 }
 
 extension TrendRange.Grouping {

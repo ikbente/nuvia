@@ -126,7 +126,7 @@ struct WeightTrend: View {
         }
         .chartXScale(domain: range.dates(endingOn: today))
         .chartYScale(domain: low...high)
-        .trendAxis(range)
+        .trendAxis(range, today: today)
         .chartYAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))

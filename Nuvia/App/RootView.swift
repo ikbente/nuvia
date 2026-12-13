@@ -40,6 +40,7 @@ struct RootView: View {
         .sheet(isPresented: .constant(DebugLaunch.sheet != nil)) { DebugLaunch.sheet }
         #endif
         .modifier(CatalogSync(catalog: catalog))
+        .selectsNumbersOnEdit()
     }
 
     private func refreshDay() {

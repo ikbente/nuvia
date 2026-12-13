@@ -11,6 +11,7 @@ struct DecimalField: View {
     var body: some View {
         TextField(title, text: $text, prompt: Text(verbatim: "0"))
             .labelsHidden()
+            .accessibilityLabel(Text(title))
             .keyboardType(.decimalPad)
             .multilineTextAlignment(alignment)
             .monospacedDigit()
@@ -62,6 +63,15 @@ struct NumberRow: View {
 }
 
 extension View {
+    /// Selects the whole value when any number field starts editing, so typing replaces it.
+    /// Attach once, at the root.
+    func selectsNumbersOnEdit() -> some View {
+        onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+            guard let field = note.object as? UITextField, field.keyboardType == .decimalPad else { return }
+            Task { @MainActor in field.selectAll(nil) }
+        }
+    }
+
     /// Presents `message` as an alert while it is non-nil.
     func errorAlert(_ message: Binding<String?>) -> some View {
         alert(
