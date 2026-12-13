@@ -6,7 +6,8 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 - No Swift toolchain on this machine. Push to run `NuviaCore` tests on Linux (`core-tests.yml`).
 - iOS: `gh workflow run ios.yml -f mode=compile|test|ipa`. macOS minutes are limited (about 190 a month, shared with the Weight App), so batch changes.
 - `test` uploads simulator screenshots; add screens in `tools/screens.txt` and `DebugLaunch.swift`.
-- Food data: edit `tools/food_data/`, then run `python3 tools/build_food_db.py`. Never edit the generated JSON.
+- One test only, without screenshots: add `-f only=NuviaUITests/MainFlowTests/testManualEntry`. Failed runs upload `test-results`.
+- Food data: edit `tools/food_data/`, then run `python3 tools/build_food_db.py <folder>` with the USDA SR Legacy CSV files (see the script). Never edit the generated JSON.
 
 ## Layout
 - `NuviaCore/`: Foundation-only logic with tests. Anything that calculates belongs here.
