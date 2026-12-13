@@ -19,7 +19,11 @@ habits light fr
 habitForm light fr
 editor light fr
 pace light fr
+fastPace light dark fr
+question light large
+choosePace light dark fr frend
+customPace end frend
 weightDetail light dark fr end
-welcome fr
+welcome light dark fr
 data fr
 reminders fr

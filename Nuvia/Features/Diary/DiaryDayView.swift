@@ -2,20 +2,17 @@ import NuviaCore
 import SwiftData
 import SwiftUI
 
-/// One day: calories and nutrients, the meals, water and habits.
+/// One day: calories and nutrients, the meals and habits.
 struct DiaryDayView: View {
     @Environment(\.modelContext) private var context
     @Query private var entries: [DiaryEntry]
     @Query private var entriesBefore: [DiaryEntry]
     @Query private var goalRecords: [GoalRecord]
-    @Query private var profiles: [Profile]
-    @AppStorage(SettingsKey.showsWater) private var showsWater = false
     @AppStorage(SettingsKey.showsHabits) private var showsHabits = true
 
     @State private var editing: DiaryEntry?
     @State private var deleted: EntryDraft?
     @State private var newMeal: MealDraft?
-    @State private var setsUpProfile = false
     @State private var errorMessage: String?
 
     private let day: DayKey
@@ -41,12 +38,9 @@ struct DiaryDayView: View {
         let goals = goalRecords.goals(on: day)
         List {
             if day == today {
-                Group {
-                    if profiles.isEmpty { profilePrompt(hasGoals: goals != nil) }
-                    TargetAdviceCard(today: today)
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                TargetAdviceCard(today: today)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
             Section {
                 VStack(spacing: 18) {
@@ -60,14 +54,8 @@ struct DiaryDayView: View {
             ForEach(Meal.allCases) { meal in
                 mealSection(meal)
             }
-            if isOpen {
-                if showsWater {
-                    Section {
-                        WaterRow(day: day)
-                            .listRowInsets(EdgeInsets())
-                    }
-                }
-                if showsHabits { HabitsSection(day: day, today: today, protein: total.protein, goals: goals) }
+            if isOpen && showsHabits {
+                HabitsSection(day: day, today: today, protein: total.protein, goals: goals)
             }
         }
         .scrollContentBackground(.hidden)
@@ -77,7 +65,6 @@ struct DiaryDayView: View {
             EditEntrySheet(entry: entry)
         }
         .sheet(item: $newMeal) { MealEditorView(draft: $0, saved: nil) }
-        .sheet(isPresented: $setsUpProfile) { ProfileFlow() }
         .overlay(alignment: .bottom) {
             if let deleted { undoBar(deleted) }
         }
@@ -158,29 +145,6 @@ struct DiaryDayView: View {
             }
         }
         Button("Delete", systemImage: "trash", role: .destructive) { delete(entry) }
-    }
-
-    private func profilePrompt(hasGoals: Bool) -> some View {
-        Button { setsUpProfile = true } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "target")
-                    .font(.title2)
-                    .foregroundStyle(.tint)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(hasGoals ? "Check your calorie target" : "Get your calorie target")
-                        .font(.body.weight(.semibold))
-                    Text("Based on your body, activity and goal")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .surface(padding: 16)
-        }
-        .buttonStyle(.plain)
     }
 
     private func undoBar(_ draft: EntryDraft) -> some View {

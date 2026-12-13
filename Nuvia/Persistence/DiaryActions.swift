@@ -91,16 +91,17 @@ extension ModelContext {
         }
     }
 
-    /// Adds or removes water. A day never goes below zero.
-    func addWater(_ milliliters: Double, on day: DayKey, today: DayKey = .today()) throws {
+    /// Sets the water of a day in millilitres. Zero removes the record.
+    func setWater(_ milliliters: Double, on day: DayKey, today: DayKey = .today()) throws {
         try day.requireStarted(today: today)
         let key = day.rawValue
         let existing = try fetch(FetchDescriptor<WaterDay>(predicate: #Predicate { $0.dayKey == key })).first
-        let total = max(0, (existing?.milliliters ?? 0) + milliliters)
-        if let existing {
-            if total == 0 { delete(existing) } else { existing.milliliters = total }
-        } else if total > 0 {
-            insert(WaterDay(day: day, milliliters: total))
+        if milliliters <= 0 {
+            if let existing { delete(existing) }
+        } else if let existing {
+            existing.milliliters = milliliters
+        } else {
+            insert(WaterDay(day: day, milliliters: milliliters))
         }
         try saveOrRollback()
     }

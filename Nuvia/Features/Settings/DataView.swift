@@ -63,7 +63,7 @@ struct DataView: View {
                 Button("Delete All Data", systemImage: "trash", role: .destructive) { confirmsDelete = true }
                     .foregroundStyle(.red)
             } footer: {
-                Text("Removes your diary, foods, recipes, meals, habits, photos, weights, profile and goals from this iPhone.")
+                Text("Removes your diary, foods, recipes, meals, habits, photos, weights, profile and goals from this iPhone. Nuvia then starts again from the beginning.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -111,15 +111,6 @@ struct DataView: View {
         return String.app("Last backup: \(date).")
     }
 
-    private func text(for error: any Error) -> String {
-        switch error as? Backup.ReadError {
-        case .notABackup: String.app("This file is not a Nuvia backup.")
-        case .newerVersion: String.app("This backup was made by a newer version of Nuvia. Update the app first.")
-        case .damaged: String.app("This backup is damaged and cannot be restored. Nothing was changed.")
-        case nil: error.localizedDescription
-        }
-    }
-
     private func prepare(_ kind: Export) {
         do {
             let backup = try context.makeBackup()
@@ -138,12 +129,9 @@ struct DataView: View {
 
     private func read(_ result: Result<URL, any Error>) {
         do {
-            let url = try result.get()
-            let hasAccess = url.startAccessingSecurityScopedResource()
-            defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
-            pendingRestore = try Backup.decode(Data(contentsOf: url))
+            pendingRestore = try BackupFile.read(result.get())
         } catch {
-            errorMessage = text(for: error)
+            errorMessage = BackupFile.text(for: error)
         }
     }
 
@@ -165,8 +153,11 @@ struct DataView: View {
                 await ProductService.shared.clearCache()
                 await ImageStore.shared.clear()
             }
+            for key in [SettingsKey.adviceHiddenUntil, SettingsKey.keepsOldTarget] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+            // Without a profile, `ProfileGate` now shows the first start again.
             Reminders.refresh(context)
-            message = String.app("All data was deleted.")
         } catch {
             errorMessage = error.localizedDescription
         }

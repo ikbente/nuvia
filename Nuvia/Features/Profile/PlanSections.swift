@@ -1,49 +1,89 @@
 import NuviaCore
 import SwiftUI
 
-/// A daily target with the steps that led to it.
+/// A daily target with the steps that led to it. The result for the chosen pace always comes
+/// first; where it is too low for this person, a safer target stands beside it.
 struct PlanSections: View {
-    let plan: EnergyPlan
-    /// The fastest pace that fits without a limit, offered as an alternative.
-    let unlimitedRate: Double?
+    let profile: BodyProfile
+    let kilograms: Double
+    private let plan: EnergyPlan
+    private let moderateRate: Double?
 
     @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
 
+    init(profile: BodyProfile, kilograms: Double) {
+        self.profile = profile
+        self.kilograms = kilograms
+        let today = DayKey.today()
+        plan = EnergyPlan(profile: profile, kilograms: kilograms, today: today)
+        moderateRate = EnergyPlan.moderateRate(profile: profile, kilograms: kilograms, today: today)
+    }
+
     var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Daily target")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(plan.calories.wholeNumber)
-                        .font(.system(size: 52, weight: .semibold, design: .rounded))
-                        .minimumScaleFactor(0.6)
-                    Text("kcal").font(.title3).foregroundStyle(.secondary)
+        if let alternative = plan.alternative {
+            Section {
+                LabeledContent("Calculated target") { Text(plan.resultText).fontWeight(.semibold) }
+                deficit
+                if let duration = duration(plan.rate) {
+                    LabeledContent("Estimated time") { DurationLabel(duration: duration) }
                 }
-                .monospacedDigit()
-                paceText
-                    .foregroundStyle(.secondary)
+            } header: {
+                HStack {
+                    Text("Your choice: \(unit.rateText(plan.rate)) a week")
+                    Spacer()
+                    if let zone = plan.zone { ZoneBadge(zone: zone) }
+                }
+                .textCase(nil)
             }
-            .padding(.vertical, 6)
-            .accessibilityElement(children: .combine)
-        } footer: {
-            let others = plan.limits.filter { !$0.slowsPace }
-            if !others.isEmpty { LimitNotes(limits: others) }
+            Section { PaceNotice(plan: plan, moderateRate: moderateRate).padding(.vertical, 4) }
+            Section {
+                amount(
+                    alternative.calories,
+                    alternative.weeklyRate < 0.05
+                        ? Text("Keeps your weight") : Text("To lose about \(unit.rateText(alternative.weeklyRate)) a week"))
+                if let duration = duration(alternative.weeklyRate) {
+                    LabeledContent("Estimated time") { DurationLabel(duration: duration) }
+                }
+            } header: {
+                Text("Safer target for you")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Nuvia offers this as your daily target. Your chosen pace stays saved.")
+                    if duration(plan.rate) != nil { timeNote }
+                }
+            }
+        } else {
+            Section {
+                amount(plan.calories, paceText)
+                if let zone = plan.zone {
+                    LabeledContent("Pace") { ZoneBadge(zone: zone) }
+                }
+                if let duration = duration(plan.rate) {
+                    LabeledContent("Estimated time") { DurationLabel(duration: duration) }
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 8) {
+                    if duration(plan.rate) != nil { timeNote }
+                    ForEach(plan.limits, id: \.self) { limit in
+                        Label { Text(limit.explanation) } icon: { Image(systemName: "info.circle") }
+                    }
+                }
+            }
+            // A moderate pace needs no comment.
+            if let zone = plan.zone, zone != .moderate || !plan.concerns.isEmpty {
+                Section { PaceNotice(plan: plan, moderateRate: moderateRate).padding(.vertical, 4) }
+            }
         }
-        if plan.isPaceLimited { PaceSection(plan: plan, unlimitedRate: unlimitedRate) }
         Section {
             row("Basal rate (BMR)", "What your body uses at complete rest", plan.basal)
-            row("Maintenance (TDEE)", "With your activity; keeps your weight stable", plan.maintenance)
-            if plan.objective != .maintain {
-                LabeledContent {
-                    Text("\(plan.adjustment.signedWholeNumber) kcal")
-                } label: {
-                    Text(plan.objective == .lose ? "Deficit" : "Surplus")
-                }
-            }
+            row("Maintenance (TDEE)", "With your activity; keeps your weight stable", plan.roundedMaintenance)
+            if plan.objective != .maintain, plan.alternative == nil { deficit }
         } header: {
             Text("How it is worked out")
+        } footer: {
+            if plan.objective != .maintain {
+                Text("One kilogram of body weight counts as 7,700 kcal, spread over the days of a week.")
+            }
         }
         Section("Daily nutrients") {
             nutrient("Protein", plan.goals.protein)
@@ -57,11 +97,47 @@ struct PlanSections: View {
         }
     }
 
+    private var deficit: some View {
+        LabeledContent(plan.objective == .gain ? "Surplus" : "Deficit") {
+            Text("\(abs(plan.adjustment).wholeNumber) kcal a day").monospacedDigit()
+        }
+    }
+
+    private var timeNote: some View {
+        plan.zone == .aggressive
+            ? Text("The time is an estimate at a steady pace, not a deadline. Real weight loss usually slows down, and a pace this fast is rarely kept up.")
+            : Text("The time is an estimate at a steady pace, not a deadline. Real weight moves up and down and usually changes more slowly towards the end.")
+    }
+
+    private func duration(_ rate: Double) -> GoalDuration? {
+        guard plan.objective != .maintain, let target = profile.targetKilograms else { return nil }
+        // A trickle of a pace would promise decades.
+        return rate < 0.05 ? nil : GoalDuration(from: kilograms, to: target, weeklyRate: rate)
+    }
+
+    private func amount(_ calories: Double, _ detail: Text) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Daily target")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(calories.wholeNumber)
+                    .font(.system(size: 52, weight: .semibold, design: .rounded))
+                    .minimumScaleFactor(0.6)
+                Text("kcal").font(.title3).foregroundStyle(.secondary)
+            }
+            .monospacedDigit()
+            detail.foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+
     private var paceText: Text {
         switch plan.objective {
         case .maintain: Text("To keep your weight")
-        case .lose: Text("To lose about \(unit.rateText(abs(plan.weeklyChange))) a week")
-        case .gain: Text("To gain about \(unit.rateText(plan.weeklyChange)) a week")
+        case .lose: Text("To lose \(unit.rateText(plan.rate)) a week")
+        case .gain: Text("To gain \(unit.rateText(plan.rate)) a week")
         }
     }
 
@@ -76,65 +152,5 @@ struct PlanSections: View {
 
     private func nutrient(_ title: LocalizedStringKey, _ grams: Double) -> some View {
         LabeledContent { Text("\(grams.wholeNumber) g").monospacedDigit() } label: { Text(title) }
-    }
-}
-
-extension PlanSections {
-    init(profile: BodyProfile, kilograms: Double) {
-        let today = DayKey.today()
-        plan = EnergyPlan(profile: profile, kilograms: kilograms, today: today)
-        unlimitedRate = EnergyPlan.fastestUnlimitedRate(profile: profile, kilograms: kilograms, today: today)
-    }
-}
-
-/// What was asked for beside what is safe. The chosen goal is never replaced, only explained.
-private struct PaceSection: View {
-    let plan: EnergyPlan
-    let unlimitedRate: Double?
-
-    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
-
-    var body: some View {
-        Section {
-            row("Your goal", "Saved as you chose it", "\(unit.rateText(plan.requestedRate)) a week")
-            row("Deficit it would need", "At 7,700 kcal per kilogram", "\(plan.requestedAdjustment.wholeNumber) kcal a day")
-            row("Recommended deficit", "Within the safety limits", "\(abs(plan.adjustment).wholeNumber) kcal a day")
-            row("Expected pace", "At the recommended target", "about \(unit.rateText(abs(plan.weeklyChange))) a week")
-        } header: {
-            Text("Your goal and a safe pace")
-        } footer: {
-            VStack(alignment: .leading, spacing: 8) {
-                LimitNotes(limits: plan.limits.filter(\.slowsPace))
-                if let unlimitedRate, unlimitedRate < plan.requestedRate {
-                    Label {
-                        Text("\(unit.rateText(unlimitedRate)) a week is the fastest choice that fits all limits for you.")
-                    } icon: {
-                        Image(systemName: "checkmark.circle")
-                    }
-                }
-            }
-        }
-        .monospacedDigit()
-    }
-
-    private func row(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ value: LocalizedStringKey) -> some View {
-        LabeledContent {
-            Text(value)
-        } label: {
-            Text(title)
-            Text(detail)
-        }
-    }
-}
-
-private struct LimitNotes: View {
-    let limits: [EnergyPlan.Limit]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(limits, id: \.self) { limit in
-                Label { Text(limit.explanation) } icon: { Image(systemName: "info.circle") }
-            }
-        }
     }
 }

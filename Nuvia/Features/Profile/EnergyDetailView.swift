@@ -9,7 +9,7 @@ struct EnergyDetailView: View {
     @Query(sort: \WeightEntry.dayKey) private var weights: [WeightEntry]
     @AppStorage(SettingsKey.weightUnit) private var weightUnit = WeightUnit.regional
     @AppStorage(SettingsKey.heightUnit) private var heightUnit = HeightUnit.regional
-    @State private var edits = false
+    @State private var editing: ProfileQuestion?
 
     var body: some View {
         Group {
@@ -17,7 +17,7 @@ struct EnergyDetailView: View {
                 Form {
                     about(body, weight)
                     let plan = EnergyPlan(profile: body, kilograms: weight, today: .today())
-                    if let goals = goalRecords.goals(on: .today()), goals.calories != plan.calories {
+                    if let goals = goalRecords.goals(on: .today()), goals.calories != plan.recommendedCalories {
                         Section {
                         } footer: {
                             Text("Your current target is \(goals.calories.wholeNumber) kcal. Choose Edit to switch to the one below.")
@@ -29,10 +29,6 @@ struct EnergyDetailView: View {
             } else {
                 ContentUnavailableView {
                     Label("No profile yet", systemImage: "person.crop.circle")
-                } description: {
-                    Text("Answer a few questions to get a calorie target made for you.")
-                } actions: {
-                    Button("Set Up Profile") { edits = true }
                 }
             }
         }
@@ -42,10 +38,15 @@ struct EnergyDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !profiles.isEmpty {
-                ToolbarItem(placement: .primaryAction) { Button("Edit") { edits = true } }
+                ToolbarItem(placement: .primaryAction) {
+                    Menu("Edit") {
+                        Button("Goal and Pace", systemImage: "target") { editing = .objective }
+                        Button("All Answers", systemImage: "list.bullet") { editing = .sex }
+                    }
+                }
             }
         }
-        .sheet(isPresented: $edits) { ProfileFlow() }
+        .sheet(item: $editing) { ProfileFlow(first: $0) }
     }
 
     private func about(_ profile: BodyProfile, _ weight: Double) -> some View {

@@ -73,6 +73,53 @@ import Testing
         #expect(try Backup.decode(Data(contentsOf: safety)).weights.count == 2)
     }
 
+    @Test func importWithoutAProfileKeepsTheData() throws {
+        let source = try makeContext(), target = try makeContext()
+        try fill(source)
+        var backup = try source.makeBackup()
+        backup.profile = nil
+        let safety = URL.temporaryDirectory.appending(path: "\(UUID()).json")
+        try target.restore(Backup.decode(backup.encoded()), safetyCopy: safety)
+        #expect(try target.profile() == nil)
+        #expect(try target.fetchCount(FetchDescriptor<DiaryEntry>()) == 1)
+        #expect(!FileManager.default.fileExists(atPath: safety.path()), "An empty diary must not replace a safety copy")
+    }
+
+    @Test func fastPacesSurviveABackup() throws {
+        let source = try makeContext(), target = try makeContext()
+        try fill(source)
+        var body = try #require(try source.profile()?.body)
+        body.weeklyRate = 2.5
+        try source.setProfile(body, kilograms: 80.5, today: day)
+        let copy = URL.temporaryDirectory.appending(path: "\(UUID()).json")
+        try source.makeBackup().encoded().write(to: copy)
+        try target.restore(BackupFile.read(copy), safetyCopy: .temporaryDirectory.appending(path: "\(UUID()).json"))
+        let restored = try #require(try target.profile()?.body)
+        #expect(restored.weeklyRate == 2.5 && restored.isValid(on: day))
+    }
+
+    @Test func unreadableFilesAreExplained() throws {
+        func message(_ content: String) throws -> String {
+            let url = URL.temporaryDirectory.appending(path: "\(UUID()).json")
+            try Data(content.utf8).write(to: url)
+            do { _ = try BackupFile.read(url) } catch { return BackupFile.text(for: error) }
+            Issue.record("Expected an error")
+            return ""
+        }
+        let foreign = try message("{}"), noJSON = try message("hello")
+        #expect(foreign == String.app("This file is not a Nuvia backup."))
+        #expect(noJSON == foreign)
+        let source = try makeContext()
+        try fill(source)
+        let text = try #require(String(data: source.makeBackup().encoded(), encoding: .utf8))
+        let versionField = try Regex("\"version\"\\s*:\\s*[0-9]+")
+        #expect(text.contains(versionField))
+        #expect(try message(text.replacing(versionField, with: "\"version\": 99"))
+            == String.app("This backup was made by a newer version of Nuvia. Update the app first."))
+        #expect(try message(text.replacing("\"entries\"", with: "\"entriez\""))
+            == String.app("This backup is damaged and cannot be restored. Nothing was changed."))
+    }
+
     @Test func deletesEverything() throws {
         let context = try makeContext()
         try fill(context)

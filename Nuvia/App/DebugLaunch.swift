@@ -34,6 +34,15 @@ enum DebugLaunch {
         }
         view.subviews.forEach(scrollToEnd)
     }
+    /// `-backupFile valid`, `noProfile` or `other`: what Import opens instead of the file picker,
+    /// which belongs to the system and cannot be driven reliably by a test.
+    static var backupFile: Data? {
+        guard let kind = UserDefaults.standard.string(forKey: "backupFile") else { return nil }
+        guard kind != "other", var backup = try? demoContainer().mainContext.makeBackup() else { return Data("{}".utf8) }
+        if kind == "noProfile" { backup.profile = nil }
+        return try? backup.encoded()
+    }
+
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) ?? (shelf == nil ? nil : .recipes) }
     /// `-screen prep` and others open a section of the Recipes tab.
@@ -56,17 +65,19 @@ enum DebugLaunch {
         case "habitForm": AnyView(HabitForm(template: HabitTemplate.suggestions[1], sortIndex: 0))
         case "mealEditor", "logMeal": AnyView(DemoMeal(edits: screen == "mealEditor"))
         case "recipeDetail": AnyView(DemoRecipe())
-        case "pace":
+        case "pace", "fastPace":
             AnyView(
                 NavigationStack {
                     Form {
                         PlanSections(
                             profile: BodyProfile(
                                 birthDay: DayKey(rawValue: 19_790_504), sex: .male, heightCm: 180, activity: .sedentary,
-                                objective: .lose, weeklyRate: 1, targetKilograms: 90), kilograms: 132)
+                                objective: .lose, weeklyRate: screen == "pace" ? 1 : 1.5, targetKilograms: 90), kilograms: 132)
                     }
                     .editorForm()
                 })
+        case "choosePace", "customPace": AnyView(ProfileFlow(first: .pace))
+        case "question": AnyView(ProfileFlow(first: .activity))
         case "editor":
             AnyView(
                 NavigationStack {
@@ -89,7 +100,7 @@ enum DebugLaunch {
                     }
                     .padding().background(Color.page)
                 })
-        case "welcome": AnyView(ProfileFlow(showsWelcome: true))
+        case "welcome": AnyView(OnboardingView())
         case "body": AnyView(NavigationStack { EnergyDetailView() })
         case "weightDetail": AnyView(NavigationStack { WeightDetailView(today: .today()) })
         case "scan":
@@ -124,8 +135,6 @@ enum DebugLaunch {
     }
 
     static func demoContainer() throws -> ModelContainer {
-        // For this launch only; shows water on the screenshots without touching the setting.
-        if screen != nil { UserDefaults.standard.register(defaults: [SettingsKey.showsWater: true]) }
         let container = try Store.inMemory()
         let context = container.mainContext
         let today = DayKey.today()
@@ -162,7 +171,7 @@ enum DebugLaunch {
 
         let profile = BodyProfile(
             birthDay: DayKey(rawValue: 19_960_504), sex: .male, heightCm: 180, activity: .light, objective: .lose,
-            weeklyRate: 0.5, targetKilograms: 77, startKilograms: 83, startDay: today.adding(days: -80))
+            weeklyRate: screen == "customPace" ? 1.25 : 0.5, targetKilograms: 77, startKilograms: 83, startDay: today.adding(days: -80))
         context.insert(Profile(profile))
         try context.setGoals(
             EnergyPlan(profile: profile, kilograms: 80, today: today).goals, from: today.adding(days: -80),
@@ -212,7 +221,7 @@ enum DebugLaunch {
             }
             if index != 3 { try context.setHabit(habit, to: idea.target * Double(index) / 2, on: today) }
         }
-        try context.addWater(1_250, on: today)
+        try context.setWater(1_250, on: today)
     }
 }
 

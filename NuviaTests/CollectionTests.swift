@@ -113,11 +113,110 @@ import Testing
     }
 
     @Test func waterAndProteinAreReadFromTheDiary() throws {
-        let values = HabitValues(days: [], water: 1_500, waterGoal: 2_000, protein: 130, proteinGoal: 120)
-        let water = Habit(name: "Water", symbol: "drop", source: .water, sortIndex: 0)
+        let values = HabitValues(days: [], water: 1_500, protein: 130, proteinGoal: 120)
+        let water = Habit(name: "Water", symbol: "drop", target: 2_000, unit: "ml", step: 250, source: .water, sortIndex: 0)
+        let glasses = Habit(name: "Glasses", symbol: "drop", target: 8, unit: "glasses", source: .water, sortIndex: 3)
+        #expect(values.progress(of: glasses, on: day) == HabitProgress(value: 6, target: 8))
         let protein = Habit(name: "Protein", symbol: "fish", source: .protein, sortIndex: 1)
         #expect(values.progress(of: water, on: day).fraction == 0.75)
         #expect(values.progress(of: protein, on: day).isDone)
         #expect(!water.isCheck && Habit(name: "Gym", symbol: "star", sortIndex: 2).isCheck)
+    }
+}
+
+/// Water had its own settings until 1.2. Nothing recorded may get lost on the way to a habit.
+@MainActor
+@Suite struct WaterConversionTests {
+    let day = DayKey(rawValue: 20_261_213)
+
+    func make(_ settings: [String: Any] = [:]) throws -> (ModelContext, UserDefaults) {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID()).store")
+        let context = ModelContext(
+            try Store.container(ModelConfiguration(schema: Store.schema, url: url, cloudKitDatabase: .none)))
+        let defaults = try #require(UserDefaults(suiteName: "water-\(UUID())"))
+        for (key, value) in settings { defaults.set(value, forKey: key) }
+        return (context, defaults)
+    }
+
+    func habits(_ context: ModelContext) throws -> [Habit] {
+        try context.fetch(FetchDescriptor<Habit>(sortBy: [SortDescriptor(\.sortIndex)]))
+    }
+
+    @Test func existingHabitTakesTheSettings() throws {
+        let (context, defaults) = try make([WaterSettings.goal: 2_500.0, WaterSettings.serving: 300.0])
+        let old = Habit(name: "My water", symbol: "drop", source: .water, reminder: 600, sortIndex: 0)
+        context.insert(old)
+        try context.setWater(1_250, on: day, today: day)
+        try WaterSettings.convert(in: context, defaults: defaults)
+        #expect(try habits(context).count == 1)
+        #expect(old.name == "My water" && old.reminder == 600)
+        #expect(old.target == 2_500 && old.unit == "ml" && old.step == 300)
+        #expect(try HabitValues(context: context, day: day).progress(of: old, on: day).fraction == 0.5)
+        #expect(defaults.object(forKey: WaterSettings.goal) == nil)
+
+        // Again, with the settings gone.
+        try WaterSettings.convert(in: context, defaults: defaults)
+        #expect(old.target == 2_500 && old.step == 300)
+    }
+
+    @Test func trackedWaterBecomesAHabit() throws {
+        let (context, defaults) = try make([WaterSettings.isShown: true, SettingsKey.showsHabits: false])
+        context.insert(Habit(name: "Walk", symbol: "figure.walk", target: 30, unit: "min", step: 10, sortIndex: 4))
+        try context.setWater(750, on: day.adding(days: -9), today: day)
+        try context.setWater(2_000, on: day, today: day)
+        try WaterSettings.convert(in: context, defaults: defaults)
+        try WaterSettings.convert(in: context, defaults: defaults)
+        let water = try #require(try habits(context).last)
+        #expect(try habits(context).count == 2 && water.source == .water && water.sortIndex == 5)
+        #expect(water.target == 2_000 && water.step == 250)
+        #expect(DayKey(water.createdAt) == day.adding(days: -9), "Earlier days show it too")
+        #expect(try context.fetch(FetchDescriptor<WaterDay>()).map(\.milliliters).sorted() == [750, 2_000])
+        #expect(defaults.bool(forKey: SettingsKey.showsHabits), "Water was visible before, so it still is")
+    }
+
+    @Test func unusedWaterCreatesNothing() throws {
+        let (context, defaults) = try make()
+        try WaterSettings.convert(in: context, defaults: defaults)
+        #expect(try habits(context).isEmpty)
+        // Recorded once, then switched off: kept, but no habit appears unasked.
+        try context.setWater(500, on: day, today: day)
+        try WaterSettings.convert(in: context, defaults: defaults)
+        #expect(try habits(context).isEmpty)
+        #expect(try context.fetchCount(FetchDescriptor<WaterDay>()) == 1)
+    }
+
+    @Test func recordsInTheUnitOfTheHabit() throws {
+        let (context, _) = try make()
+        let water = Habit(name: "Water", symbol: "drop", target: 8, unit: "glasses", step: 1, source: .water, sortIndex: 0)
+        context.insert(water)
+        try context.record(3, for: water, on: day, today: day)
+        #expect(try context.fetch(FetchDescriptor<WaterDay>()).first?.milliliters == 750)
+        #expect(try context.fetchCount(FetchDescriptor<HabitDay>()) == 0, "Never stored twice")
+        #expect(throws: FutureDayError.self) { try context.record(1, for: water, on: day.adding(days: 1), today: day) }
+        try context.deleteHabit(water)
+        #expect(try context.fetchCount(FetchDescriptor<WaterDay>()) == 1, "The history outlives the habit")
+    }
+
+    /// 1.1 had water but no habits.
+    @Test func restoringAnOldBackupKeepsWaterVisible() throws {
+        let (context, _) = try make()
+        var backup = Backup(exportedAt: .now)
+        backup.water = [.init(day: day, milliliters: 1_000)]
+        try context.restore(backup, safetyCopy: .temporaryDirectory.appending(path: "\(UUID()).json"))
+        let water = try #require(try habits(context).first)
+        #expect(water.source == .water && DayKey(water.createdAt) == day)
+        #expect(try HabitValues(context: context, day: day).progress(of: water, on: day).fraction == 0.5)
+
+        // A backup from 1.2 does not know the target, so the one in use stays.
+        water.target = 3
+        water.unit = "L"
+        water.step = 0.5
+        try context.save()
+        backup.habits = [
+            .init(id: UUID(), name: "Water", symbol: "drop", target: 1, unit: "", step: 1, source: .water, reminder: nil, createdAt: .now)
+        ]
+        try context.restore(backup, safetyCopy: .temporaryDirectory.appending(path: "\(UUID()).json"))
+        let restored = try #require(try habits(context).first)
+        #expect(restored.target == 3_000 && restored.unit == "ml" && restored.step == 500)
     }
 }

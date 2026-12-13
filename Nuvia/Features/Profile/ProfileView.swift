@@ -7,9 +7,6 @@ struct ProfileView: View {
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system
     @AppStorage(SettingsKey.weightUnit) private var weightUnit = WeightUnit.regional
     @AppStorage(SettingsKey.heightUnit) private var heightUnit = HeightUnit.regional
-    @AppStorage(SettingsKey.showsWater) private var showsWater = false
-    @AppStorage(SettingsKey.waterGoal) private var waterGoal = SettingsDefault.waterGoal
-    @AppStorage(SettingsKey.waterServing) private var waterServing = SettingsDefault.waterServing
     @AppStorage(SettingsKey.showsActivities) private var showsActivities = true
     @AppStorage(SettingsKey.mealReminder) private var remindsOfMeals = false
     @AppStorage(SettingsKey.weightReminder) private var remindsOfWeight = false
@@ -42,21 +39,12 @@ struct ProfileView: View {
                     }
                     NavigationLink("Weight and BMI") { WeightDetailView(today: .today()) }
                 }
-                Section("Water and habits") {
+                Section("Habits") {
                     Button { managesHabits = true } label: {
-                        LabeledContent("Habits") { Text(habits.count, format: .number) }
+                        LabeledContent("Your habits") { Text(habits.count, format: .number) }
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    Toggle("Track water in the diary", isOn: $showsWater.animation())
-                    if showsWater {
-                        Stepper(value: $waterGoal, in: 500...5_000, step: 250) {
-                            LabeledContent("Water goal") { Text("\((waterGoal / 1_000).upToTwoDecimals) L") }
-                        }
-                        Stepper(value: $waterServing, in: 50...1_000, step: 50) {
-                            LabeledContent("One tap adds") { Text("\(waterServing.wholeNumber) ml") }
-                        }
-                    }
                 }
                 Section("Display") {
                     Picker(

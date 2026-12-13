@@ -11,7 +11,6 @@ struct HabitForm: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(SettingsKey.showsWater) private var showsWater = false
     @State private var name: String
     @State private var symbol: String
     @State private var hasAmount: Bool
@@ -60,7 +59,7 @@ struct HabitForm: View {
 
     private var isValid: Bool {
         guard !trimmedName.isEmpty else { return false }
-        guard source == .manual, hasAmount else { return true }
+        guard source == .water || (source == .manual && hasAmount) else { return true }
         return target > 0 && target <= 1_000_000 && step > 0 && step <= target && !trimmedUnit.isEmpty
     }
 
@@ -74,11 +73,7 @@ struct HabitForm: View {
                 }
                 switch source {
                 case .manual: amount
-                case .water:
-                    Section {
-                    } footer: {
-                        Text("Reads the water you log and uses the water goal from your profile.")
-                    }
+                case .water: water
                 case .protein:
                     Section {
                     } footer: {
@@ -130,6 +125,34 @@ struct HabitForm: View {
         }
     }
 
+    private var water: some View {
+        Section {
+            Picker("Unit", selection: waterUnit) {
+                ForEach(WaterUnit.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            NumberRow(title: "Daily target", unit: waterUnit.wrappedValue.title, value: $target)
+            NumberRow(title: "One tap adds", unit: waterUnit.wrappedValue.title, value: $step)
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if step > target && target > 0 { Text("One tap cannot add more than the daily target.") }
+                Text("A glass counts as 250 ml.")
+            }
+        }
+    }
+
+    /// Another unit keeps the same amount of water.
+    private var waterUnit: Binding<WaterUnit> {
+        Binding(
+            get: { WaterUnit(rawValue: unit) ?? .milliliters },
+            set: { new in
+                let old = WaterUnit(rawValue: unit) ?? .milliliters
+                target = new.fromMilliliters(old.toMilliliters(target))
+                step = new.fromMilliliters(old.toMilliliters(step))
+                unit = new.rawValue
+            })
+    }
+
     private var symbolPicker: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 8) {
             ForEach(Self.symbols, id: \.self) { option in
@@ -159,16 +182,21 @@ struct HabitForm: View {
         let saved = habit ?? Habit(name: "", symbol: symbol, source: source, sortIndex: sortIndex)
         saved.name = trimmedName
         saved.symbol = symbol
-        if source == .manual {
+        switch source {
+        case .manual:
             saved.target = hasAmount ? target : 1
             saved.unit = hasAmount ? trimmedUnit : ""
             saved.step = hasAmount ? step : 1
+        case .water:
+            saved.target = target
+            saved.unit = waterUnit.wrappedValue.rawValue
+            saved.step = step
+        case .protein: break
         }
         saved.reminder = reminds ? reminder : nil
         if habit == nil { context.insert(saved) }
         do {
             try context.saveOrRollback()
-            if source == .water { showsWater = true }
             Reminders.refresh(context)
             dismiss()
         } catch {

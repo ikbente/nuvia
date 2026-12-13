@@ -94,8 +94,8 @@ private func profile(
         let plan = heavy(1.5)
         #expect(plan.calories == 1_010 && plan.rate == 1.5 && plan.concerns == [.belowMinimum, .fastForBodyWeight])
         let safer = try #require(plan.alternative)
-        #expect(safer.calories == 1_500 && abs(safer.weeklyRate - 1.0545) < 0.001)
-        #expect(plan.goals.calories == 1_500, "The offered target is the safer one")
+        #expect(safer.calories == 1_560 && safer.weeklyRate == 1, "The alternative is not aggressive itself")
+        #expect(plan.goals.calories == 1_560, "The offered target is the safer one")
 
         #expect(heavy(1.75).concerns.first == .medicalSupervision)
         let impossible = heavy(2.5)
@@ -528,7 +528,7 @@ private func profile(
         #expect(advice(1_990, rate: 0.75) == .calculationCorrected)
         #expect(advice(2_110, rate: 0.5) == nil)
         #expect(advice(1_560, rate: 1) == nil)
-        #expect(advice(1_500, rate: 2) == nil, "The safer target was accepted")
+        #expect(advice(1_560, rate: 2) == nil, "The safer target was accepted")
     }
 
     @Test func leavesManualTargetsAlone() {

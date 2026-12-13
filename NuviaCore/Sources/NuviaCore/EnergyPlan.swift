@@ -119,7 +119,8 @@ public struct EnergyPlan: Hashable, Sendable {
         case fastForBodyWeight
     }
 
-    /// The lowest intake suggested for this person and the pace it leads to.
+    /// The fastest pace that still covers this person's minimum, and is neither aggressive nor
+    /// more than 1% of their weight a week.
     public struct Alternative: Hashable, Sendable {
         public let calories: Double
         /// Kilograms per week, positive.
@@ -137,6 +138,9 @@ public struct EnergyPlan: Hashable, Sendable {
     /// Maintenance plus or minus the energy of the chosen pace. Not capped, so an extreme pace can
     /// lead to zero or less; `concerns` then contains `unreachable`.
     public let calories: Double
+    /// The lowest intake suggested for this person: the guideline for their sex, or their
+    /// maintenance where that is lower already.
+    public let minimum: Double
     /// Only when `calories` is below what is suggested for this person.
     public let alternative: Alternative?
     /// Nutrients for `recommendedCalories`.
@@ -186,7 +190,7 @@ public struct EnergyPlan: Hashable, Sendable {
         var objective = profile.objective
 
         if age < BodyMass.adultAge {
-            if objective != .maintain { limits.append(.minor) }
+            limits.append(.minor)
             objective = .maintain
         } else if objective == .lose {
             let lowest = Self.minimumTarget(heightCm: profile.heightCm)
@@ -210,14 +214,15 @@ public struct EnergyPlan: Hashable, Sendable {
 
         var concerns: [Concern] = []
         var alternative: Alternative?
+        let minimum = min(Self.minimumIntake(profile.sex), maintenance)
         if objective == .lose {
-            // Someone whose maintenance is already below the guideline is not told to eat more.
-            let minimum = min(Self.minimumIntake(profile.sex), maintenance)
             if calories < minimum {
                 concerns.append(
                     calories <= 0 ? .unreachable : calories < Self.supervisedIntake ? .medicalSupervision : .belowMinimum)
+                let slower = min(1, kilograms * 0.01) * Self.energyPerKilogram / 7
+                let safer = max(minimum, maintenance - (slower / 5).rounded() * 5)
                 alternative = Alternative(
-                    calories: minimum, weeklyRate: (maintenance - minimum) * 7 / Self.energyPerKilogram)
+                    calories: safer, weeklyRate: (maintenance - safer) * 7 / Self.energyPerKilogram)
             }
             if rate > kilograms * 0.01 { concerns.append(.fastForBodyWeight) }
         }
@@ -227,6 +232,7 @@ public struct EnergyPlan: Hashable, Sendable {
         self.objective = objective
         self.rate = rate
         self.calories = calories
+        self.minimum = minimum
         self.alternative = alternative
         self.limits = limits
         self.concerns = concerns
@@ -253,7 +259,7 @@ public struct EnergyPlan: Hashable, Sendable {
         guard plan.objective == .lose else { return nil }
         let deficit = min(
             min(plan.rate, 1, kilograms * 0.01) * energyPerKilogram / 7, plan.maintenance * 0.25)
-        return rounded(max(plan.maintenance - deficit, min(minimumIntake(profile.sex), plan.maintenance)))
+        return rounded(max(plan.maintenance - deficit, plan.minimum))
     }
 
     /// Protein by body weight, 30% of energy from fat, carbohydrate for the rest.

@@ -17,7 +17,7 @@ enum AddAction: String, CaseIterable {
     }
 }
 
-/// The choices behind the Add button. Water is logged right here, everything else opens a screen.
+/// The choices behind the Add button.
 struct AddMenu: View {
     let day: DayKey
     let today: DayKey
@@ -58,7 +58,6 @@ struct AddMenu: View {
                         }
                     }
                 }
-                WaterRow(day: day)
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 26)
