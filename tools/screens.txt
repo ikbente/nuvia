@@ -1,9 +1,16 @@
-# <"-screen" launch argument, see DebugLaunch.swift> <variants: light dark large>
-today light dark
-diary dark large
-foods large
-progress light large
-welcome light
-profile light dark
-weightDetail light large
-weight light
+# <"-screen" launch argument, see DebugLaunch.swift> <variants: light dark large fr>
+today light dark fr
+diary light large fr
+foods light fr
+progress light dark fr
+settings light fr
+search light fr
+detail light fr
+recipe light
+editor light fr
+profile light fr
+weightDetail light fr
+welcome fr
+data fr
+reminders fr
+credits light

@@ -109,6 +109,7 @@ struct AddFoodView: View {
                 Task { startOnlineSearch() }
                 return
             }
+            if let text = DebugLaunch.query { query = text }
             #endif
             searchIsActive = true
         }

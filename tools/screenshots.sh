@@ -10,8 +10,9 @@ xcrun simctl install "$device" "$app"
 xcrun simctl privacy "$device" grant camera "$bundle"
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
 
-shoot() { # name, screen, demo data (YES or NO)
-  xcrun simctl launch --terminate-running-process "$device" "$bundle" -demo "$3" -screen "$2" >/dev/null
+shoot() { # name, screen, demo data (YES or NO), language
+  xcrun simctl launch --terminate-running-process "$device" "$bundle" -demo "$3" -screen "$2" \
+    -AppleLanguages "(${4:-en})" -AppleLocale "$([[ ${4:-en} == fr ]] && echo fr_FR || echo en_US)" >/dev/null
   sleep 4
   xcrun simctl io "$device" screenshot "$out/$1.png" >/dev/null 2>&1
 }
@@ -26,7 +27,7 @@ while read -r screen variants; do
       dark) xcrun simctl ui "$device" appearance dark ;;
       large) xcrun simctl ui "$device" content_size accessibility-large ;;
     esac
-    shoot "$variant-$screen" "$screen" YES
+    shoot "$variant-$screen" "$screen" YES "$([[ $variant == fr ]] && echo fr || echo en)"
     xcrun simctl ui "$device" appearance light
     xcrun simctl ui "$device" content_size large
   done

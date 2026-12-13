@@ -16,11 +16,13 @@ enum DebugLaunch {
 
     /// Runs a real online search, to check the live service from the simulator.
     static var onlineQuery: String? { screen == "online" ? "ayran" : nil }
+    /// Fills the search field without asking the live service.
+    static var query: String? { screen == "search" ? "choc" : nil }
 
     static var sheet: AnyView? {
         switch screen {
         case "online": AnyView(AddFoodView(request: AddFoodRequest(day: .today(), meal: .snacks)))
-        case "addFood": AnyView(AddFoodView(request: AddFoodRequest(day: .today())))
+        case "addFood", "search": AnyView(AddFoodView(request: AddFoodRequest(day: .today())))
         case "editor":
             AnyView(
                 NavigationStack {
@@ -57,6 +59,8 @@ enum DebugLaunch {
                 })
         case "data":
             AnyView(NavigationStack { DataView() })
+        case "reminders": AnyView(NavigationStack { RemindersView() })
+        case "credits": AnyView(NavigationStack { CreditsView() })
         case "foodForm":
             AnyView(FoodForm(mode: .copy(FoodLibrary.food(id: "builtin:menemen")!.item)))
         default: nil
