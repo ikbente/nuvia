@@ -11,6 +11,10 @@ enum DebugLaunch {
     static var usesDemoData: Bool { UserDefaults.standard.bool(forKey: "demo") }
     /// `-empty YES`: an empty in-memory diary, as on a new phone.
     static var startsEmpty: Bool { UserDefaults.standard.bool(forKey: "empty") }
+    /// Runs with demo data start in the language of the launch arguments, whatever an earlier test chose.
+    static func forgetLanguageChoice() {
+        if usesDemoData || startsEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
+    }
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) }
 

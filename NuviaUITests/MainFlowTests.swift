@@ -144,7 +144,7 @@ final class MainFlowTests: XCTestCase {
         let male = app.buttons["Male"]
         assertExists(male)
         male.tap()
-        app.datePickers.firstMatch.tap()
+        app.datePickers.firstMatch.buttons.firstMatch.tap()
         // Any other day of the month that is shown, 30 years ago.
         let calendar = Calendar(identifier: .gregorian)
         let shown = calendar.date(byAdding: .year, value: -30, to: .now)!
@@ -196,7 +196,11 @@ final class MainFlowTests: XCTestCase {
         search.tap()
         search.typeText("poulet roti")
         assertExists(button(containing: "Poulet rôti"), "Foods are found by their French names")
-        app.buttons["Fermer"].firstMatch.tap()
+        // The search has the system's own close button, which follows the language at the next launch.
+        app.buttons["Close"].firstMatch.tap()
+        let close = app.buttons["Fermer"].firstMatch
+        assertExists(close)
+        close.tap()
 
         // Back, so that the choice does not reach other tests.
         tab("Réglages")

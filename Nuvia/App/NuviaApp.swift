@@ -3,6 +3,10 @@ import SwiftUI
 
 @main
 struct NuviaApp: App {
+    #if DEBUG
+    init() { DebugLaunch.forgetLanguageChoice() }
+    #endif
+
     var body: some Scene {
         WindowGroup { AppContent() }
     }
