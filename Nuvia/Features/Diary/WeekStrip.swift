@@ -100,11 +100,3 @@ private struct WeekRow: View {
         .contentShape(.rect)
     }
 }
-
-extension DayKey {
-    /// First day of this week, following the phone's regional setting.
-    func startOfWeek(calendar: Calendar = .current) -> DayKey {
-        let weekday = calendar.component(.weekday, from: noon(calendar: calendar))
-        return adding(days: -((weekday - calendar.firstWeekday + 7) % 7), calendar: calendar)
-    }
-}
