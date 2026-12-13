@@ -22,3 +22,37 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 - No network access except Open Food Facts, sending only a barcode or search term.
 - Built-in food values are estimates and must be labelled as such.
 - The IPA is unsigned; SideStore signs it on the phone. No signing material in the repository.
+
+## GitHub Actions & Testing Efficiency
+
+- Preserve the existing GitHub Actions workflows unless there is a concrete technical reason to change them.
+    
+- Do not create additional workflows unnecessarily. Reuse and improve existing workflows whenever possible.
+    
+- Avoid triggering full iOS simulator builds and test suites repeatedly.
+    
+- When fixing a specific bug, run the smallest relevant test first.
+    
+- Run the full test suite after meaningful changes or before considering a milestone complete.
+    
+- Run an iOS compilation check when changes affect SwiftUI, app integration, persistence, or platform-specific code.
+    
+- Build an IPA only when explicitly needed for installation or when requested.
+    
+- Never trigger workflows just to check whether GitHub Actions works.
+    
+- Avoid duplicate or redundant workflow runs.
+    
+- Prefer fixing multiple related issues before triggering another full build.
+    
+- Never claim tests or builds passed unless the actual GitHub Actions results confirm it.
+    
+- Briefly explain failed workflow runs, their causes, and whether they have been resolved.
+    
+- Keep GitHub Actions minutes and macOS runner usage efficient.
+    
+- Never delete successful workflows, artifacts, or project history without a clear reason.
+    
+- Never modify credentials, signing configurations, certificates, provisioning profiles, or unrelated repositories.
+    
+- Preserve the existing Weight App project and its workflows completely.
