@@ -47,7 +47,7 @@ import Testing
         #expect((rice + rice).fiber == nil)
         #expect((rice + oats).fiber == 10)
         #expect(oats.scaled(by: 0.5).fiber == 5)
-        #expect(oats.caloriesFromMacros == 13 * 4 + 58 * 4 + 7 * 9 + 20)
+        #expect(oats.caloriesFromMacros == 367)
         #expect(!NutritionFacts(calories: 1, protein: 0, carbs: 0, fat: 0, fiber: -1).isValid)
     }
 
