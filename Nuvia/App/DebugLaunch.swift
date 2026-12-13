@@ -64,7 +64,7 @@ enum DebugLaunch {
         case "addMenu": AnyView(AddMenu(day: .today(), today: .today()) { _ in })
         case "quickCalories": AnyView(QuickCaloriesView(request: AddFoodRequest(day: .today())))
         case "habits": AnyView(HabitsView())
-        case "habitForm": AnyView(HabitForm(template: HabitTemplate.suggestions[1], sortIndex: 0))
+        case "habitForm": AnyView(HabitForm(template: HabitTemplate.suggestions[0], sortIndex: 0))
         case "mealEditor", "logMeal": AnyView(DemoMeal(edits: screen == "mealEditor"))
         case "recipeDetail": AnyView(DemoRecipe())
         case "pace", "fastPace":
