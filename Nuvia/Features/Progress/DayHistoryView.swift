@@ -45,9 +45,11 @@ struct DayHistoryView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text("\(facts.calories.wholeNumber) kcal")
                     .fontWeight(.medium)
-                Text("of \(goalRecords.goals(on: day).calories.wholeNumber)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                if let goals = goalRecords.goals(on: day) {
+                    Text("of \(goals.calories.wholeNumber)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .monospacedDigit()

@@ -2,8 +2,7 @@ import Foundation
 import NuviaCore
 import SwiftData
 
-/// First released schema. Once an IPA containing it is in daily use, do not edit these
-/// models: add `SchemaV2` and a stage to `NuviaMigrationPlan` instead.
+/// The schema of Nuvia 1.0. Frozen: it only describes existing databases so they can be migrated.
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
@@ -219,16 +218,3 @@ enum SchemaV1: VersionedSchema {
         }
     }
 }
-
-enum NuviaMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
-}
-
-typealias Food = SchemaV1.Food
-typealias DiaryEntry = SchemaV1.DiaryEntry
-typealias Recipe = SchemaV1.Recipe
-typealias RecipeIngredient = SchemaV1.RecipeIngredient
-typealias WeightEntry = SchemaV1.WeightEntry
-typealias GoalRecord = SchemaV1.GoalRecord
-typealias FoodUsage = SchemaV1.FoodUsage

@@ -59,7 +59,7 @@ private struct WeekRow: View {
         HStack(spacing: 0) {
             ForEach(days, id: \.self) { day in
                 let progress = GoalProgress(
-                    consumed: calories[day.rawValue] ?? 0, target: goalRecords.goals(on: day).calories)
+                    consumed: calories[day.rawValue] ?? 0, target: goalRecords.goals(on: day)?.calories ?? 0)
                 Button { withAnimation(.snappy) { selection = day } } label: {
                     cell(day, progress: progress)
                 }

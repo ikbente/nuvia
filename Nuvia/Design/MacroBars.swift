@@ -1,10 +1,10 @@
 import NuviaCore
 import SwiftUI
 
-/// Protein, carbs and fat against their targets. Stacks vertically at large text sizes.
+/// Protein, carbs and fat against their targets, if any. Stacks vertically at large text sizes.
 struct MacroBars: View {
     let facts: NutritionFacts
-    let goals: DailyGoals
+    let goals: DailyGoals?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -17,7 +17,7 @@ struct MacroBars: View {
                 MacroBar(
                     macro: macro,
                     progress: GoalProgress(
-                        consumed: macro.grams(in: facts), target: macro.grams(in: goals.facts)))
+                        consumed: macro.grams(in: facts), target: goals.map { macro.grams(in: $0.facts) } ?? 0))
             }
         }
     }
@@ -39,9 +39,11 @@ private struct MacroBar: View {
                     .font(.headline)
                     .monospacedDigit()
                     .contentTransition(.numericText(value: progress.consumed))
-                Text("/ \(progress.target.wholeNumber) g")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                Group {
+                    if progress.target > 0 { Text("/ \(progress.target.wholeNumber) g") } else { Text("g") }
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -61,6 +63,9 @@ private struct MacroBar: View {
         .animation(reduceMotion ? nil : .smooth, value: progress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(macro.title))
-        .accessibilityValue("\(progress.consumed.wholeNumber) of \(progress.target.wholeNumber) grams")
+        .accessibilityValue(
+            progress.target > 0
+                ? Text("\(progress.consumed.wholeNumber) of \(progress.target.wholeNumber) grams")
+                : Text("\(progress.consumed.wholeNumber) grams"))
     }
 }

@@ -10,7 +10,42 @@ enum Store {
 
     static func open() throws -> ModelContainer {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return try container(ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+        keepCopyBeforeUpgrade()
+        let opened = try container(ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+        UserDefaults.standard.set(version, forKey: SettingsKey.storeVersion)
+        return opened
+    }
+
+    /// Major version of the current schema.
+    private static let version = 2
+
+    /// The database as it was before the last upgrade. Only deleting all data removes it.
+    static let upgradeCopy = directory.appending(path: "before-v\(version)", directoryHint: .isDirectory)
+
+    /// Copies the closed database files before a newer schema opens them for the first time. A
+    /// failed copy does not stop the app: the migration itself only adds columns and tables.
+    private static func keepCopyBeforeUpgrade() {
+        guard UserDefaults.standard.integer(forKey: SettingsKey.storeVersion) < version, !files.isEmpty else { return }
+        copyFiles(files, to: upgradeCopy)
+        // Version 1 always showed kilograms unless told otherwise; an update must not change that.
+        if UserDefaults.standard.string(forKey: SettingsKey.weightUnit) == nil {
+            UserDefaults.standard.set(WeightUnit.kilograms.rawValue, forKey: SettingsKey.weightUnit)
+        }
+    }
+
+    static func copyFiles(_ files: [URL], to folder: URL) {
+        let manager = FileManager.default
+        guard !manager.fileExists(atPath: folder.path(percentEncoded: false)) else { return }
+        // Filled under another name first, so a half-finished copy is never taken for a good one.
+        let temporary = folder.appendingPathExtension("partial")
+        do {
+            try? manager.removeItem(at: temporary)
+            try manager.createDirectory(at: temporary, withIntermediateDirectories: true)
+            for file in files { try manager.copyItem(at: file, to: temporary.appending(path: file.lastPathComponent)) }
+            try manager.moveItem(at: temporary, to: folder)
+        } catch {
+            try? manager.removeItem(at: temporary)
+        }
     }
 
     static func inMemory() throws -> ModelContainer {
@@ -21,7 +56,7 @@ enum Store {
         try ModelContainer(for: schema, migrationPlan: NuviaMigrationPlan.self, configurations: configuration)
     }
 
-    static var schema: Schema { Schema(versionedSchema: SchemaV1.self) }
+    static var schema: Schema { Schema(versionedSchema: SchemaV2.self) }
 
     /// Database files that exist on disk, for rescue export.
     static var files: [URL] {
@@ -33,14 +68,32 @@ enum Store {
 
 extension ModelContext {
     /// Sets the targets from today on, leaving earlier days untouched.
-    func setGoals(_ goals: DailyGoals, from day: DayKey = .today()) throws {
+    func setGoals(_ goals: DailyGoals, from day: DayKey = .today(), isRecommended: Bool = false) throws {
         let key = day.rawValue
         let existing = try fetch(FetchDescriptor<GoalRecord>(predicate: #Predicate { $0.dayKey == key }))
         if let record = existing.first {
             record.goals = goals
+            record.isRecommended = isRecommended
         } else {
-            insert(GoalRecord(day: day, goals: goals))
+            insert(GoalRecord(day: day, goals: goals, isRecommended: isRecommended))
         }
+        try saveOrRollback()
+    }
+
+    func profile() throws -> Profile? { try fetch(FetchDescriptor<Profile>()).first }
+
+    /// Stores the profile. A new objective or target starts measuring progress from `kilograms`.
+    func setProfile(_ body: BodyProfile, kilograms: Double, today: DayKey = .today()) throws {
+        var body = body
+        let existing = try profile()
+        let old = existing?.body
+        if old?.objective != body.objective || old?.targetKilograms != body.targetKilograms || body.startKilograms == nil {
+            body.startKilograms = kilograms
+            body.startDay = today
+        }
+        // What was learned belongs to the old level of activity.
+        if let old, old.activity != body.activity { body.maintenanceOffset = 0 }
+        if let existing { existing.body = body } else { insert(Profile(body)) }
         try saveOrRollback()
     }
 }

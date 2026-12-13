@@ -1,7 +1,8 @@
 import NuviaCore
 import SwiftUI
 
-/// The one dominant element on Today: calories left, inside a progress ring.
+/// The one dominant element on Today: calories left, inside a progress ring. Without a target it
+/// shows what was eaten.
 struct CalorieRing: View {
     let progress: GoalProgress
 
@@ -10,6 +11,7 @@ struct CalorieRing: View {
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 58.0
 
     private let lineWidth: CGFloat = 18
+    private var hasTarget: Bool { progress.target > 0 }
 
     var body: some View {
         ZStack {
@@ -21,13 +23,13 @@ struct CalorieRing: View {
                 arc(min(shown - 1, 1), color: .brandDeep)
             }
             VStack(spacing: 2) {
-                Text(abs(progress.remaining).wholeNumber)
+                Text((hasTarget ? abs(progress.remaining) : progress.consumed).wholeNumber)
                     .font(.system(size: min(numberSize, 76), weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: progress.remaining))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text(progress.isOver ? "kcal over" : "kcal left")
+                Text(!hasTarget ? "kcal eaten" : progress.isOver ? "kcal over" : "kcal left")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }
@@ -59,6 +61,7 @@ struct CalorieRing: View {
         let consumed = progress.consumed.wholeNumber
         let target = progress.target.wholeNumber
         let remaining = abs(progress.remaining).wholeNumber
+        guard hasTarget else { return Text("\(consumed) kilocalories eaten") }
         return progress.isOver
             ? Text("\(consumed) of \(target) kilocalories, \(remaining) over")
             : Text("\(consumed) of \(target) kilocalories, \(remaining) left")

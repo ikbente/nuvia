@@ -331,3 +331,36 @@ private func profile(
             .reminders(today: today, minutesNow: 0, mealsDone: false, weightDone: false).isEmpty)
     }
 }
+
+@Suite struct TargetAdviceTests {
+    let collecting = AdaptiveEnergy.Status.collecting(loggedDays: 3, neededDays: 21, weighIns: 1, neededWeighIns: 8)
+
+    func advice(
+        kilograms: Double, goal: Double, recommended: Bool = true, daysAgo: Int = 30,
+        status: AdaptiveEnergy.Status? = nil
+    ) -> TargetAdvice? {
+        let body = profile(objective: .lose, rate: 0.5, target: 75)
+        return TargetAdvice.evaluate(
+            profile: body, plan: EnergyPlan(profile: body, kilograms: kilograms, today: today),
+            goals: DailyGoals(calories: goal, protein: 0, carbs: 0, fat: 0), isRecommended: recommended,
+            lastChange: today.adding(days: -daysAgo), status: status ?? collecting, today: today)
+    }
+
+    @Test func followsWeight() {
+        #expect(advice(kilograms: 80, goal: 2_210) == nil)
+        #expect(advice(kilograms: 76, goal: 2_210) == .weightChanged)
+        #expect(advice(kilograms: 76, goal: 2_210, daysAgo: 3) == nil)
+        #expect(advice(kilograms: 75, goal: 2_210, daysAgo: 3) == .targetReached)
+    }
+
+    @Test func leavesManualTargetsAlone() {
+        #expect(advice(kilograms: 70, goal: 1_800, recommended: false) == nil)
+    }
+
+    @Test func usesTheDiary() {
+        let result = AdaptiveEnergy(
+            averageIntake: 2_200, weeklyChange: -0.2, maintenance: 2_400, loggedDays: 28, weighIns: 14, period: 28)
+        #expect(advice(kilograms: 80, goal: 2_210, status: .ready(result))
+            == .correctMaintenance(by: -200, evidence: result))
+    }
+}

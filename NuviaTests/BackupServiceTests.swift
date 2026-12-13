@@ -19,7 +19,14 @@ import Testing
         try context.log(EntryDraft(item: dish.item, meal: .dinner, day: day))
         try context.save(RecipeDraft(dish: dish), to: nil)
         try context.setWeight(kilograms: 80.5, on: day)
-        try context.setGoals(.reference, from: day)
+        try context.setGoals(DailyGoals(calories: 2000, protein: 50, carbs: 260, fat: 70, fiber: 25), from: day, isRecommended: true)
+        try context.setProfile(
+            BodyProfile(
+                birthDay: DayKey(rawValue: 19_960_504), sex: .male, heightCm: 180, activity: .light,
+                objective: .lose, weeklyRate: 0.5, targetKilograms: 76),
+            kilograms: 80.5, today: day)
+        context.insert(FoodPhoto(foodKey: "builtin:kuru-fasulye", data: Data([1, 2, 3])))
+        context.insert(WaterDay(day: day, milliliters: 500))
         context.insert(Food(name: "Ekmek", basis: .per100g, facts: .zero))
         try context.save()
     }
@@ -61,6 +68,7 @@ import Testing
         let left = try context.makeBackup()
         #expect(left.entries.isEmpty && left.foods.isEmpty && left.recipes.isEmpty)
         #expect(left.weights.isEmpty && left.goals.isEmpty && left.usages.isEmpty)
+        #expect(left.profile == nil && left.photos.isEmpty && left.water.isEmpty)
         #expect(try context.fetchCount(FetchDescriptor<RecipeIngredient>()) == 0)
     }
 

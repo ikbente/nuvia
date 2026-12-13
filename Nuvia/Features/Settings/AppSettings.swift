@@ -2,7 +2,23 @@ import SwiftUI
 
 enum SettingsKey {
     static let appearance = "appearance"
+    static let theme = "theme"
     static let weightUnit = "weightUnit"
+    static let heightUnit = "heightUnit"
+    /// True once the introduction was shown, whatever the answer.
+    static let profileOffered = "profileOffered"
+    /// `DayKey` until which target suggestions are hidden.
+    static let adviceHiddenUntil = "adviceHiddenUntil"
+    static let showsWater = "showsWater"
+    static let waterGoal = "waterGoal"
+    static let loadsProductPhotos = "loadsProductPhotos"
+    static let mealReminder = "mealReminder"
+    static let mealReminderTime = "mealReminderTime"
+    static let weightReminder = "weightReminder"
+    static let weightReminderTime = "weightReminderTime"
+    static let weightReminderDay = "weightReminderDay"
+    /// Major schema version that last opened the database.
+    static let storeVersion = "storeVersion"
     /// Seconds since 1970; 0 when no backup was made.
     static let lastBackup = "lastBackup"
 }

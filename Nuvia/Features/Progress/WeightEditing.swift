@@ -19,7 +19,7 @@ extension ModelContext {
 struct WeightForm: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.kilograms
+    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
     @State private var value = 0.0
     @State private var date: Date
     @State private var errorMessage: String?
@@ -101,7 +101,7 @@ struct WeightForm: View {
 
 struct WeightHistoryView: View {
     @Environment(\.modelContext) private var context
-    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.kilograms
+    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
     @Query(sort: \WeightEntry.dayKey, order: .reverse) private var weights: [WeightEntry]
     @State private var editing: WeightEntry?
     @State private var errorMessage: String?

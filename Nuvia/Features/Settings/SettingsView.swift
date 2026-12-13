@@ -4,18 +4,23 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system
-    @AppStorage(SettingsKey.weightUnit) private var weightUnit = WeightUnit.kilograms
+    @AppStorage(SettingsKey.weightUnit) private var weightUnit = WeightUnit.regional
     @Query private var goalRecords: [GoalRecord]
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
+                    NavigationLink("Profile and calorie target") { EnergyDetailView() }
                     NavigationLink {
                         GoalsView(goals: goalRecords.goals(on: .today()))
                     } label: {
                         LabeledContent("Daily goals") {
-                            Text("\(goalRecords.goals(on: .today()).calories.wholeNumber) kcal")
+                            if let goals = goalRecords.goals(on: .today()) {
+                                Text("\(goals.calories.wholeNumber) kcal")
+                            } else {
+                                Text("Not set")
+                            }
                         }
                     }
                 }

@@ -8,8 +8,8 @@ extension ModelContext {
         backup.foods = try fetch(FetchDescriptor<Food>()).map {
             .init(
                 id: $0.id, name: $0.name, brand: $0.brand, barcode: $0.barcode,
-                isFromOpenFoodFacts: $0.isFromOpenFoodFacts, basis: $0.basis, facts: $0.basisFacts,
-                servings: $0.servings, createdAt: $0.createdAt)
+                isFromOpenFoodFacts: $0.isFromOpenFoodFacts, imageURL: $0.imageURL, basis: $0.basis,
+                facts: $0.basisFacts, servings: $0.servings, createdAt: $0.createdAt)
         }
         backup.entries = try fetch(FetchDescriptor<DiaryEntry>(sortBy: [SortDescriptor(\.date)])).map {
             .init(
@@ -32,12 +32,19 @@ extension ModelContext {
             .init(id: $0.id, day: $0.day, date: $0.date, kilograms: $0.kilograms)
         }
         backup.goals = try fetch(FetchDescriptor<GoalRecord>(sortBy: [SortDescriptor(\.dayKey)])).map {
-            .init(from: DayKey(rawValue: $0.dayKey), goals: $0.goals)
+            .init(from: DayKey(rawValue: $0.dayKey), goals: $0.goals, isRecommended: $0.isRecommended)
         }
         backup.usages = try fetch(FetchDescriptor<FoodUsage>()).map {
             .init(
                 foodKey: $0.foodKey, isFavorite: $0.isFavorite, useCount: $0.useCount, lastUsedAt: $0.lastUsedAt,
                 lastQuantity: $0.lastQuantity, lastUnitLabel: $0.lastUnitLabel)
+        }
+        backup.profile = try profile()?.body
+        backup.photos = try fetch(FetchDescriptor<FoodPhoto>(sortBy: [SortDescriptor(\.foodKey)])).map {
+            .init(foodKey: $0.foodKey, data: $0.data)
+        }
+        backup.water = try fetch(FetchDescriptor<WaterDay>(sortBy: [SortDescriptor(\.dayKey)])).map {
+            .init(day: DayKey(rawValue: $0.dayKey), milliliters: $0.milliliters)
         }
         return backup
     }
@@ -78,6 +85,9 @@ extension ModelContext {
         for model in try fetch(FetchDescriptor<WeightEntry>()) { delete(model) }
         for model in try fetch(FetchDescriptor<GoalRecord>()) { delete(model) }
         for model in try fetch(FetchDescriptor<FoodUsage>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<Profile>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<FoodPhoto>()) { delete(model) }
+        for model in try fetch(FetchDescriptor<WaterDay>()) { delete(model) }
     }
 
     private func insertContents(of backup: Backup) {
@@ -85,8 +95,8 @@ extension ModelContext {
             insert(
                 Food(
                     id: food.id, name: food.name, brand: food.brand, barcode: food.barcode,
-                    isFromOpenFoodFacts: food.isFromOpenFoodFacts, basis: food.basis, facts: food.facts,
-                    servings: food.servings, createdAt: food.createdAt))
+                    isFromOpenFoodFacts: food.isFromOpenFoodFacts, imageURL: food.imageURL, basis: food.basis,
+                    facts: food.facts, servings: food.servings, createdAt: food.createdAt))
         }
         for entry in backup.entries {
             insert(
@@ -109,7 +119,12 @@ extension ModelContext {
         for weight in backup.weights {
             insert(WeightEntry(id: weight.id, day: weight.day, date: weight.date, kilograms: weight.kilograms))
         }
-        for goal in backup.goals { insert(GoalRecord(day: goal.from, goals: goal.goals)) }
+        for goal in backup.goals {
+            insert(GoalRecord(day: goal.from, goals: goal.goals, isRecommended: goal.isRecommended ?? false))
+        }
+        if let profile = backup.profile { insert(Profile(profile)) }
+        for photo in backup.photos { insert(FoodPhoto(foodKey: photo.foodKey, data: photo.data)) }
+        for water in backup.water { insert(WaterDay(day: water.day, milliliters: water.milliliters)) }
         for saved in backup.usages {
             let usage = FoodUsage(foodKey: saved.foodKey)
             usage.isFavorite = saved.isFavorite

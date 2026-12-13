@@ -6,7 +6,8 @@ struct TodayView: View {
     @Query private var entries: [DiaryEntry]
     @Query private var goalRecords: [GoalRecord]
     @State private var addRequest: AddFoodRequest?
-    @State private var editsGoals = false
+    @State private var setsUpProfile = false
+    @Query private var profiles: [Profile]
 
     private let day: DayKey
     private let openDiary: () -> Void
@@ -25,23 +26,18 @@ struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    CalorieRing(progress: GoalProgress(consumed: eaten.calories, target: goals.calories))
+                    CalorieRing(progress: GoalProgress(consumed: eaten.calories, target: goals?.calories ?? 0))
                         .frame(maxWidth: 220)
-                    Text("\(Text(eaten.calories.wholeNumber).foregroundStyle(.primary).fontWeight(.semibold)) eaten of \(goals.calories.wholeNumber) kcal")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .padding(.top, -8)
-                        .accessibilityHidden(true)
-                    if goalRecords.isEmpty {
-                        Button { editsGoals = true } label: {
-                            Text("\(Text("Set your own goals").fontWeight(.semibold).foregroundStyle(.tint)) to replace the general starting values.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, -8)
+                    if let goals {
+                        Text("\(Text(eaten.calories.wholeNumber).foregroundStyle(.primary).fontWeight(.semibold)) eaten of \(goals.calories.wholeNumber) kcal")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                            .padding(.top, -8)
+                            .accessibilityHidden(true)
                     }
+                    if profiles.isEmpty { profilePrompt(hasGoals: goals != nil) }
+                    TargetAdviceCard(today: day)
                     MacroBars(facts: eaten, goals: goals)
                         .surface()
                     Button { addRequest = AddFoodRequest(day: day) } label: {
@@ -65,17 +61,31 @@ struct TodayView: View {
             .navigationSubtitle(Text(day.noon(), format: .dateTime.weekday(.wide).day().month(.wide)))
         }
         .sheet(item: $addRequest) { AddFoodView(request: $0) }
-        .sheet(isPresented: $editsGoals) {
-            NavigationStack {
-                GoalsView(goals: goals)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel", systemImage: "xmark") { editsGoals = false }.tint(.primary)
-                        }
-                    }
-            }
-        }
+        .sheet(isPresented: $setsUpProfile) { ProfileFlow() }
         .sensoryFeedback(.success, trigger: entries.count) { $1 > $0 }
+    }
+
+    private func profilePrompt(hasGoals: Bool) -> some View {
+        Button { setsUpProfile = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "target")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(hasGoals ? "Check your calorie target" : "Get your calorie target")
+                        .font(.body.weight(.semibold))
+                    Text("Based on your body, activity and goal")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .surface(padding: 16)
+        }
+        .buttonStyle(.plain)
     }
 
     private var meals: some View {
@@ -117,7 +127,7 @@ private struct MealRow: View {
                             if entries.isEmpty {
                                 Text("Nothing logged")
                             } else {
-                                Text(entries.map(\.name).formatted(.list(type: .and, width: .narrow)))
+                                Text(entries.map(\.name).formatted(.list(type: .and, width: .narrow).locale(L10n.locale)))
                             }
                         }
                         .font(.footnote)

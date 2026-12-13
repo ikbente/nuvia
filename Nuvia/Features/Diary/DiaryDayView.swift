@@ -139,12 +139,12 @@ struct DiaryDayView: View {
 
 private struct FactsHeadline: View {
     let total: NutritionFacts
-    let goals: DailyGoals
+    let goals: DailyGoals?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let progress = GoalProgress(consumed: total.calories, target: goals.calories)
+        let progress = GoalProgress(consumed: total.calories, target: goals?.calories ?? 0)
         let isLarge = typeSize.isAccessibilitySize
         let layout = isLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
@@ -154,15 +154,19 @@ private struct FactsHeadline: View {
                 Text(total.calories.wholeNumber)
                     .font(.system(.title, design: .rounded, weight: .semibold))
                     .contentTransition(.numericText(value: total.calories))
-                Text("of \(goals.calories.wholeNumber) kcal")
-                    .foregroundStyle(.secondary)
+                Group {
+                    if let goals { Text("of \(goals.calories.wholeNumber) kcal") } else { Text("kcal") }
+                }
+                .foregroundStyle(.secondary)
             }
             if !isLarge { Spacer() }
-            Text(progress.isOver
-                ? "\(abs(progress.remaining).wholeNumber) over"
-                : "\(abs(progress.remaining).wholeNumber) left")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.tint)
+            if goals != nil {
+                Text(progress.isOver
+                    ? "\(abs(progress.remaining).wholeNumber) over"
+                    : "\(abs(progress.remaining).wholeNumber) left")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.tint)
+            }
         }
         .monospacedDigit()
         .lineLimit(1)

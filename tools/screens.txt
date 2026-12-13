@@ -3,4 +3,7 @@ today light dark
 diary dark large
 foods large
 progress light large
+welcome light
+profile light dark
+weightDetail light large
 weight light

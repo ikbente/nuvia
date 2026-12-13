@@ -3,16 +3,18 @@ import SwiftUI
 
 extension Color {
     /// Page background behind grouped content.
-    static let page = Color(light: 0xF4F5F2, dark: 0x0D0F0E)
+    @MainActor static var page: Color { ThemeStore.shared.theme.page.color }
     /// Surface that holds content on top of `page`.
     static let surface = Color(light: 0xFFFFFF, dark: 0x191C1A)
     /// Unfilled part of rings and bars.
     static let track = Color(light: 0xE3E6E0, dark: 0x2A2F2C)
-    static let brand = Color(light: 0x1E7355, dark: 0x58C79C)
+    @MainActor static var brand: Color { ThemeStore.shared.theme.brand.color }
     /// Text and symbols on a `brand` background.
-    static let onBrand = Color(light: 0xFFFFFF, dark: 0x06281C)
+    @MainActor static var onBrand: Color { ThemeStore.shared.theme.onBrand.color }
     /// Deeper brand shade, used where progress passes the target.
-    static let brandDeep = Color(light: 0x0F4534, dark: 0xA6EBCF)
+    @MainActor static var brandDeep: Color { ThemeStore.shared.theme.brandDeep.color }
+    /// Fibre is not a macro, so it stays out of the macro colours.
+    static let fiber = Color(light: 0x5B7F2B, dark: 0x9BC25F)
 
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in
@@ -87,9 +89,23 @@ extension View {
 
 extension Double {
     /// "1,240"
-    var wholeNumber: String { formatted(.number.precision(.fractionLength(0))) }
+    var wholeNumber: String { formatted(.number.precision(.fractionLength(0)).locale(L10n.locale)) }
+    /// "+250", "−550"
+    var signedWholeNumber: String {
+        formatted(.number.precision(.fractionLength(0)).sign(strategy: .always(includingZero: false)).locale(L10n.locale))
+    }
     /// "12.5", "12"
-    var upToOneDecimal: String { formatted(.number.precision(.fractionLength(0...1))) }
+    var upToOneDecimal: String { formatted(.number.precision(.fractionLength(0...1)).locale(L10n.locale)) }
     /// "0.75", for quantities
-    var upToTwoDecimals: String { formatted(.number.precision(.fractionLength(0...2))) }
+    var upToTwoDecimals: String { formatted(.number.precision(.fractionLength(0...2)).locale(L10n.locale)) }
+    /// "81.4"
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(L10n.locale)) }
+    /// "+0.4", "−1.2", "0.0"
+    var signedOneDecimal: String {
+        formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)).locale(L10n.locale))
+    }
+    /// "−0.35"
+    var signedTwoDecimals: String {
+        formatted(.number.precision(.fractionLength(2)).sign(strategy: .always(includingZero: false)).locale(L10n.locale))
+    }
 }

@@ -52,9 +52,8 @@ import Testing
 
     @Test func goalsApplyFromTheirDay() throws {
         let context = ModelContext(try Store.inMemory())
-        #expect([GoalRecord]().goals(on: .today()) == .reference)
-        var goals = DailyGoals.reference
-        goals.calories = 2200
+        #expect([GoalRecord]().goals(on: .today()) == nil)
+        var goals = DailyGoals(calories: 2200, protein: 120, carbs: 230, fat: 70)
         try context.setGoals(goals, from: DayKey(rawValue: 20_261_201))
         goals.calories = 1900
         try context.setGoals(goals, from: DayKey(rawValue: 20_261_210))
@@ -63,9 +62,9 @@ import Testing
 
         let records = try context.fetch(FetchDescriptor<GoalRecord>())
         #expect(records.count == 2)
-        #expect(records.goals(on: DayKey(rawValue: 20_261_101)).calories == 2000)
-        #expect(records.goals(on: DayKey(rawValue: 20_261_209)).calories == 2200)
-        #expect(records.goals(on: DayKey(rawValue: 20_261_213)).calories == 1950)
+        #expect(records.goals(on: DayKey(rawValue: 20_261_101)) == nil)
+        #expect(records.goals(on: DayKey(rawValue: 20_261_209))?.calories == 2200)
+        #expect(records.goals(on: DayKey(rawValue: 20_261_213))?.calories == 1950)
     }
 
     @Test func deletingARecipeDeletesItsIngredients() throws {

@@ -11,9 +11,9 @@ actor ProductService {
 
         var errorDescription: String? {
             switch self {
-            case .offline: String(localized: "You are offline. Your own foods and the built-in library still work.")
-            case .busy: String(localized: "Too many lookups in a short time. Wait a minute and try again.")
-            case .unavailable: String(localized: "Open Food Facts is not responding. Try again later.")
+            case .offline: String.app("You are offline. Your own foods and the built-in library still work.")
+            case .busy: String.app("Too many lookups in a short time. Wait a minute and try again.")
+            case .unavailable: String.app("Open Food Facts is not responding. Try again later.")
             }
         }
     }

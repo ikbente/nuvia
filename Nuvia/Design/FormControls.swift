@@ -1,3 +1,4 @@
+import NuviaCore
 import SwiftUI
 
 /// Decimal text field bound to a number. Accepts "," or "." and shows zero as empty.
@@ -27,7 +28,7 @@ struct DecimalField: View {
     }
 
     static func format(_ value: Double) -> String {
-        value == 0 ? "" : value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
+        value == 0 ? "" : value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(L10n.locale))
     }
 
     static func parse(_ text: String) -> Double? {
@@ -59,6 +60,69 @@ struct NumberRow: View {
         }
         .contentShape(.rect)
         .onTapGesture { isFocused = true }
+    }
+}
+
+/// Body weight in the user's unit, stored in kilograms.
+struct WeightRow: View {
+    let title: LocalizedStringKey
+    @Binding var kilograms: Double
+    let unit: WeightUnit
+
+    var body: some View {
+        NumberRow(
+            title: title, unit: unit.symbol,
+            // Two decimals survive the round trip, so typing is never overwritten.
+            value: Binding(
+                get: { (unit.fromKilograms(kilograms) * 100).rounded() / 100 },
+                set: { kilograms = unit.toKilograms($0) }))
+            .id(unit)
+    }
+}
+
+/// Body height in centimetres, or feet and inches.
+struct HeightRow: View {
+    let title: LocalizedStringKey
+    @Binding var centimeters: Double
+    let unit: HeightUnit
+
+    var body: some View {
+        switch unit {
+        case .centimeters:
+            NumberRow(
+                title: title, unit: "cm",
+                value: Binding(get: { (centimeters * 100).rounded() / 100 }, set: { centimeters = $0 }))
+        case .feet:
+            let parts = HeightUnit.feetAndInches(centimeters)
+            LabeledContent {
+                HStack {
+                    Picker("Feet", selection: part(parts.feet) { HeightUnit.centimeters(feet: $0, inches: parts.inches) }) {
+                        if parts.feet < 3 { Text(verbatim: "–").tag(parts.feet) }
+                        ForEach(3..<9) { Text("\($0) ft").tag($0) }
+                    }
+                    Picker("Inches", selection: part(parts.inches) { HeightUnit.centimeters(feet: max(parts.feet, 5), inches: $0) }) {
+                        ForEach(0..<12) { Text("\($0) in").tag($0) }
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+            } label: {
+                Text(title)
+            }
+        }
+    }
+
+    private func part(_ value: Int, _ centimetersFor: @escaping (Int) -> Double) -> Binding<Int> {
+        Binding(get: { value }, set: { centimeters = centimetersFor($0) })
+    }
+}
+
+extension HeightUnit {
+    var title: LocalizedStringKey {
+        switch self {
+        case .centimeters: "Centimeters"
+        case .feet: "Feet and inches"
+        }
     }
 }
 

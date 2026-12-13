@@ -8,6 +8,7 @@ protocol NutritionStoring: AnyObject {
     var protein: Double { get set }
     var carbs: Double { get set }
     var fat: Double { get set }
+    var fiber: Double? { get set }
     var servingsData: Data { get set }
 }
 
@@ -19,12 +20,13 @@ extension NutritionStoring {
 
     /// Nutrition for `basis`, not for the amount eaten.
     var basisFacts: NutritionFacts {
-        get { NutritionFacts(calories: calories, protein: protein, carbs: carbs, fat: fat) }
+        get { NutritionFacts(calories: calories, protein: protein, carbs: carbs, fat: fat, fiber: fiber) }
         set {
             calories = newValue.calories
             protein = newValue.protein
             carbs = newValue.carbs
             fat = newValue.fat
+            fiber = newValue.fiber
         }
     }
 
@@ -73,25 +75,54 @@ extension DiaryEntry {
 
 extension WeightEntry {
     var day: DayKey { DayKey(rawValue: dayKey) }
+    var point: WeightPoint { WeightPoint(day: day, kilograms: kilograms) }
+}
+
+extension Profile {
+    var body: BodyProfile {
+        get {
+            BodyProfile(
+                birthDay: DayKey(rawValue: birthDayKey), sex: Sex(rawValue: sexRaw) ?? .female, heightCm: heightCm,
+                activity: ActivityLevel(rawValue: activityRaw) ?? .sedentary,
+                objective: WeightObjective(rawValue: objectiveRaw) ?? .maintain, weeklyRate: weeklyRate,
+                targetKilograms: targetKilograms, startKilograms: startKilograms,
+                startDay: startDayKey.map(DayKey.init(rawValue:)), maintenanceOffset: maintenanceOffset)
+        }
+        set {
+            birthDayKey = newValue.birthDay.rawValue
+            sexRaw = newValue.sex.rawValue
+            heightCm = newValue.heightCm
+            activityRaw = newValue.activity.rawValue
+            objectiveRaw = newValue.objective.rawValue
+            weeklyRate = newValue.weeklyRate
+            targetKilograms = newValue.targetKilograms
+            startKilograms = newValue.startKilograms
+            startDayKey = newValue.startDay?.rawValue
+            maintenanceOffset = newValue.maintenanceOffset
+        }
+    }
 }
 
 extension GoalRecord {
     var goals: DailyGoals {
-        get { DailyGoals(calories: calories, protein: protein, carbs: carbs, fat: fat) }
+        get { DailyGoals(calories: calories, protein: protein, carbs: carbs, fat: fat, fiber: fiber) }
         set {
             calories = newValue.calories
             protein = newValue.protein
             carbs = newValue.carbs
             fat = newValue.fat
+            fiber = newValue.fiber
         }
     }
 }
 
 extension Sequence where Element == GoalRecord {
-    /// Targets in force on `day`; the defaults applied until the first change.
-    func goals(on day: DayKey) -> DailyGoals {
-        filter { $0.dayKey <= day.rawValue }.max { $0.dayKey < $1.dayKey }?.goals ?? .reference
+    /// The record in force on `day`; nil before the first target was set.
+    func record(on day: DayKey) -> GoalRecord? {
+        filter { $0.dayKey <= day.rawValue }.max { $0.dayKey < $1.dayKey }
     }
+
+    func goals(on day: DayKey) -> DailyGoals? { record(on: day)?.goals }
 }
 
 extension PortionUnit {

@@ -40,7 +40,7 @@ struct DataView: View {
             } header: {
                 Text("Backup")
             } footer: {
-                Text("\(lastBackupText) Deleting Nuvia deletes its data, so save a backup to Files or iCloud Drive now and then. Updating through SideStore keeps your data.")
+                Text("\(lastBackupText) Deleting Nuvia deletes its data, so save a backup to Files or iCloud Drive now and then. Updates keep your data.")
             }
             Section {
                 Button("Export Diary as CSV", systemImage: "tablecells") { prepare(.diary) }
@@ -52,7 +52,7 @@ struct DataView: View {
                 Button("Clear Product Cache", systemImage: "eraser") {
                     Task {
                         await ProductService.shared.clearCache()
-                        message = String(localized: "The product cache is empty.")
+                        message = String.app("The product cache is empty.")
                     }
                 }
             } footer: {
@@ -105,9 +105,18 @@ struct DataView: View {
     }
 
     private var lastBackupText: String {
-        guard lastBackup > 0 else { return String(localized: "You have not made a backup yet.") }
-        let date = Date(timeIntervalSince1970: lastBackup).formatted(date: .abbreviated, time: .omitted)
-        return String(localized: "Last backup: \(date).")
+        guard lastBackup > 0 else { return String.app("You have not made a backup yet.") }
+        let date = Date(timeIntervalSince1970: lastBackup).formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: L10n.locale))
+        return String.app("Last backup: \(date).")
+    }
+
+    private func text(for error: any Error) -> String {
+        switch error as? Backup.ReadError {
+        case .notABackup: String.app("This file is not a Nuvia backup.")
+        case .newerVersion: String.app("This backup was made by a newer version of Nuvia. Update the app first.")
+        case .damaged: String.app("This backup is damaged and cannot be restored. Nothing was changed.")
+        case nil: error.localizedDescription
+        }
     }
 
     private func prepare(_ kind: Export) {
@@ -133,14 +142,14 @@ struct DataView: View {
             defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
             pendingRestore = try Backup.decode(Data(contentsOf: url))
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = text(for: error)
         }
     }
 
     private func restore(_ backup: Backup) {
         do {
             try context.restore(backup)
-            message = String(localized: "Your backup was restored.")
+            message = String.app("Your backup was restored.")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -150,8 +159,9 @@ struct DataView: View {
         do {
             try context.deleteAllData()
             try? FileManager.default.removeItem(at: Store.safetyCopy)
+            try? FileManager.default.removeItem(at: Store.upgradeCopy)
             Task { await ProductService.shared.clearCache() }
-            message = String(localized: "All data was deleted.")
+            message = String.app("All data was deleted.")
         } catch {
             errorMessage = error.localizedDescription
         }

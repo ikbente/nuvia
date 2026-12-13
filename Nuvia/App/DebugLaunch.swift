@@ -9,6 +9,8 @@ import SwiftUI
 @MainActor
 enum DebugLaunch {
     static var usesDemoData: Bool { UserDefaults.standard.bool(forKey: "demo") }
+    /// `-empty YES`: an empty in-memory diary, as on a new phone.
+    static var startsEmpty: Bool { UserDefaults.standard.bool(forKey: "empty") }
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var tab: AppTab? { screen.flatMap(AppTab.init(rawValue:)) }
 
@@ -41,6 +43,9 @@ enum DebugLaunch {
                     }
                     .padding().background(Color.page)
                 })
+        case "welcome": AnyView(ProfileFlow(showsWelcome: true))
+        case "profile": AnyView(NavigationStack { EnergyDetailView() })
+        case "weightDetail": AnyView(NavigationStack { WeightDetailView(today: .today()) })
         case "scan":
             AnyView(BarcodeScannerView { _ in })
         case "product":
@@ -99,6 +104,14 @@ enum DebugLaunch {
             let wobble = Double((offset * 7) % 5) * 0.15
             try context.setWeight(kilograms: 80 + Double(offset) * 0.03 + wobble, on: today.adding(days: -offset))
         }
+
+        let profile = BodyProfile(
+            birthDay: DayKey(rawValue: 19_960_504), sex: .male, heightCm: 180, activity: .light, objective: .lose,
+            weeklyRate: 0.5, targetKilograms: 77, startKilograms: 83, startDay: today.adding(days: -80))
+        context.insert(Profile(profile))
+        try context.setGoals(
+            EnergyPlan(profile: profile, kilograms: 80, today: today).goals, from: today.adding(days: -80),
+            isRecommended: true)
 
         // Earlier days, so the diary and charts have something to show.
         for offset in 1...45 where offset % 9 != 0 {

@@ -3,22 +3,30 @@ import SwiftUI
 
 @main
 struct NuviaApp: App {
+    var body: some Scene {
+        WindowGroup { AppContent() }
+    }
+}
+
+private struct AppContent: View {
     @State private var launch = LaunchState()
+    @State private var tab = AppTab.today
     @AppStorage(SettingsKey.appearance) private var appearance = Appearance.system
 
-    var body: some Scene {
-        WindowGroup {
-            Group {
-                switch launch.result {
-                case .success(let container):
-                    RootView().modelContainer(container)
-                case .failure(let error):
-                    RecoveryView(error: error) { launch.retry() }
-                }
+    var body: some View {
+        Group {
+            switch launch.result {
+            case .success(let container):
+                RootView(tab: $tab).modelContainer(container)
+            case .failure(let error):
+                RecoveryView(error: error) { launch.retry() }
             }
-            .tint(.brand)
-            .preferredColorScheme(appearance.colorScheme)
         }
+        // A new language rebuilds every screen; the tab is kept.
+        .id(LanguageStore.shared.language)
+        .environment(\.locale, L10n.locale)
+        .tint(.brand)
+        .preferredColorScheme(appearance.colorScheme)
     }
 }
 
@@ -35,6 +43,7 @@ final class LaunchState {
     private static func open() -> Result<ModelContainer, any Error> {
         #if DEBUG
         if DebugLaunch.usesDemoData { return Result { try DebugLaunch.demoContainer() } }
+        if DebugLaunch.startsEmpty { return Result { try Store.inMemory() } }
         #endif
         return Result { try Store.open() }
     }

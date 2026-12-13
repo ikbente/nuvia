@@ -7,8 +7,9 @@ import SwiftUI
 enum TrendMetric: Hashable, CaseIterable, Identifiable {
     case calories
     case macro(Macro)
+    case fiber
 
-    static let allCases: [TrendMetric] = [.calories] + Macro.allCases.map(TrendMetric.macro)
+    static let allCases: [TrendMetric] = [.calories] + Macro.allCases.map(TrendMetric.macro) + [.fiber]
 
     var id: Self { self }
 
@@ -16,15 +17,17 @@ enum TrendMetric: Hashable, CaseIterable, Identifiable {
         switch self {
         case .calories: "Calories"
         case .macro(let macro): macro.title
+        case .fiber: "Fiber"
         }
     }
 
     var unit: String { self == .calories ? "kcal" : "g" }
 
-    var color: Color {
+    @MainActor var color: Color {
         switch self {
         case .calories: .brand
         case .macro(let macro): macro.color
+        case .fiber: .fiber
         }
     }
 
@@ -32,6 +35,7 @@ enum TrendMetric: Hashable, CaseIterable, Identifiable {
         switch self {
         case .calories: facts.calories
         case .macro(let macro): macro.grams(in: facts)
+        case .fiber: facts.fiber ?? 0
         }
     }
 }
@@ -86,7 +90,7 @@ struct NutritionTrend: View {
 private struct IntakeChart: View {
     let points: [TrendPoint]
     let average: NutritionFacts
-    let goals: DailyGoals
+    let goals: DailyGoals?
     let range: TrendRange
     let today: DayKey
     @Binding var metric: TrendMetric
@@ -110,7 +114,7 @@ private struct IntakeChart: View {
     }
 
     var body: some View {
-        let target = metric.value(in: goals.facts)
+        let target = goals.map { metric.value(in: $0.facts) } ?? 0
         VStack(alignment: .leading, spacing: 14) {
             header
             Chart {

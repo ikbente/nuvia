@@ -7,14 +7,17 @@ struct WeightTrend: View {
     let range: TrendRange
     let today: DayKey
 
-    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.kilograms
+    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
     @Query(sort: \WeightEntry.dayKey) private var weights: [WeightEntry]
+    @Query private var profiles: [Profile]
     @State private var showsForm = false
     @State private var touchedDate: Date?
 
     var body: some View {
         let first = range.start(endingOn: today).rawValue
         let visible = weights.filter { $0.dayKey >= first && $0.dayKey <= today.rawValue }
+        // Smoothed over the whole history, so the line does not restart when the period changes.
+        let trend = WeightTrendline(weights.map(\.point))
 
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
@@ -35,14 +38,25 @@ struct WeightTrend: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    chart(visible)
+                    chart(visible, trend: trend.points.filter { $0.day.rawValue >= first && $0.day <= today })
+                    if visible.count > 1 {
+                        Text("Bold: trend. Thin: single weigh-ins, which vary with water and meals.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if let target = profiles.first?.targetKilograms, let current = trend.current {
+                    WeightGoalBar(
+                        progress: WeightGoalProgress(
+                            start: profiles.first?.startKilograms ?? current, current: current, target: target),
+                        unit: unit)
                 }
                 Divider()
                 NavigationLink {
-                    WeightHistoryView()
+                    WeightDetailView(today: today)
                 } label: {
                     HStack {
-                        Text("Weight history")
+                        Text("Goal, BMI and history")
                         Spacer()
                         Image(systemName: "chevron.forward")
                             .font(.footnote.weight(.semibold))
@@ -94,8 +108,8 @@ struct WeightTrend: View {
         }
     }
 
-    private func chart(_ visible: [WeightEntry]) -> some View {
-        let values = visible.map { unit.fromKilograms($0.kilograms) }
+    private func chart(_ visible: [WeightEntry], trend: [WeightPoint]) -> some View {
+        let values = (visible.map(\.kilograms) + trend.map(\.kilograms)).map(unit.fromKilograms)
         // Body weight never starts at zero; a tight scale with a margin keeps changes readable.
         let low = (values.min() ?? 0) - 1, high = (values.max() ?? 0) + 1
         let selected = touched(visible)
@@ -103,9 +117,23 @@ struct WeightTrend: View {
             ForEach(visible) { entry in
                 LineMark(
                     x: .value("Date", entry.day.noon()),
-                    y: .value("Weight", unit.fromKilograms(entry.kilograms)))
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    y: .value("Weight", unit.fromKilograms(entry.kilograms)),
+                    series: .value("Series", "Weigh-ins"))
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(Color.brand.opacity(0.4))
+            }
+            ForEach(trend, id: \.day) { point in
+                LineMark(
+                    x: .value("Date", point.day.noon()),
+                    y: .value("Weight", unit.fromKilograms(point.kilograms)),
+                    series: .value("Series", "Trend"))
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                     .foregroundStyle(Color.brand)
+            }
+            if let target = profiles.first?.targetKilograms.map(unit.fromKilograms), (low...high).contains(target) {
+                RuleMark(y: .value("Target", target))
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                    .foregroundStyle(Color.secondary)
             }
             if let marked = selected ?? visible.last {
                 if selected != nil {
@@ -135,14 +163,5 @@ struct WeightTrend: View {
         }
         .chartXSelection(value: $touchedDate)
         .frame(height: 170)
-    }
-}
-
-extension Double {
-    /// "81.4"
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1))) }
-    /// "+0.4", "−1.2", "0.0"
-    var signedOneDecimal: String {
-        formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
     }
 }
