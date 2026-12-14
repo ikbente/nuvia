@@ -15,6 +15,8 @@ enum SettingsKey {
     static let showsActivities = "showsActivities"
     static let loadsProductPhotos = "loadsProductPhotos"
     static let recognitionMethod = "recognitionMethod"
+    /// `FoodPreferences` as JSON.
+    static let foodPreferences = "foodPreferences"
     static let mealReminder = "mealReminder"
     static let mealReminderTime = "mealReminderTime"
     static let weightReminder = "weightReminder"

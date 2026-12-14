@@ -69,6 +69,9 @@ struct ProfileView: View {
                         LabeledContent("Method") { Text(recognitionMethod.title) }
                     }
                 }
+                Section("AI Assistant") {
+                    NavigationLink("Food Preferences and Conversations") { AssistantSettingsView() }
+                }
                 Section("Units") {
                     Picker("Weight unit", selection: $weightUnit) {
                         ForEach(WeightUnit.allCases) { Text($0.symbol).tag($0) }
@@ -201,6 +204,9 @@ private struct PrivacyView: View {
             }
             Section("AI Food Scanner") {
                 Text("Photos for the scanner are read by models on this iPhone. They are never uploaded and not kept: closing the scanner discards them.")
+            }
+            Section("AI Assistant") {
+                Text("Apple’s model on this iPhone writes the answers, from a short summary of your diary that Nuvia prepares. Questions, answers and your data are never uploaded. Conversations are stored only here, and you can delete them at any time.")
             }
             Section {
                 Text("When you scan an unknown barcode or search for packaged foods, Nuvia sends that barcode or search term to Open Food Facts. Nothing about you is added.")

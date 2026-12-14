@@ -2,11 +2,8 @@ import CoreGraphics
 import Foundation
 import NuviaCore
 
-/// Why a method could not read a photo, in words for the user.
-struct RecognitionFailure: Error, Equatable {
-    let title: String
-    let detail: String
-}
+/// Why a method could not read a photo.
+typealias RecognitionFailure = ModelFailure
 
 /// The ways to read a photo, all on the iPhone. A method that cannot run says why and never hands
 /// the photo to another one. Only `hybrid` uses both models.
@@ -15,10 +12,7 @@ enum RecognitionMethod: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    /// Apple's model reads pictures from iOS 27 on.
-    static var standard: Self {
-        if #available(iOS 27, *) { .hybrid } else { .siglip }
-    }
+    static let standard = Self.hybrid
 
     /// Product names stay as they are in every language.
     var title: String {
@@ -40,13 +34,7 @@ enum RecognitionMethod: String, CaseIterable, Identifiable {
     /// Why the method cannot run now, or nil when it is ready.
     @MainActor var unavailable: RecognitionFailure? {
         if self != .apple, let failure = SigLIPRecognizer.unavailable { return failure }
-        guard self != .siglip else { return nil }
-        guard #available(iOS 27, *) else {
-            return RecognitionFailure(
-                title: String.app("Needs iOS 27"),
-                detail: String.app("Apple’s model can read photos from iOS 27 on. SigLIP 2 works on this iPhone."))
-        }
-        return AppleRecognizer.unavailable
+        return self == .siglip ? nil : AppleRecognizer.unavailable
     }
 }
 
@@ -68,7 +56,7 @@ enum FoodScanner {
             await SigLIPRecognizer.shared.release()
             suggestions = try result.get()
         }
-        guard method != .siglip, #available(iOS 27, *) else { return MealScan(suggestions: suggestions) }
+        guard method != .siglip else { return MealScan(suggestions: suggestions) }
         update(.foods)
         let reading = try await AppleRecognizer.reading(
             of: image, suggestions: suggestions.map(\.name), language: L10n.language)
@@ -80,7 +68,7 @@ enum FoodScanner {
     static func portions(
         of foods: [String], in image: CGImage, with method: RecognitionMethod, update: (Stage) -> Void
     ) async -> [PortionHint?] {
-        guard method != .siglip, !foods.isEmpty, #available(iOS 27, *) else { return [] }
+        guard method != .siglip, !foods.isEmpty else { return [] }
         update(.amounts)
         return await AppleRecognizer.portions(of: foods, in: image, language: L10n.language)
     }

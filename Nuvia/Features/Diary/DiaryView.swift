@@ -26,6 +26,7 @@ struct DiaryView: View {
                         Button("Today") { withAnimation { day = today } }
                     }
                 }
+                ToolbarItem(placement: .topBarTrailing) { AssistantButton() }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Choose Date", systemImage: "calendar") { picksDate = true }
                         .popover(isPresented: $picksDate) { datePicker }

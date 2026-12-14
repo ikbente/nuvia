@@ -109,6 +109,11 @@ enum DebugLaunch {
         case "photoItem":
             AnyView(DemoScanItem())
         case "scannerSettings": AnyView(NavigationStack { ScannerSettingsView() })
+        case "assistant", "assistantToday", "assistantMeal", "assistantWeek", "assistantLighter", "assistantOff": AnyView(AssistantView())
+        case "assistantHistory":
+            AnyView(
+                NavigationStack { ConversationsView(store: AssistantChat.store, current: UUID()) { _ in } })
+        case "assistantSettings": AnyView(NavigationStack { AssistantSettingsView() })
         case "online": AnyView(AddFoodView(request: AddFoodRequest(day: .today(), meal: .snacks)))
         case "addFood", "search": AnyView(AddFoodView(request: AddFoodRequest(day: .today())))
         case "addMenu": AnyView(AddMenu(day: .today(), today: .today()) { _ in })

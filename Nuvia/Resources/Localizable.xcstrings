@@ -41,12 +41,12 @@
         }
       }
     },
-    "%@ Deleting Nuvia deletes its data, so save a backup to Files or iCloud Drive now and then. Updates keep your data.": {
+    "%@ Deleting Nuvia deletes its data, so save a backup to Files or iCloud Drive now and then. Updates keep your data. Conversations with the assistant are not part of the backup.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Supprimer Nuvia supprime ses données : enregistrez de temps en temps une sauvegarde dans Fichiers ou iCloud Drive. Les mises à jour conservent vos données."
+            "value": "%@ Supprimer Nuvia supprime ses données : enregistrez de temps en temps une sauvegarde dans Fichiers ou iCloud Drive. Les mises à jour conservent vos données. Les conversations avec l’assistant ne font pas partie de la sauvegarde."
           }
         }
       }
@@ -107,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ g"
+          }
+        }
+      }
+    },
+    "%@ g protein": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ g de protéines"
           }
         }
       }
@@ -287,6 +297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@%@"
+          }
+        }
+      }
+    },
+    "%@%@ kcal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@%@ kcal"
           }
         }
       }
@@ -481,6 +501,16 @@
         }
       }
     },
+    "%lld of %lld days logged": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jours notés sur %lld"
+          }
+        }
+      }
+    },
     "%lld years old": {
       "localizations": {
         "fr": {
@@ -497,6 +527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "/ %@ g"
+          }
+        }
+      }
+    },
+    "/ %@ kcal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ %@ kcal"
           }
         }
       }
@@ -627,6 +667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un petit pas pour aujourd’hui."
+          }
+        }
+      }
+    },
+    "AI Assistant": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant IA"
           }
         }
       }
@@ -1011,6 +1061,16 @@
         }
       }
     },
+    "Am I eating enough protein today?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Est-ce que je mange assez de protéines aujourd’hui ?"
+          }
+        }
+      }
+    },
     "Amount": {
       "localizations": {
         "fr": {
@@ -1091,6 +1151,26 @@
         }
       }
     },
+    "Apple’s model could not answer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple n’a pas pu répondre"
+          }
+        }
+      }
+    },
+    "Apple’s model on this iPhone writes the answers, from a short summary of your diary that Nuvia prepares. Questions, answers and your data are never uploaded. Conversations are stored only here, and you can delete them at any time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple, sur cet iPhone, rédige les réponses à partir d’un court résumé de votre journal préparé par Nuvia. Les questions, les réponses et vos données ne sont jamais envoyées. Les conversations sont enregistrées uniquement ici et vous pouvez les supprimer à tout moment."
+          }
+        }
+      }
+    },
     "Approximately %lld weeks": {
       "localizations": {
         "en": {
@@ -1161,6 +1241,46 @@
         }
       }
     },
+    "Ask a question": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posez une question"
+          }
+        }
+      }
+    },
+    "Ask about fewer days, or start a new conversation.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posez une question sur moins de jours ou commencez une nouvelle conversation."
+          }
+        }
+      }
+    },
+    "Ask about your food": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posez une question sur votre alimentation"
+          }
+        }
+      }
+    },
+    "Ask in other words, or ask something else.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reformulez la question ou posez-en une autre."
+          }
+        }
+      }
+    },
     "At": {
       "localizations": {
         "fr": {
@@ -1227,6 +1347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Macros moyens"
+          }
+        }
+      }
+    },
+    "Average of %lld days": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moyenne sur %lld jours"
           }
         }
       }
@@ -1701,6 +1831,26 @@
         }
       }
     },
+    "Conversations": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversations"
+          }
+        }
+      }
+    },
+    "Conversations are stored on this iPhone only.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les conversations sont enregistrées uniquement sur cet iPhone."
+          }
+        }
+      }
+    },
     "Cooked %@": {
       "localizations": {
         "fr": {
@@ -1727,6 +1877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cuisiné aujourd’hui"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier"
           }
         }
       }
@@ -1911,6 +2071,16 @@
         }
       }
     },
+    "Data Used": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données utilisées"
+          }
+        }
+      }
+    },
     "Data and Backup": {
       "localizations": {
         "fr": {
@@ -1991,6 +2161,16 @@
         }
       }
     },
+    "Delete All Conversations": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer toutes les conversations"
+          }
+        }
+      }
+    },
     "Delete All Data": {
       "localizations": {
         "fr": {
@@ -2057,6 +2237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer la recette"
+          }
+        }
+      }
+    },
+    "Delete all conversations?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer toutes les conversations ?"
           }
         }
       }
@@ -2137,6 +2327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les entrées déjà notées dans le journal restent inchangées."
+          }
+        }
+      }
+    },
+    "Diet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Régime"
           }
         }
       }
@@ -2521,6 +2721,16 @@
         }
       }
     },
+    "Everything": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De tout"
+          }
+        }
+      }
+    },
     "Everything recorded for this habit is deleted too.": {
       "localizations": {
         "fr": {
@@ -2701,6 +2911,26 @@
         }
       }
     },
+    "Fish, no meat": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poisson, pas de viande"
+          }
+        }
+      }
+    },
+    "Food Preferences and Conversations": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préférences et conversations"
+          }
+        }
+      }
+    },
     "Food data": {
       "localizations": {
         "fr": {
@@ -2731,6 +2961,26 @@
         }
       }
     },
+    "Foods to Avoid": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliments à éviter"
+          }
+        }
+      }
+    },
+    "Foods to avoid": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliments à éviter"
+          }
+        }
+      }
+    },
     "Foods you create, scan or mark with a star appear here.": {
       "localizations": {
         "fr": {
@@ -2747,6 +2997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pour le %@"
+          }
+        }
+      }
+    },
+    "For example: mushrooms, shrimp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple : champignons, crevettes"
           }
         }
       }
@@ -2857,6 +3117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Une prise lente apporte moins de graisse. Un rythme rapide demande un surplus quotidien plus grand."
+          }
+        }
+      }
+    },
+    "General information, not medical advice.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informations générales, pas un avis médical."
           }
         }
       }
@@ -3021,6 +3291,16 @@
         }
       }
     },
+    "How You Eat": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre alimentation"
+          }
+        }
+      }
+    },
     "How active are you?": {
       "localizations": {
         "fr": {
@@ -3037,6 +3317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "À quel rythme ?"
+          }
+        }
+      }
+    },
+    "How is my day going?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment se passe ma journée ?"
           }
         }
       }
@@ -3201,6 +3491,16 @@
         }
       }
     },
+    "Latest Message": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier message"
+          }
+        }
+      }
+    },
     "Legumes": {
       "localizations": {
         "fr": {
@@ -3327,6 +3627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher"
+          }
+        }
+      }
+    },
+    "Looking at your diary…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultation de votre journal…"
           }
         }
       }
@@ -3651,6 +3961,16 @@
         }
       }
     },
+    "New Conversation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle conversation"
+          }
+        }
+      }
+    },
     "New Entry": {
       "localizations": {
         "fr": {
@@ -3721,12 +4041,32 @@
         }
       }
     },
+    "No Conversations": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune conversation"
+          }
+        }
+      }
+    },
     "No account, and nothing about your body leaves your phone.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun compte, et rien sur votre corps ne quitte votre téléphone."
+          }
+        }
+      }
+    },
+    "No alcohol": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans alcool"
           }
         }
       }
@@ -3777,6 +4117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun produit emballé trouvé"
+          }
+        }
+      }
+    },
+    "No pork": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans porc"
           }
         }
       }
@@ -3861,6 +4211,16 @@
         }
       }
     },
+    "Not from Nuvia’s data: %@. The model may be wrong here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne vient pas des données de Nuvia : %@. Le modèle peut se tromper ici."
+          }
+        }
+      }
+    },
     "Not in your collection": {
       "localizations": {
         "fr": {
@@ -3927,6 +4287,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rien n’a été supprimé. Réessayez ou redémarrez votre iPhone. Enregistrez une copie des fichiers de la base avant de réinstaller Nuvia, car supprimer l’app supprime ses données."
+          }
+        }
+      }
+    },
+    "Nothing leaves your iPhone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne quitte votre iPhone."
+          }
+        }
+      }
+    },
+    "Nothing logged": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de noté"
           }
         }
       }
@@ -4031,12 +4411,32 @@
         }
       }
     },
+    "Nuvia looks up your diary and calculates. Apple’s model on this iPhone puts it into words. It can be wrong, so check what matters.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuvia consulte votre journal et fait les calculs. Le modèle d’Apple, sur cet iPhone, rédige la réponse. Il peut se tromper : vérifiez ce qui compte."
+          }
+        }
+      }
+    },
     "Nuvia offers this as your daily target. Your chosen pace stays saved.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nuvia propose cette valeur comme objectif quotidien. Le rythme choisi reste enregistré."
+          }
+        }
+      }
+    },
+    "Nuvia prepared this for the question. The model saw nothing else from your diary.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuvia a préparé ceci pour la question. Le modèle n’a rien vu d’autre de votre journal."
           }
         }
       }
@@ -4207,6 +4607,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir Réglages"
+          }
+        }
+      }
+    },
+    "Open now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverte"
+          }
+        }
+      }
+    },
+    "Opens the food. Nothing is added yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre l’aliment. Rien n’est encore ajouté."
           }
         }
       }
@@ -4531,6 +4951,16 @@
         }
       }
     },
+    "Reading your question…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture de votre question…"
+          }
+        }
+      }
+    },
     "Reads the protein in your diary and uses your protein goal.": {
       "localizations": {
         "fr": {
@@ -4661,12 +5091,12 @@
         }
       }
     },
-    "Removes your diary, foods, recipes, meals, habits, photos, weights, profile and goals from this iPhone. Nuvia then starts again from the beginning.": {
+    "Removes your diary, foods, recipes, meals, habits, photos, weights, profile, goals and conversations from this iPhone. Nuvia then starts again from the beginning.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime de cet iPhone votre journal, vos aliments, recettes, repas, habitudes, photos, poids, profil et objectifs. Nuvia reprend ensuite depuis le début."
+            "value": "Supprime de cet iPhone votre journal, vos aliments, recettes, repas, habitudes, photos, poids, profil, objectifs et conversations. Nuvia reprend ensuite depuis le début."
           }
         }
       }
@@ -4717,6 +5147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Résultats pour « %@ »"
+          }
+        }
+      }
+    },
+    "Review and Add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier et ajouter"
           }
         }
       }
@@ -4917,6 +5357,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sédentaire"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer"
+          }
+        }
+      }
+    },
+    "Separate them with commas. Nuvia knows the usual ingredients of its own dishes, not those of every product, so with an allergy always check the label yourself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séparez-les par des virgules. Nuvia connaît les ingrédients habituels de ses propres plats, pas ceux de chaque produit. En cas d’allergie, vérifiez toujours l’étiquette vous-même."
           }
         }
       }
@@ -5241,6 +5701,26 @@
         }
       }
     },
+    "Stop": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté"
+          }
+        }
+      }
+    },
     "Stretch": {
       "localizations": {
         "fr": {
@@ -5347,6 +5827,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les catégories adultes ne s’appliquent pas avant 18 ans."
+          }
+        }
+      }
+    },
+    "The assistant leaves these foods out of its suggestions.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’assistant écarte ces aliments de ses suggestions."
+          }
+        }
+      }
+    },
+    "The assistant needs Apple Intelligence. Everything else in Nuvia works without it, and your conversations stay readable.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’assistant a besoin d’Apple Intelligence. Tout le reste de Nuvia fonctionne sans, et vos conversations restent lisibles."
           }
         }
       }
@@ -5561,6 +6061,16 @@
         }
       }
     },
+    "This question has no answer yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette question n’a pas encore de réponse."
+          }
+        }
+      }
+    },
     "This searches only your own meals, recipes and foods. Use the Add button to search all foods.": {
       "localizations": {
         "fr": {
@@ -5657,6 +6167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trop de recherches en peu de temps. Attendez une minute et réessayez."
+          }
+        }
+      }
+    },
+    "Too much for Apple’s model": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop long pour le modèle d’Apple"
           }
         }
       }
@@ -5851,12 +6371,32 @@
         }
       }
     },
+    "Vegan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Végétalien"
+          }
+        }
+      }
+    },
     "Vegetables": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Légumes"
+          }
+        }
+      }
+    },
+    "Vegetarian": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Végétarien"
           }
         }
       }
@@ -6031,6 +6571,46 @@
         }
       }
     },
+    "What could I eat as a snack?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que puis-je manger en collation ?"
+          }
+        }
+      }
+    },
+    "What could I eat for breakfast?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que puis-je manger au petit-déjeuner ?"
+          }
+        }
+      }
+    },
+    "What could I eat for dinner?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que puis-je manger au dîner ?"
+          }
+        }
+      }
+    },
+    "What could I eat for lunch?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que puis-je manger au déjeuner ?"
+          }
+        }
+      }
+    },
     "What did you eat today?": {
       "localizations": {
         "fr": {
@@ -6077,6 +6657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quel est votre poids cible ?"
+          }
+        }
+      }
+    },
+    "What stands out in my last week?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu’est-ce qui ressort de ma dernière semaine ?"
           }
         }
       }
@@ -6271,6 +6861,16 @@
         }
       }
     },
+    "You: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous : %@"
+          }
+        }
+      }
+    },
     "Your age, height, weight and activity, with the Mifflin-St Jeor equation.": {
       "localizations": {
         "fr": {
@@ -6351,12 +6951,32 @@
         }
       }
     },
+    "Your diary could not be read": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre journal n’a pas pu être lu"
+          }
+        }
+      }
+    },
     "Your diary does not change.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre journal ne change pas."
+          }
+        }
+      }
+    },
+    "Your diary is not changed. This cannot be undone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre journal n’est pas modifié. Cette action est irréversible."
           }
         }
       }
@@ -6417,6 +7037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre photo"
+          }
+        }
+      }
+    },
+    "Your questions and the answers are kept here, on this iPhone only.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos questions et les réponses sont conservées ici, uniquement sur cet iPhone."
           }
         }
       }
@@ -6527,6 +7157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "environ %lld min"
+          }
+        }
+      }
+    },
+    "as of %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à %@"
           }
         }
       }
@@ -6717,26 +7357,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trouve le plat le plus proche dans la liste de Nuvia. Il ne voit ni les ingrédients ni les quantités."
-          }
-        }
-      }
-    },
-    "Needs iOS 27": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 27 requis"
-          }
-        }
-      }
-    },
-    "Apple’s model can read photos from iOS 27 on. SigLIP 2 works on this iPhone.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle d’Apple lit les photos à partir d’iOS 27. SigLIP 2 fonctionne sur cet iPhone."
           }
         }
       }

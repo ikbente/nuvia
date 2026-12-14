@@ -40,7 +40,7 @@ struct DataView: View {
             } header: {
                 Text("Backup")
             } footer: {
-                Text("\(lastBackupText) Deleting Nuvia deletes its data, so save a backup to Files or iCloud Drive now and then. Updates keep your data.")
+                Text("\(lastBackupText) Deleting Nuvia deletes its data, so save a backup to Files or iCloud Drive now and then. Updates keep your data. Conversations with the assistant are not part of the backup.")
             }
             Section {
                 Button("Export Diary as CSV", systemImage: "tablecells") { prepare(.diary) }
@@ -63,7 +63,7 @@ struct DataView: View {
                 Button("Delete All Data", systemImage: "trash", role: .destructive) { confirmsDelete = true }
                     .foregroundStyle(.red)
             } footer: {
-                Text("Removes your diary, foods, recipes, meals, habits, photos, weights, profile and goals from this iPhone. Nuvia then starts again from the beginning.")
+                Text("Removes your diary, foods, recipes, meals, habits, photos, weights, profile, goals and conversations from this iPhone. Nuvia then starts again from the beginning.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -153,7 +153,8 @@ struct DataView: View {
                 await ProductService.shared.clearCache()
                 await ImageStore.shared.clear()
             }
-            for key in [SettingsKey.adviceHiddenUntil, SettingsKey.keepsOldTarget] {
+            try AssistantChat.store.deleteAll()
+            for key in [SettingsKey.adviceHiddenUntil, SettingsKey.keepsOldTarget, SettingsKey.foodPreferences] {
                 UserDefaults.standard.removeObject(forKey: key)
             }
             // Without a profile, `ProfileGate` now shows the first start again.

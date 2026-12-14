@@ -33,3 +33,11 @@ photoPlate light dark fr end
 photoParts light fr end
 photoItem light fr
 scannerSettings light fr
+assistant light dark large fr
+assistantToday light dark fr
+assistantMeal light dark large fr end
+assistantWeek light fr
+assistantLighter light fr
+assistantOff light fr
+assistantHistory light fr
+assistantSettings light fr

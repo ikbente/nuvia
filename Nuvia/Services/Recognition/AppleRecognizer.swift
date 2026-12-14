@@ -61,8 +61,6 @@ struct PortionReading: Equatable {
 }
 
 extension LibraryLanguage {
-    fileprivate var promptLocale: Locale { Locale(identifier: self == .french ? "fr_FR" : "en_US") }
-
     var readingInstructions: String {
         switch self {
         case .french:
@@ -137,34 +135,11 @@ extension LibraryLanguage {
     }
 }
 
-/// Uses Apple's on-device model only. `SystemLanguageModel` is named explicitly and there is no
-/// other model to fall back to: when it cannot run, the caller gets a failure.
-@available(iOS 27, *)
+/// Reads photos with Apple's on-device model only, see `AppleModel`.
 @MainActor
 enum AppleRecognizer {
-    private static var model: SystemLanguageModel { .default }
-
-    /// Why the model cannot run now, or nil when it is ready.
-    static var unavailable: RecognitionFailure? {
-        switch model.availability {
-        case .available:
-            nil
-        case .unavailable(.deviceNotEligible):
-            RecognitionFailure(
-                title: String.app("Not supported on this iPhone"),
-                detail: String.app("iOS reports that this iPhone cannot run Apple’s on-device model."))
-        case .unavailable(.appleIntelligenceNotEnabled):
-            RecognitionFailure(
-                title: String.app("Apple Intelligence is off"),
-                detail: String.app("Turn it on in Settings. The iPhone and Siri must use the same language."))
-        case .unavailable(.modelNotReady):
-            RecognitionFailure(
-                title: String.app("Apple’s model is not ready"),
-                detail: String.app("iOS may still be downloading it. Connect to Wi-Fi and power, then try again later."))
-        case .unavailable(let reason):
-            RecognitionFailure(title: String.app("Apple’s model is unavailable"), detail: String(describing: reason))
-        }
-    }
+    private static var model: SystemLanguageModel { AppleModel.model }
+    static var unavailable: RecognitionFailure? { AppleModel.unavailable }
 
     static func reading(
         of image: CGImage, suggestions: [String], language: LibraryLanguage
@@ -228,29 +203,12 @@ enum AppleRecognizer {
     }
 
     private static func failure(for error: any Error) -> RecognitionFailure {
-        if let error = error as? LanguageModelError {
-            switch error {
-            case .guardrailViolation(let context):
-                return RecognitionFailure(title: String.app("Blocked by Apple’s safety filter"), detail: context.debugDescription)
-            case .refusal(let context):
-                return RecognitionFailure(title: String.app("Apple’s model refused to answer"), detail: context.debugDescription)
-            case .contextSizeExceeded(let context):
-                return RecognitionFailure(
-                    title: String.app("The photo is too large for Apple’s model"),
-                    detail: "\(context.tokenCount) of \(context.contextSize) tokens.")
-            case .rateLimited(let context):
-                return RecognitionFailure(title: String.app("Too many requests. Wait a moment."), detail: context.debugDescription)
-            case .timeout(let context):
-                return RecognitionFailure(title: String.app("Apple’s model took too long"), detail: context.debugDescription)
-            case .unsupportedLanguageOrLocale(let context):
-                return RecognitionFailure(title: String.app("Language not supported"), detail: context.debugDescription)
-            default:
-                break
-            }
+        if case .contextSizeExceeded(let context) = error as? LanguageModelError {
+            return RecognitionFailure(
+                title: String.app("The photo is too large for Apple’s model"),
+                detail: "\(context.tokenCount) of \(context.contextSize) tokens.")
         }
-        if case .assetsUnavailable(let context) = error as? SystemLanguageModel.Error {
-            return RecognitionFailure(title: String.app("Apple’s model is not ready"), detail: context.debugDescription)
-        }
-        return RecognitionFailure(title: String.app("Apple’s model could not read the photo"), detail: error.localizedDescription)
+        return AppleModel.failure(for: error)
+            ?? RecognitionFailure(title: String.app("Apple’s model could not read the photo"), detail: error.localizedDescription)
     }
 }

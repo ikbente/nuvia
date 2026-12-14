@@ -24,6 +24,18 @@ struct LogMealView: View {
         self.onFinish = onFinish
     }
 
+    /// A meal suggested by the assistant.
+    init(idea: MealIdea, request: AddFoodRequest) {
+        _request = State(initialValue: request)
+        name = idea.name
+        items = idea.foods.map {
+            .init(
+                food: .ingredient(
+                    name: $0.name, foodKey: $0.key, basis: $0.basis, facts: $0.values, servings: $0.servings, portion: $0.portion))
+        }
+        onFinish = {}
+    }
+
     private var entries: [EntryDraft] {
         items.filter { !leftOut.contains($0.id) }.map(\.food).entries(meal: request.meal, day: request.day, factor: factor)
     }
