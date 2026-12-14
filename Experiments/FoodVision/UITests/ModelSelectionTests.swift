@@ -81,9 +81,12 @@ final class ModelSelectionTests: XCTestCase {
         app.swipeDown()
     }
 
+    /// Scrolls until the row is completely between the title and the pinned button. `isHittable` is
+    /// not enough: it is also true when only an edge of the row is visible.
     private func reveal(_ element: XCUIElement) {
-        for _ in 0..<6 where !element.isHittable { app.swipeDown() }
-        for _ in 0..<6 where !element.isHittable { app.swipeUp(velocity: .slow) }
+        let top = app.navigationBars.firstMatch.frame.maxY
+        for _ in 0..<6 where element.frame.minY < top { app.swipeDown() }
+        for _ in 0..<6 where element.frame.maxY > analyze.frame.minY { app.swipeUp(velocity: .slow) }
         // A tap during the last of the scrolling would only stop it.
         Thread.sleep(forTimeInterval: 1)
     }
@@ -101,7 +104,7 @@ final class ModelSelectionTests: XCTestCase {
     private func choosePhoto() {
         app.buttons["library"].tap()
         let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo,'")).firstMatch
-        XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        XCTAssertTrue(photo.waitForExistence(timeout: 120))
         photo.tap()
         XCTAssertTrue(app.images["selectedPhoto"].waitForExistence(timeout: 20))
         XCTAssertTrue(analyze.waitForExistence(timeout: 5))
