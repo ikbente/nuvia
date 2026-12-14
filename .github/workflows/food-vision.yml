@@ -1,0 +1,99 @@
+name: Food vision experiment
+
+# Only for the experiment branch. Nuvia itself is built by ios.yml, which this does not touch.
+on:
+  push:
+    branches: [experiment/food-vision]
+    paths:
+      - "Experiments/FoodVision/**"
+      - ".github/workflows/food-vision.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: food-vision
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  XCODEGEN_VERSION: 2.49.1
+  XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Experiments/FoodVision
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the code is on-device only
+        run: |
+          if grep -rnE 'PrivateCloudCompute|URLSession|URLRequest|NWConnection|import (Network|WebKit|CFNetwork)|https?://' Sources; then
+            echo "::error::Server models and network access are not allowed in this experiment."
+            exit 1
+          fi
+
+      - name: Generate Xcode project
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+
+      # No signing here: SideStore signs the app on the phone with the owner's Apple ID.
+      - name: Build unsigned IPA
+        run: |
+          set -o pipefail
+          xcodebuild build -project FoodVision.xcodeproj -scheme FoodVision -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | xcbeautify --quieter
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/FoodVision.app"
+          id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")
+          echo "Bundle ID: $id"
+          [ "$id" = "com.ikbente.foodlab" ]
+          if grep -q PrivateCloudCompute "$app/FoodVision"; then
+            echo "::error::The app contains a reference to Apple's server model."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$GITHUB_WORKSPACE/Nuvia-AI-Test-unsigned.ipa" Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Nuvia-AI-Test-unsigned-IPA
+          path: Nuvia-AI-Test-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      # Shows that the app starts. Recognition itself can only be judged on an iPhone.
+      - name: Start in the simulator
+        run: |
+          set -o pipefail
+          devices=$(xcrun simctl list devices "iOS 27.2" available)
+          device=$(grep -m1 'iPhone 17 (' <<< "$devices" | grep -oE '[0-9A-F-]{36}')
+          xcodebuild build -project FoodVision.xcodeproj -scheme FoodVision -configuration Debug \
+            -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO | xcbeautify --quieter
+          xcrun simctl bootstatus "$device" -b >/dev/null
+          xcrun simctl install "$device" "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/FoodVision.app"
+          xcrun simctl launch "$device" com.ikbente.foodlab
+          sleep 15
+          xcrun simctl spawn "$device" launchctl list | grep com.ikbente.foodlab
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/start.png"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: start-screen
+          path: ${{ runner.temp }}/start.png
+          if-no-files-found: ignore
+          retention-days: 7

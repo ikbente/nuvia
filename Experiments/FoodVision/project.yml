@@ -1,0 +1,26 @@
+# An isolated experiment: it shares no code, data or identifier with Nuvia.
+name: FoodVision
+options:
+  minimumXcodeGenVersion: 2.45.0
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  FoodVision:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        # Must stay different from com.ikbente.nuvia, so this installs beside Nuvia.
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikbente.foodlab
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Nuvia AI Test
+        INFOPLIST_KEY_NSCameraUsageDescription: The photo is analyzed on your iPhone and is never saved or sent.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
