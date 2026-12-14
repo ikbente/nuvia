@@ -84,11 +84,14 @@ final class ModelSelectionTests: XCTestCase {
     private func reveal(_ element: XCUIElement) {
         for _ in 0..<6 where !element.isHittable { app.swipeDown() }
         for _ in 0..<6 where !element.isHittable { app.swipeUp(velocity: .slow) }
+        // A tap during the last of the scrolling would only stop it.
+        Thread.sleep(forTimeInterval: 1)
     }
 
     private func select(_ name: String) {
         reveal(model(name))
         model(name).tap()
+        XCTAssertTrue(model(name).wait(for: \.isSelected, toEqual: true, timeout: 5))
         for other in ["apple", "siglip", "hybrid"] {
             XCTAssertEqual(model(other).isSelected, other == name, other)
         }

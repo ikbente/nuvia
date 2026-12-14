@@ -4,7 +4,12 @@ import SwiftUI
 @main
 struct CardHostApp: App {
     var body: some Scene {
-        WindowGroup { CardHostView().tint(.brand) }
+        WindowGroup {
+            CardHostView()
+                .tint(.brand)
+                // Switching the whole simulator does not work reliably on the build machine.
+                .preferredColorScheme(CommandLine.arguments.contains("dark") ? .dark : nil)
+        }
     }
 }
 

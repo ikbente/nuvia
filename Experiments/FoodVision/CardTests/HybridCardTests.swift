@@ -57,13 +57,12 @@ final class HybridCardTests: XCTestCase {
     }
 
     func testDarkAndLargeText() {
-        XCUIDevice.shared.appearance = .dark
+        app.launchArguments = ["dark"]
         app.launch()
         XCTAssertTrue(dish.waitForExistence(timeout: 30))
         capture("card-4-dark")
         app.terminate()
 
-        XCUIDevice.shared.appearance = .light
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
         XCTAssertTrue(dish.waitForExistence(timeout: 30))
