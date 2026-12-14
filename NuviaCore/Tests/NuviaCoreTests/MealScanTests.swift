@@ -306,9 +306,9 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
 
     @Test func addingFoods() {
         var draft = draft(.oneDish, seen("Minced meat"))
-        let ayran = EntryDraft(item: item("ayran"), meal: .snacks, day: day)
-        draft.add(ayran)
-        #expect(entries(draft).map(\.name) == ["Lahmacun", "Ayran"])
+        let kefir = EntryDraft(item: item("kefir"), meal: .snacks, day: day)
+        draft.add(kefir)
+        #expect(entries(draft).map(\.name) == ["Lahmacun", "Kefir, low fat"])
         draft.countIngredients(true)
         draft.add(EntryDraft(item: item("olive-oil"), meal: .snacks, day: day), toDish: true)
         #expect(entries(draft).count == 2)
