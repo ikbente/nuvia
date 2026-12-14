@@ -74,6 +74,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # A cold simulator can make the first launch time out.
+      - name: Prepare simulator
+        run: |
+          devices=$(xcrun simctl list devices "iOS 27.2" available)
+          device=$(grep -m1 'iPhone 17 (' <<< "$devices" | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b >/dev/null
+
       # Selection and unavailable states. Recognition itself can only be judged on an iPhone.
       - name: Test in the simulator
         id: test
