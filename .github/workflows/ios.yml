@@ -112,7 +112,20 @@ jobs:
         env:
           IOS: ${{ inputs.ios }}
         run: |
-          if [ "$IOS" = 26.5 ]; then xcodebuild -downloadPlatform iOS -buildVersion 26.5 | tail -2; fi
+          if [ "$IOS" = 26.5 ]; then
+            # Room for the download: only the runtime of the SDK is needed to build.
+            for id in $(xcrun simctl runtime list | grep -v 'iOS 27.2' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}'); do
+              xcrun simctl runtime delete "$id" || true
+            done
+            xcodebuild -downloadPlatform iOS -buildVersion 26.5 | tr '\r' '\n' | tail -1
+            # It is mounted some time after the download ends.
+            for _ in {1..40}; do
+              if xcrun simctl runtime list | grep 'iOS 26.5' | grep -q Ready; then break; fi
+              sleep 10
+            done
+            xcrun simctl runtime list
+            df -h /System/Volumes/Data
+          fi
           # One simulator with a name of its own: the image has an iPhone 17 for several versions.
           runtime="com.apple.CoreSimulator.SimRuntime.iOS-${IOS/./-}"
           device=$(xcrun simctl create "Nuvia" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
