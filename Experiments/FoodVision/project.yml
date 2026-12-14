@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   FoodVision:
@@ -24,3 +24,22 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: The photo is analyzed on your iPhone and is never saved or sent.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+  FoodVisionUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: FoodVision
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikbente.foodlab.uitests
+schemes:
+  FoodVision:
+    build:
+      targets:
+        FoodVision: all
+        FoodVisionUITests: [test]
+    test:
+      config: Debug
+      targets: [FoodVisionUITests]

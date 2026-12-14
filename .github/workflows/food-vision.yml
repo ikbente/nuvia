@@ -74,26 +74,24 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # Shows that the app starts. Recognition itself can only be judged on an iPhone.
-      - name: Start in the simulator
+      # Selection and unavailable states. Recognition itself can only be judged on an iPhone.
+      - name: Test in the simulator
         run: |
           set -o pipefail
-          devices=$(xcrun simctl list devices "iOS 27.2" available)
-          device=$(grep -m1 'iPhone 17 (' <<< "$devices" | grep -oE '[0-9A-F-]{36}')
-          xcodebuild build -project FoodVision.xcodeproj -scheme FoodVision -configuration Debug \
-            -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO | xcbeautify --quieter
-          xcrun simctl bootstatus "$device" -b >/dev/null
-          xcrun simctl install "$device" "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/FoodVision.app"
-          xcrun simctl launch "$device" com.ikbente.foodlab
-          sleep 15
-          xcrun simctl spawn "$device" launchctl list | grep com.ikbente.foodlab
-          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/start.png"
+          xcodebuild test -project FoodVision.xcodeproj -scheme FoodVision -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | xcbeautify
+
+      - name: Export screenshots
+        if: ${{ !cancelled() }}
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: start-screen
-          path: ${{ runner.temp }}/start.png
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
           if-no-files-found: ignore
           retention-days: 7
