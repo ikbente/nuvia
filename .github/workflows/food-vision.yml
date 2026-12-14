@@ -122,22 +122,34 @@ jobs:
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b >/dev/null
 
-      # SigLIP 2 always runs here. The tests that need Apple's model are skipped when the simulator
-      # does not have it. Speed and memory can only be judged on an iPhone.
-      - name: Test in the simulator
+      # First, because the model tests leave the machine too busy to start an app in time.
+      - name: Test the interface
         id: test
         run: |
           set -o pipefail
           xcodebuild test -project FoodVision.xcodeproj -scheme FoodVision -configuration Debug \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/test.log" | xcbeautify
-          grep RESULT "$RUNNER_TEMP/test.log" | sort -u | tee -a "$GITHUB_STEP_SUMMARY"
+            -resultBundlePath "$RUNNER_TEMP/Interface.xcresult" -only-testing:FoodVisionUITests \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | xcbeautify
+
+      # SigLIP 2 always runs here. The comparison needs Apple's model and is skipped when the simulator
+      # does not offer it. Speed and memory can only be judged on an iPhone.
+      - name: Test the models
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        run: |
+          set -o pipefail
+          status=0
+          xcodebuild test -project FoodVision.xcodeproj -scheme FoodVision -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" -only-testing:FoodVisionTests \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/test.log" | xcbeautify || status=$?
+          grep RESULT "$RUNNER_TEMP/test.log" | sort -u | tee -a "$GITHUB_STEP_SUMMARY" || true
+          exit $status
 
       - name: Export screenshots
         if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
-        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Interface.xcresult" --output-path "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
