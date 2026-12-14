@@ -135,7 +135,7 @@ public struct ScanDraft: Hashable, Sendable {
 
         func builtIn(_ id: String) -> FoodItem? { FoodLibrary.food(id: id)?.item(in: language) }
 
-        func item(_ seen: SeenFood) -> Item {
+        func item(_ seen: ScannedFood) -> Item {
             let name = SearchText.words(seen.name)
             let same = own.filter { SearchText.words($0.name) == name }
             switch FoodMatcher.match(seen.name) {
@@ -158,7 +158,7 @@ public struct ScanDraft: Hashable, Sendable {
             if let food = dish.foodID.flatMap(builtIn) {
                 result = Item(seenName: dish.name, item: food, isConfirmed: dish.doubt == nil)
             } else {
-                result = item(SeenFood(dish.name))
+                result = item(ScannedFood(dish.name))
                 // Only one recognizer named it.
                 result.isConfirmed = false
             }
@@ -215,6 +215,11 @@ public struct ScanDraft: Hashable, Sendable {
             draft.time = time
             return draft
         }
+    }
+
+    /// The item with this id, as long as it is part of the meal.
+    public subscript(id: Item.ID) -> Item? {
+        ((dish.map { [$0.item] + ($0.parts ?? []) } ?? []) + foods).first { $0.id == id }
     }
 
     // MARK: Portions
@@ -327,5 +332,15 @@ public struct ScanDraft: Hashable, Sendable {
         if dish?.item.id == id { change(&dish!.item) }
         for index in dish?.parts?.indices ?? 0..<0 where dish!.parts![index].id == id { change(&dish!.parts![index]) }
         for index in foods.indices where foods[index].id == id { change(&foods[index]) }
+    }
+}
+
+extension NutritionFacts {
+    /// For the total of a scanned meal: calories to the nearest 10 and whole grams, because more
+    /// digits would promise a precision that a photo cannot give.
+    public var roundedAsEstimate: Self {
+        Self(
+            calories: (calories / 10).rounded() * 10, protein: protein.rounded(), carbs: carbs.rounded(),
+            fat: fat.rounded(), fiber: fiber?.rounded())
     }
 }

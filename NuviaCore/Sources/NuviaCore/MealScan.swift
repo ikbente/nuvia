@@ -1,7 +1,7 @@
 import Foundation
 
 /// A food that a recognizer named. Only a name: what it contains comes from Nuvia's own records.
-public struct SeenFood: Hashable, Sendable {
+public struct ScannedFood: Hashable, Sendable {
     public var name: String
     public var isCertain: Bool
 
@@ -27,7 +27,7 @@ public struct DishSuggestion: Hashable, Sendable {
 }
 
 /// What Apple's model read in a photo.
-public struct PhotoReading: Hashable, Sendable {
+public struct ScanReading: Hashable, Sendable {
     public enum Content: String, Sendable { case noFood, oneDish, separateFoods }
 
     public var content: Content
@@ -35,12 +35,12 @@ public struct PhotoReading: Hashable, Sendable {
     public var suggestion: Int
     /// The model's own name for the dish when no suggestion fits.
     public var otherDish: String?
-    public var ingredients: [SeenFood]
-    public var separateFoods: [SeenFood]
+    public var ingredients: [ScannedFood]
+    public var separateFoods: [ScannedFood]
 
     public init(
-        content: Content, suggestion: Int = 0, otherDish: String? = nil, ingredients: [SeenFood] = [],
-        separateFoods: [SeenFood] = []
+        content: Content, suggestion: Int = 0, otherDish: String? = nil, ingredients: [ScannedFood] = [],
+        separateFoods: [ScannedFood] = []
     ) {
         self.content = content
         self.suggestion = suggestion
@@ -70,11 +70,11 @@ public struct MealScan: Hashable, Sendable {
         public var name: String
         public var foodID: String?
         public var doubt: Doubt?
-        public var ingredients: [SeenFood]
+        public var ingredients: [ScannedFood]
     }
 
     public var dish: Dish?
-    public var foods: [SeenFood]
+    public var foods: [ScannedFood]
     public var suggestions: [DishSuggestion]
 
     public var isEmpty: Bool { dish == nil && foods.isEmpty }
@@ -94,7 +94,7 @@ public struct MealScan: Hashable, Sendable {
     /// Apple's model decides what kind of photo this is. SigLIP 2 names the dish, because it knows
     /// Nuvia's dishes. In a near tie, Apple's choice among the tied names counts. Without
     /// suggestions, Apple's own name is used.
-    public init(suggestions: [DishSuggestion], reading: PhotoReading) {
+    public init(suggestions: [DishSuggestion], reading: ScanReading) {
         self.suggestions = suggestions
         switch reading.content {
         case .noFood:
@@ -111,7 +111,7 @@ public struct MealScan: Hashable, Sendable {
         }
     }
 
-    private static func dish(suggestions: [DishSuggestion], reading: PhotoReading) -> Dish {
+    private static func dish(suggestions: [DishSuggestion], reading: ScanReading) -> Dish {
         func dish(_ suggestion: DishSuggestion, _ doubt: Doubt?) -> Dish {
             Dish(name: suggestion.name, foodID: suggestion.foodID, doubt: doubt, ingredients: [])
         }
@@ -129,12 +129,12 @@ public struct MealScan: Hashable, Sendable {
     }
 
     /// Without empty names, repetitions and the names that are already in the meal.
-    private static func distinct(_ foods: [SeenFood], except names: [String]) -> [SeenFood] {
+    private static func distinct(_ foods: [ScannedFood], except names: [String]) -> [ScannedFood] {
         var known = Set(names.map(key))
         return foods.compactMap { food in
             let name = food.name.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty, known.insert(key(name)).inserted else { return nil }
-            return SeenFood(name, isCertain: food.isCertain)
+            return ScannedFood(name, isCertain: food.isCertain)
         }
     }
 

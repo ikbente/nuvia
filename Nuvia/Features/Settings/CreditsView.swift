@@ -25,6 +25,13 @@ struct CreditsView: View {
                     "Packaged products, selection of \(ProductLibrary.exportedOn). Database license ODbL 1.0, pictures CC BY-SA.",
                     "https://world.openfoodfacts.org")
             }
+            Section("AI Food Scanner") {
+                source(
+                    "SigLIP 2",
+                    "Image model by Google, ViT-B/16 at 224 pixels. License Apache 2.0. Converted to Core ML with 8-bit weights.",
+                    "https://huggingface.co/google/siglip2-base-patch16-224")
+                NavigationLink("License") { ModelLicenseView() }
+            }
             Section("Activity data") {
                 source(
                     "Compendium of Physical Activities",
@@ -73,5 +80,24 @@ struct CreditsView: View {
         if let url = URL(string: address) {
             Link(title, destination: url).buttonStyle(.borderless)
         }
+    }
+}
+
+/// The licence of SigLIP 2, which has to come with the model.
+private struct ModelLicenseView: View {
+    private var text: String {
+        Bundle.main.url(forResource: "SigLIP2-LICENSE", withExtension: "txt", subdirectory: "SigLIP")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "Apache License 2.0"
+    }
+
+    var body: some View {
+        ScrollView {
+            Text(verbatim: text)
+                .font(.footnote.monospaced())
+                .padding(Metrics.pagePadding)
+        }
+        .background(Color.page)
+        .navigationTitle("License")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

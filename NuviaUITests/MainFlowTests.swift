@@ -192,7 +192,7 @@ final class MainFlowTests: XCTestCase {
             XCTAssertTrue(app.buttons["tab-\(name)"].isSelected)
         }
         app.buttons["add"].tap()
-        for action in ["search", "scan", "quickCalories", "meal", "recipe"] {
+        for action in ["search", "photo", "scan", "quickCalories", "meal", "recipe"] {
             assertExists(app.buttons["add-\(action)"], action)
         }
         XCTAssertFalse(app.buttons["add-water"].exists, "Water is a habit")

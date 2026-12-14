@@ -9,7 +9,7 @@ private func suggestions(_ scores: KeyValuePairs<String, Float>) -> [DishSuggest
     }
 }
 
-private func seen(_ names: String...) -> [SeenFood] { names.map { SeenFood($0) } }
+private func seen(_ names: String...) -> [ScannedFood] { names.map { ScannedFood($0) } }
 
 /// The first two are nearly tied, the others clearly behind.
 private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "pizza-margherita": 0.158])
@@ -18,8 +18,8 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
     @Test func aDishKeepsItsIngredients() {
         let scan = MealScan(
             suggestions: lahmacun,
-            reading: PhotoReading(
-                content: .oneDish, suggestion: 1, ingredients: [SeenFood("Minced meat"), SeenFood("Parsley", isCertain: false)],
+            reading: ScanReading(
+                content: .oneDish, suggestion: 1, ingredients: [ScannedFood("Minced meat"), ScannedFood("Parsley", isCertain: false)],
                 separateFoods: seen("Lemon")))
         #expect(scan.dish?.foodID == "builtin:lahmacun")
         #expect(scan.dish?.doubt == nil)
@@ -30,21 +30,21 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
     @Test func separateFoodsNeverGetADish() {
         let scan = MealScan(
             suggestions: lahmacun,
-            reading: PhotoReading(
+            reading: ScanReading(
                 content: .separateFoods, suggestion: 1, ingredients: seen("Chicken"), separateFoods: seen("Rice", "Salad", "chicken")))
         #expect(scan.dish == nil)
         #expect(scan.foods == seen("Chicken", "Rice", "Salad"))
     }
 
     @Test func noFoodInventsNothing() {
-        #expect(MealScan(suggestions: lahmacun, reading: PhotoReading(content: .noFood, suggestion: 1, ingredients: seen("Flower"))).isEmpty)
+        #expect(MealScan(suggestions: lahmacun, reading: ScanReading(content: .noFood, suggestion: 1, ingredients: seen("Flower"))).isEmpty)
         #expect(MealScan(suggestions: []).isEmpty)
     }
 
     @Test func nothingIsListedTwice() {
         let scan = MealScan(
             suggestions: lahmacun,
-            reading: PhotoReading(
+            reading: ScanReading(
                 content: .oneDish, suggestion: 1, ingredients: seen("LAHMACUN", "Onion", "onion", " "),
                 separateFoods: seen("Onion", "lahmacun", "Ayran")))
         #expect(scan.dish?.ingredients == seen("Onion"))
@@ -52,23 +52,23 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
     }
 
     @Test func appleDecidesOnlyInANearTie() {
-        let close = MealScan(suggestions: lahmacun, reading: PhotoReading(content: .oneDish, suggestion: 2))
+        let close = MealScan(suggestions: lahmacun, reading: ScanReading(content: .oneDish, suggestion: 2))
         #expect(close.dish?.foodID == "builtin:pide-kiymali")
         #expect(close.dish?.doubt == .nearTie("Lahmacun"))
 
-        let clear = MealScan(suggestions: lahmacun, reading: PhotoReading(content: .oneDish, suggestion: 3))
+        let clear = MealScan(suggestions: lahmacun, reading: ScanReading(content: .oneDish, suggestion: 3))
         #expect(clear.dish?.foodID == "builtin:lahmacun")
         #expect(clear.dish?.doubt == .otherSuggestion(lahmacun[2].name))
     }
 
     @Test func otherDoubts() {
-        func doubt(_ reading: PhotoReading) -> MealScan.Doubt? { MealScan(suggestions: lahmacun, reading: reading).dish?.doubt }
-        #expect(doubt(PhotoReading(content: .oneDish)) == .noneFits)
-        #expect(doubt(PhotoReading(content: .oneDish, otherDish: "Flammkuchen")) == .otherDish("Flammkuchen"))
-        #expect(doubt(PhotoReading(content: .oneDish, otherDish: "lahmacun")) == nil)
-        #expect(doubt(PhotoReading(content: .oneDish, suggestion: 9)) == .noneFits)
+        func doubt(_ reading: ScanReading) -> MealScan.Doubt? { MealScan(suggestions: lahmacun, reading: reading).dish?.doubt }
+        #expect(doubt(ScanReading(content: .oneDish)) == .noneFits)
+        #expect(doubt(ScanReading(content: .oneDish, otherDish: "Flammkuchen")) == .otherDish("Flammkuchen"))
+        #expect(doubt(ScanReading(content: .oneDish, otherDish: "lahmacun")) == nil)
+        #expect(doubt(ScanReading(content: .oneDish, suggestion: 9)) == .noneFits)
         #expect(MealScan(suggestions: lahmacun).dish?.doubt == .oneOpinion, "SigLIP 2 alone never decides")
-        let apple = MealScan(suggestions: [], reading: PhotoReading(content: .oneDish, suggestion: 2, otherDish: "Ratatouille"))
+        let apple = MealScan(suggestions: [], reading: ScanReading(content: .oneDish, suggestion: 2, otherDish: "Ratatouille"))
         #expect(apple.dish?.name == "Ratatouille")
         #expect(apple.dish?.doubt == .oneOpinion)
     }
@@ -153,11 +153,11 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
 
     private func item(_ id: String) -> FoodItem { FoodLibrary.food(id: "builtin:" + id)!.item(in: .english) }
 
-    private func draft(_ content: PhotoReading.Content, _ ingredients: [SeenFood] = [], _ foods: [SeenFood] = [], own: [FoodItem] = []) -> ScanDraft {
+    private func draft(_ content: ScanReading.Content, _ ingredients: [ScannedFood] = [], _ foods: [ScannedFood] = [], own: [FoodItem] = []) -> ScanDraft {
         ScanDraft(
             scan: MealScan(
                 suggestions: lahmacun,
-                reading: PhotoReading(content: content, suggestion: 1, ingredients: ingredients, separateFoods: foods)),
+                reading: ScanReading(content: content, suggestion: 1, ingredients: ingredients, separateFoods: foods)),
             language: .english, own: own)
     }
 
@@ -216,7 +216,7 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
 
     @Test func withoutARecipeAmountsAreAsked() {
         let quiche = suggestions(["quiche-lorraine": 0.2])
-        let reading = PhotoReading(content: .oneDish, suggestion: 1, ingredients: seen("Bacon", "Onion"))
+        let reading = ScanReading(content: .oneDish, suggestion: 1, ingredients: seen("Bacon", "Onion"))
         var draft = ScanDraft(scan: MealScan(suggestions: quiche, reading: reading), language: .english)
         draft.countIngredients(true)
         #expect(draft.counted.map(\.status) == [.noAmount, .noAmount])
@@ -234,7 +234,7 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
         var draft = ScanDraft(
             scan: MealScan(
                 suggestions: lahmacun,
-                reading: PhotoReading(content: .oneDish, suggestion: 2, separateFoods: seen("Chicken", "Xyzzyplugh"))),
+                reading: ScanReading(content: .oneDish, suggestion: 2, separateFoods: seen("Chicken", "Xyzzyplugh"))),
             language: .english)
         #expect(draft.counted.map(\.status) == [.check, .check, .noFood])
         #expect(draft.openCount == 3)
@@ -251,7 +251,7 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
     }
 
     @Test func uncertainSightsHaveToBeConfirmed() {
-        let draft = draft(.separateFoods, [], [SeenFood("Tomato", isCertain: false), SeenFood("Rice")])
+        let draft = draft(.separateFoods, [], [ScannedFood("Tomato", isCertain: false), ScannedFood("Rice")])
         #expect(draft.foods.map(\.status) == [.check, .ready])
     }
 
@@ -314,5 +314,19 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
         #expect(entries(draft).count == 2)
         draft.remove(draft.foods[0].id)
         #expect(entries(draft).count == 1)
+    }
+
+    @Test func itemsAreFoundByID() {
+        var draft = draft(.oneDish, seen("Minced meat"), seen("Lemon"))
+        let dish = draft.dish!.item.id
+        #expect(draft[dish]?.name == "Lahmacun")
+        #expect(draft[draft.foods[0].id]?.seenName == "Lemon")
+        draft.remove(dish)
+        #expect(draft[dish] == nil)
+    }
+
+    @Test func totalsAreShownWithoutFalsePrecision() {
+        let facts = NutritionFacts(calories: 327.4, protein: 12.6, carbs: 40.2, fat: 9.5, fiber: nil)
+        #expect(facts.roundedAsEstimate == NutritionFacts(calories: 330, protein: 13, carbs: 40, fat: 10))
     }
 }

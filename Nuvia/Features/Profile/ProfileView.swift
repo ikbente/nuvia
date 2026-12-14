@@ -8,6 +8,7 @@ struct ProfileView: View {
     @AppStorage(SettingsKey.weightUnit) private var weightUnit = WeightUnit.regional
     @AppStorage(SettingsKey.heightUnit) private var heightUnit = HeightUnit.regional
     @AppStorage(SettingsKey.showsActivities) private var showsActivities = true
+    @AppStorage(SettingsKey.recognitionMethod) private var recognitionMethod = RecognitionMethod.standard
     @AppStorage(SettingsKey.mealReminder) private var remindsOfMeals = false
     @AppStorage(SettingsKey.weightReminder) private var remindsOfWeight = false
     @Query private var goalRecords: [GoalRecord]
@@ -62,6 +63,11 @@ struct ProfileView: View {
                     Toggle("Activity equivalents", isOn: $showsActivities)
                 } footer: {
                     Text("Shows on food screens how long a walk, a ride or a run takes to use a similar amount of energy.")
+                }
+                Section("AI Food Scanner") {
+                    NavigationLink { ScannerSettingsView() } label: {
+                        LabeledContent("Method") { Text(recognitionMethod.title) }
+                    }
                 }
                 Section("Units") {
                     Picker("Weight unit", selection: $weightUnit) {
@@ -192,6 +198,9 @@ private struct PrivacyView: View {
         Form {
             Section {
                 Text("Your diary, weight, profile, recipes and photos stay on this iPhone. Nuvia has no account, no ads and no analytics.")
+            }
+            Section("AI Food Scanner") {
+                Text("Photos for the scanner are read by models on this iPhone. They are never uploaded and not kept: closing the scanner discards them.")
             }
             Section {
                 Text("When you scan an unknown barcode or search for packaged foods, Nuvia sends that barcode or search term to Open Food Facts. Nothing about you is added.")

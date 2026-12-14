@@ -57,8 +57,58 @@ enum DebugLaunch {
     /// Fills the search field without asking the live service.
     static var query: String? { screen == "search" ? "choc" : nil }
 
+    /// `-scanPhoto lahmacun`: the scanner reads this bundled picture for real, without the photo
+    /// picker, which belongs to the system.
+    static var scanPhoto: UIImage? {
+        let id = UserDefaults.standard.string(forKey: "scanPhoto") ?? (scanResult == nil ? nil : "lahmacun")
+        return id.flatMap(FoodPhotoLibrary.file).flatMap { try? Data(contentsOf: $0) }
+            .flatMap { ImageStore.shrink($0, to: 2_048) }
+    }
+
+    /// `-scanResult dish`: opens the review with a fixed result. Apple's model does not answer in
+    /// the simulator, so its answers are written by hand here.
+    private static var scanResult: String? {
+        UserDefaults.standard.string(forKey: "scanResult")
+            ?? screen.flatMap { $0.hasPrefix("photo") ? String($0.dropFirst(5)).lowercased() : nil }
+            .flatMap { ["dish", "plate", "parts", "item"].contains($0) ? $0 : nil }
+    }
+
+    static var scanDraft: ScanDraft? {
+        guard let scanResult else { return nil }
+        let language = L10n.language
+        let isFrench = language == .french
+        let closest = [("lahmacun", 0.173), ("pide-kiymali", 0.171), ("pizza-margherita", 0.158)].map { id, score in
+            let item = FoodLibrary.food(id: "builtin:\(id)")!.item
+            return DishSuggestion(foodID: item.id, name: item.name, score: Float(score))
+        }
+        func foods(_ names: [(String, String)]) -> [ScannedFood] { names.map { ScannedFood(isFrench ? $0.1 : $0.0) } }
+        let reading = scanResult == "plate"
+            ? ScanReading(
+                content: .separateFoods,
+                separateFoods: foods([
+                    ("Grilled chicken", "Poulet grillé"), ("Rice", "Riz"), ("Cucumber", "Concombre"),
+                    ("Mystery sauce", "Sauce mystère"),
+                ]))
+            : ScanReading(
+                content: .oneDish, suggestion: 1,
+                ingredients: foods([("Minced meat", "Viande hachée"), ("Tomato", "Tomate"), ("Parsley", "Persil")]),
+                separateFoods: foods([("Lemon", "Citron")]))
+        var draft = ScanDraft(scan: MealScan(suggestions: closest, reading: reading), language: language)
+        let hints = [PortionHint(count: 1), PortionHint(size: .small)]
+        draft.apply(Dictionary(uniqueKeysWithValues: zip(draft.portionQuestions.map(\.id), hints))) {
+            FoodLibrary.food(id: $0)?.item
+        }
+        if scanResult == "parts" { draft.countIngredients(true) }
+        return draft
+    }
+
     static var sheet: AnyView? {
         switch screen {
+        case "photoScan", "photoDish", "photoPlate", "photoParts":
+            AnyView(FoodScannerView(request: AddFoodRequest(day: .today(), meal: .lunch)))
+        case "photoItem":
+            AnyView(DemoScanItem())
+        case "scannerSettings": AnyView(NavigationStack { ScannerSettingsView() })
         case "online": AnyView(AddFoodView(request: AddFoodRequest(day: .today(), meal: .snacks)))
         case "addFood", "search": AnyView(AddFoodView(request: AddFoodRequest(day: .today())))
         case "addMenu": AnyView(AddMenu(day: .today(), today: .today()) { _ in })
@@ -236,6 +286,12 @@ private struct DemoMeal: View {
             if edits { MealEditorView(draft: MealDraft(meal), saved: meal) } else { LogMealView(meal: meal, request: AddFoodRequest(day: .today())) }
         }
     }
+}
+
+private struct DemoScanItem: View {
+    @State private var draft = DebugLaunch.scanDraft!
+
+    var body: some View { ScanItemSheet(draft: $draft, id: draft.counted[0].id) }
 }
 
 private struct DemoRecipe: View {
