@@ -1,8 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// The approaches that can be compared. Each one runs only itself: a method that cannot run
-/// reports why, and never hands the photo to another method.
+/// The approaches that can be compared. A method that cannot run reports why, and never hands the
+/// photo to another method. Only Hybrid uses both models.
 enum RecognitionMethod: String, CaseIterable, Identifiable {
     case apple, siglip, hybrid
 
@@ -22,7 +22,7 @@ enum RecognitionMethod: String, CaseIterable, Identifiable {
         switch self {
         case .apple: "Names every food it sees"
         case .siglip: "Ranks the five closest dishes"
-        case .hybrid: "SigLIP 2 suggests, Apple checks"
+        case .hybrid: "Dish from SigLIP 2, ingredients from Apple"
         }
     }
 
@@ -48,32 +48,44 @@ enum RecognitionMethod: String, CaseIterable, Identifiable {
         case .siglip:
             SigLIPRecognizer.unavailable
         case .hybrid:
-            RecognitionFailure(
-                title: "Not available yet",
-                detail: "Hybrid is not built yet. SigLIP 2 is tested on its own first.")
+            HybridRecognizer.unavailable
         }
     }
 
+    /// Answers once, except for Hybrid, which also reports every finished stage.
     @MainActor
-    func recognize(_ image: CGImage, language: PromptLanguage) async throws(RecognitionFailure) -> Recognition {
-        if let unavailable { throw unavailable }
-        switch self {
-        case .apple:
-            return try await FoodRecognizer.foods(in: image, language: language)
-        case .siglip:
-            return try await SigLIPRecognizer.shared.foods(in: image)
-        case .hybrid:
-            throw RecognitionFailure(title: "Not available yet", detail: "Hybrid cannot analyze photos in this version.")
+    func run(on image: CGImage, language: PromptLanguage, update: (Run) -> Void) async {
+        func report(_ answer: Run.Answer) {
+            update(Run(method: self, language: usesPrompt ? language : nil, answer: answer))
+        }
+        do throws(RecognitionFailure) {
+            if let unavailable { throw unavailable }
+            switch self {
+            case .apple:
+                report(.foods(try await FoodRecognizer.foods(in: image, language: language)))
+            case .siglip:
+                report(.foods(try await SigLIPRecognizer.shared.foods(in: image)))
+            case .hybrid:
+                await HybridRecognizer.run(on: image, language: language) { report(.hybrid($0)) }
+            }
+        } catch {
+            report(.failed(error))
         }
     }
 }
 
 /// The answer of one method for the current photo.
 struct Run: Identifiable {
+    enum Answer {
+        case foods(Recognition)
+        case failed(RecognitionFailure)
+        case hybrid(HybridResult)
+    }
+
     let method: RecognitionMethod
     /// Nil for methods without a prompt.
     let language: PromptLanguage?
-    let outcome: Result<Recognition, RecognitionFailure>
+    var answer: Answer
 
     /// Running the same method again replaces its earlier answer.
     var id: String { "\(method.rawValue)-\(language?.rawValue ?? "")" }

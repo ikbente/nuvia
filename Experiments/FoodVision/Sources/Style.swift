@@ -26,6 +26,23 @@ extension View {
     }
 }
 
+struct DurationLabel: View {
+    let duration: Duration
+
+    var body: some View {
+        Text(text(.narrow))
+            .font(.subheadline.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(Color.brand)
+            .accessibilityLabel("Processing time")
+            .accessibilityValue(text(.wide))
+    }
+
+    private func text(_ width: Duration.UnitsFormatStyle.UnitWidth) -> String {
+        duration.formatted(.units(allowed: [.seconds], width: width, fractionalPart: .show(length: 1)))
+    }
+}
+
 struct FailureNotice: View {
     let failure: RecognitionFailure
 

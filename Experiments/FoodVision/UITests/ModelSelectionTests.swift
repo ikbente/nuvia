@@ -1,6 +1,7 @@
 import XCTest
 
-/// Runs in the simulator, which has no Apple model on GitHub's machines. SigLIP 2 does run there.
+/// SigLIP 2 always runs in the simulator. Apple's model only runs when the simulator offers it, so the
+/// steps that need it depend on what the app reports.
 @MainActor
 final class ModelSelectionTests: XCTestCase {
     private let app = XCUIApplication()
@@ -12,10 +13,10 @@ final class ModelSelectionTests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         XCUIDevice.shared.appearance = .light
-        app.launch()
     }
 
     func testSwitchingModels() {
+        app.launch()
         XCTAssertTrue(model("apple").waitForExistence(timeout: 20))
         XCTAssertTrue(model("apple").isSelected)
         XCTAssertFalse(analyze.isEnabled, "Nothing to analyze without a photo")
@@ -33,11 +34,9 @@ final class ModelSelectionTests: XCTestCase {
         capture("3-siglip")
 
         select("hybrid")
-        XCTAssertTrue(notice.waitForExistence(timeout: 5))
-        XCTAssertTrue(notice.label.contains("Not available yet"), notice.label)
-        XCTAssertFalse(analyze.isEnabled, "Hybrid must not analyze anything yet")
         XCTAssertEqual(foods.count, 5, "Earlier answers stay for comparison")
-        capture("4-hybrid")
+        // The photo in the simulator's library shows no food.
+        analyzeWithHybrid(as: "4-hybrid-no-food")
 
         // The selection and the photo survive leaving the app.
         XCUIDevice.shared.press(.home)
@@ -48,16 +47,68 @@ final class ModelSelectionTests: XCTestCase {
 
         select("apple")
         XCTAssertEqual(analyze.isEnabled, !notice.exists, "Apple's model can be used exactly when it reports no problem")
-        XCTAssertFalse(notice.exists && notice.label.contains("Not available yet"), "Apple's model is implemented")
         XCUIDevice.shared.appearance = .dark
         // The colours change with an animation.
         Thread.sleep(forTimeInterval: 2)
         capture("5-dark")
     }
 
+    func testHybridOnADish() throws {
+        let photo = try XCTUnwrap(Bundle(for: Self.self).path(forResource: "lahmacun", ofType: "webp"))
+        app.launchArguments = ["-photo", photo]
+        app.launch()
+        XCTAssertTrue(app.images["selectedPhoto"].waitForExistence(timeout: 20))
+        select("hybrid")
+        guard analyzeWithHybrid(as: "6-hybrid-dish") else { return }
+
+        // Whatever the models answered, the result can be corrected.
+        let foods = app.textFields.matching(identifier: "separateFood")
+        if app.textFields["dishName"].exists {
+            let ingredients = app.textFields.matching(identifier: "ingredient").count
+            let before = foods.count
+            app.buttons["changeDish"].tap()
+            app.buttons["Not a dish"].tap()
+            XCTAssertTrue(app.textFields["dishName"].waitForNonExistence(timeout: 5))
+            XCTAssertEqual(foods.count, before + max(ingredients, 1), "The ingredients become separate foods")
+            capture("7-hybrid-split")
+        }
+        let count = foods.count
+        reveal(app.buttons["Add food"])
+        app.buttons["Add food"].tap()
+        app.typeText("Ayran\n")
+        XCTAssertEqual(foods.count, count + 1)
+        XCTAssertEqual(foods.element(boundBy: count).value as? String, "Ayran")
+        capture("8-hybrid-edited")
+    }
+
+    /// True when Hybrid could combine a result.
+    @discardableResult
+    private func analyzeWithHybrid(as name: String) -> Bool {
+        guard !notice.exists else {
+            XCTAssertTrue(notice.label.contains("Apple's model"), "The reason names the model: \(notice.label)")
+            XCTAssertFalse(analyze.isEnabled)
+            capture(name)
+            return false
+        }
+        analyze.tap()
+        XCTAssertTrue(app.staticTexts["1. SigLIP 2"].waitForExistence(timeout: 10))
+        capture(name + "-running")
+        XCTAssertTrue(analyze.wait(for: \.isEnabled, toEqual: true, timeout: 240))
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "suggestion").count, 5)
+        capture(name)
+        app.swipeUp()
+        capture(name + "-stages")
+        app.swipeDown()
+        return app.buttons["Add food"].exists
+    }
+
+    private func reveal(_ element: XCUIElement) {
+        for _ in 0..<6 where !element.isHittable { app.swipeDown() }
+        for _ in 0..<6 where !element.isHittable { app.swipeUp(velocity: .slow) }
+    }
+
     private func select(_ name: String) {
-        if !model(name).isHittable { app.swipeUp() }
-        if !model(name).isHittable { app.swipeDown() }
+        reveal(model(name))
         model(name).tap()
         for other in ["apple", "siglip", "hybrid"] {
             XCTAssertEqual(model(other).isSelected, other == name, other)

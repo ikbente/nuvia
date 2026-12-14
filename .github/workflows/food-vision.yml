@@ -51,7 +51,7 @@ jobs:
   build:
     needs: model
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 50
     defaults:
       run:
         working-directory: Experiments/FoodVision
@@ -122,7 +122,8 @@ jobs:
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b >/dev/null
 
-      # SigLIP 2 really runs here. Apple's model does not, so only an iPhone can show that one.
+      # SigLIP 2 always runs here. The tests that need Apple's model are skipped when the simulator
+      # does not have it. Speed and memory can only be judged on an iPhone.
       - name: Test in the simulator
         id: test
         run: |

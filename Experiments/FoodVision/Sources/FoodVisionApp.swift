@@ -18,6 +18,7 @@ struct FoodVisionView: View {
     @State private var method = RecognitionMethod.apple
     @State private var language = PromptLanguage.french
     @State private var runs: [Run] = []
+    @State private var latest: Run.ID?
     @State private var isAnalyzing = false
     @State private var item: PhotosPickerItem?
     @State private var showsCamera = false
@@ -32,7 +33,8 @@ struct FoodVisionView: View {
                         photoCard
                         ModelPicker(method: $method, language: $language)
                             .disabled(isAnalyzing)
-                        if isAnalyzing { progressCard }
+                        // Hybrid shows the progress of its stages itself.
+                        if isAnalyzing, method != .hybrid { progressCard }
                         results
                         Text("Experiment only. AI suggestions can be wrong. Photos stay in memory and are never saved or sent.")
                             .font(.footnote)
@@ -44,8 +46,16 @@ struct FoodVisionView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .onChange(of: isAnalyzing) {
-                    withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("end", anchor: .bottom) }
+                    withAnimation(reduceMotion ? nil : .smooth) {
+                        if isAnalyzing {
+                            proxy.scrollTo("end", anchor: .bottom)
+                        } else if let latest {
+                            // The start of the answer, because Hybrid's is longer than the screen.
+                            proxy.scrollTo(latest, anchor: .top)
+                        }
+                    }
                 }
             }
             .background(Color.page)
@@ -60,6 +70,14 @@ struct FoodVisionView: View {
             }
             .ignoresSafeArea()
         }
+        #if DEBUG
+        // The UI tests pass the path of a food photo, which the simulator's library does not have.
+        .task {
+            if let path = UserDefaults.standard.string(forKey: "photo"), let image = UIImage(contentsOfFile: path) {
+                use(image)
+            }
+        }
+        #endif
         .onChange(of: item) { _, item in
             guard let item else { return }
             Task { await load(item) }
@@ -123,7 +141,7 @@ struct FoodVisionView: View {
     }
 
     private var results: some View {
-        ForEach(runs) { RunCard(run: $0) }
+        ForEach($runs) { RunCard(run: $0) }
     }
 
     private var analyzeButton: some View {
@@ -184,17 +202,13 @@ struct FoodVisionView: View {
         guard let image = photo?.cgImage else { return }
         isAnalyzing = true
         defer { isAnalyzing = false }
-        let outcome: Result<Recognition, RecognitionFailure>
-        do throws(RecognitionFailure) {
-            outcome = .success(try await method.recognize(image, language: language))
-        } catch {
-            outcome = .failure(error)
-        }
-        let run = Run(method: method, language: method.usesPrompt ? language : nil, outcome: outcome)
-        if let index = runs.firstIndex(where: { $0.id == run.id }) {
-            runs[index] = run
-        } else {
-            runs.append(run)
+        await method.run(on: image, language: language) { run in
+            latest = run.id
+            if let index = runs.firstIndex(where: { $0.id == run.id }) {
+                runs[index] = run
+            } else {
+                runs.append(run)
+            }
         }
     }
 }

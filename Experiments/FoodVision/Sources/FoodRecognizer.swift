@@ -87,25 +87,34 @@ enum FoodRecognizer {
     }
 
     static func foods(in image: CGImage, language: PromptLanguage) async throws(RecognitionFailure) -> Recognition {
+        let (list, duration) = try await answer(
+            FoodList.self, about: image, instructions: language.instructions, prompt: language.prompt,
+            language: language)
+        return Recognition(foods: list.foods, duration: duration)
+    }
+
+    static func answer<Answer: Generable & Sendable>(
+        _ type: Answer.Type, about image: CGImage, instructions: String, prompt: String, language: PromptLanguage
+    ) async throws(RecognitionFailure) -> (Answer, Duration) {
         if let unavailable { throw unavailable }
         guard model.supportsLocale(language.locale) else {
             throw RecognitionFailure(
                 title: "Language not supported", detail: "The model does not support \(language.locale.identifier).")
         }
         // A new session each time, so no earlier photo influences the answer or stays in memory.
-        let session = LanguageModelSession(model: model, instructions: language.instructions)
+        let session = LanguageModelSession(model: model, instructions: instructions)
         let clock = ContinuousClock()
         let start = clock.now
         do {
             let response = try await session.respond(
-                generating: FoodList.self,
+                generating: type,
                 // The same photo should give the same answer.
                 options: GenerationOptions(samplingMode: .greedy)
             ) {
-                language.prompt
+                prompt
                 Attachment(image)
             }
-            return Recognition(foods: response.content.foods, duration: clock.now - start)
+            return (response.content, clock.now - start)
         } catch {
             throw failure(for: error)
         }

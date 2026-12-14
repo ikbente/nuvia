@@ -29,7 +29,7 @@ final class SigLIPTests: XCTestCase {
             let vector = try await SigLIPRecognizer.shared.vector(of: image)
             XCTAssertEqual(vector.count, length)
             similarities.append(zip(vector, reference[(index * length)...]).reduce(0) { $0 + $1.0 * $1.1 })
-            let closest = try await SigLIPRecognizer.shared.closest(to: vector, count: 5).map(\.id)
+            let closest = try await SigLIPRecognizer.shared.closest(to: vector, count: 5).map(\.food.id)
             if closest.first == id { first += 1 }
             if closest.contains(id) { firstFive += 1 }
         }

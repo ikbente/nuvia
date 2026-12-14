@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What one method answered for the current photo, and how long it took.
 struct RunCard: View {
-    let run: Run
+    @Binding var run: Run
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -14,38 +14,48 @@ struct RunCard: View {
                     }
                 }
                 Spacer()
-                if case .success(let result) = run.outcome {
-                    Text(result.duration.formatted(.units(allowed: [.seconds], width: .narrow, fractionalPart: .show(length: 1))))
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.brand)
-                        .accessibilityLabel("Response time")
-                        .accessibilityValue(result.duration.formatted(.units(allowed: [.seconds], width: .wide, fractionalPart: .show(length: 1))))
-                }
+                if let duration { DurationLabel(duration: duration) }
             }
-            switch run.outcome {
-            case .success(let result):
-                if result.foods.isEmpty {
-                    Text("No food identified").foregroundStyle(.secondary)
-                }
-                // By position: a repeated name is part of what is being tested.
-                ForEach(Array(result.foods.enumerated()), id: \.offset) { food in
-                    Text(run.method.ranks ? "\(food.offset + 1). \(food.element)" : food.element)
-                        .textSelection(.enabled)
-                        .accessibilityIdentifier("food")
-                    if food.offset < result.foods.count - 1 { Divider() }
-                }
-                if run.method.ranks {
-                    Text("The closest names in Nuvia's food list. There are always five, even without food in the photo.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            case .failure(let failure):
+            switch run.answer {
+            case .foods(let result):
+                foods(result.foods)
+            case .failed(let failure):
                 FailureNotice(failure: failure)
+            case .hybrid(let result):
+                HybridCard(result: Binding(
+                    get: { if case .hybrid(let current) = run.answer { current } else { result } },
+                    set: { run.answer = .hybrid($0) }))
             }
         }
         .surface()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("run-\(run.id)")
+    }
+
+    private var duration: Duration? {
+        switch run.answer {
+        case .foods(let result): result.duration
+        case .hybrid(let result): result.duration
+        case .failed: nil
+        }
+    }
+
+    @ViewBuilder
+    private func foods(_ foods: [String]) -> some View {
+        if foods.isEmpty {
+            Text("No food identified").foregroundStyle(.secondary)
+        }
+        // By position: a repeated name is part of what is being tested.
+        ForEach(Array(foods.enumerated()), id: \.offset) { food in
+            Text(run.method.ranks ? "\(food.offset + 1). \(food.element)" : food.element)
+                .textSelection(.enabled)
+                .accessibilityIdentifier("food")
+            if food.offset < foods.count - 1 { Divider() }
+        }
+        if run.method.ranks {
+            Text("The closest names in Nuvia's food list. There are always five, even without food in the photo.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 }

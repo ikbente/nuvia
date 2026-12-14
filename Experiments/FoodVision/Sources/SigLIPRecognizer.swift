@@ -12,6 +12,14 @@ actor SigLIPRecognizer {
         let id: String
         let name: String
         let nameFR: String
+
+        func name(in language: PromptLanguage) -> String { language == .french ? nameFR : name }
+    }
+
+    struct Suggestion: Sendable {
+        let food: Food
+        /// The similarity between photo and name. It orders the foods and is not a confidence.
+        let score: Float
     }
 
     private struct FoodList: Decodable {
@@ -43,14 +51,21 @@ actor SigLIPRecognizer {
     func foods(in image: CGImage) throws(RecognitionFailure) -> Recognition {
         let clock = ContinuousClock()
         let start = clock.now
+        let best = try suggestions(in: image)
+        let language = Locale.preferredLanguages.first?.hasPrefix("fr") == true ? PromptLanguage.french : .english
+        return Recognition(foods: best.map { $0.food.name(in: language) }, duration: clock.now - start)
+    }
+
+    func suggestions(in image: CGImage) throws(RecognitionFailure) -> [Suggestion] {
         do {
-            let best = try closest(to: vector(of: image), count: 5)
-            let isFrench = Locale.preferredLanguages.first?.hasPrefix("fr") == true
-            return Recognition(foods: best.map { isFrench ? $0.nameFR : $0.name }, duration: clock.now - start)
+            return try closest(to: vector(of: image), count: 5)
         } catch {
             throw RecognitionFailure(title: "SigLIP 2 failed", detail: String(describing: error))
         }
     }
+
+    /// Frees the model's memory. The next photo loads it again.
+    func release() { engine = nil }
 
     func vector(of image: CGImage) throws -> [Float] {
         let model = try ready().model
@@ -64,7 +79,7 @@ actor SigLIPRecognizer {
         return (0..<values.count).map { values[$0].floatValue }
     }
 
-    func closest(to vector: [Float], count: Int) throws -> [Food] {
+    func closest(to vector: [Float], count: Int) throws -> [Suggestion] {
         let engine = try ready()
         let owners = engine.list.owners
         guard engine.vectors.count == owners.count * vector.count else { throw Damaged() }
@@ -74,10 +89,11 @@ actor SigLIPRecognizer {
         // A food counts with the name that fits best.
         var best = [Float](repeating: -.infinity, count: engine.list.foods.count)
         for (score, owner) in zip(scores, owners) { best[owner] = max(best[owner], score) }
-        return best.indices.sorted { best[$0] > best[$1] }.prefix(count).map { engine.list.foods[$0] }
+        return best.indices.sorted { best[$0] > best[$1] }.prefix(count)
+            .map { Suggestion(food: engine.list.foods[$0], score: best[$0]) }
     }
 
-    /// Loads the model on first use and keeps it, so only the first photo waits.
+    /// Loads the model on first use and keeps it until `release`, so only the first photo waits.
     private func ready() throws -> Engine {
         if let engine { return engine }
         let data = try Data(contentsOf: Self.folder.appending(path: "vectors.bin"))
