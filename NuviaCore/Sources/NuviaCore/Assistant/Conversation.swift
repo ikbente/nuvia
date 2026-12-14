@@ -70,8 +70,9 @@ public struct Conversation: Codable, Hashable, Identifiable, Sendable {
     /// Meals that were suggested since `date`, so that "something else" brings new ones.
     public func suggestedMeals(since date: Date) -> Set<String> {
         Set(
-            messages.filter { $0.date >= date }.flatMap(\.cards).flatMap { card in
-                if case .ideas(let ideas, _) = card { ideas.map(\.id) } else { [] }
+            messages.filter { $0.date >= date }.flatMap(\.cards).flatMap { card -> [String] in
+                guard case .ideas(let ideas, _) = card else { return [] }
+                return ideas.map(\.id)
             })
     }
 }
