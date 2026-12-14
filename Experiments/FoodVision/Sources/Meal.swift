@@ -64,9 +64,14 @@ struct Meal {
 }
 
 extension Meal {
+    /// Names this close to the best score are a near tie. On Nuvia's 390 photos of known foods,
+    /// SigLIP 2's first name was right in 98% of the cases with a larger lead, and in 57% without.
+    static let nearTie: Float = 0.01
+
     /// Apple's model decides what kind of photo this is. SigLIP 2 names the dish, because it knows
-    /// Nuvia's dishes. When the two disagree, the name stays but is marked as doubtful.
-    init(suggestions: [String], reading: PhotoReading) {
+    /// Nuvia's dishes. In a near tie, Apple's choice among the tied names counts. When the two
+    /// disagree, the name is marked as doubtful.
+    init(suggestions: [HybridResult.Suggestion], reading: PhotoReading) {
         switch reading.content {
         case .noFood:
             self.init()
@@ -81,19 +86,25 @@ extension Meal {
         }
     }
 
-    private static func dish(suggestions: [String], reading: PhotoReading) -> (name: String, doubt: String?) {
+    private static func dish(
+        suggestions: [HybridResult.Suggestion], reading: PhotoReading
+    ) -> (name: String, doubt: String?) {
         let other = reading.otherDish?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard let first = suggestions.first else {
             return (other, "SigLIP 2 gave no suggestions, so check the name.")
         }
-        if reading.suggestion == 1 || key(other) == key(first) { return (first, nil) }
-        if let pick = reading.pick(from: suggestions) {
-            return (first, "SigLIP 2 ranks this first, but Apple's model finds \"\(pick)\" more fitting.")
+        let names = suggestions.map(\.name)
+        let own = suggestions.first { key($0.name) == key(other) }
+        guard let pick = reading.pick(from: names).flatMap({ name in suggestions.first { $0.name == name } }) ?? own else {
+            return (first.name, other.isEmpty
+                ? "SigLIP 2 ranks this first, but Apple's model finds none of the five fitting."
+                : "SigLIP 2 ranks this first, but Apple's model sees \"\(other)\".")
         }
-        if !other.isEmpty {
-            return (first, "SigLIP 2 ranks this first, but Apple's model sees \"\(other)\".")
+        if pick.name == first.name { return (first.name, nil) }
+        if first.score - pick.score <= nearTie {
+            return (pick.name, "SigLIP 2 finds \"\(first.name)\" just as close. Apple's model chose this name.")
         }
-        return (first, "SigLIP 2 ranks this first, but Apple's model finds none of the five fitting.")
+        return (first.name, "SigLIP 2 ranks this first, but Apple's model finds \"\(pick.name)\" more fitting.")
     }
 
     /// Without empty names, repetitions and the names that are already in the meal.

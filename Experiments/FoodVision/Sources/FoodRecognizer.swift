@@ -144,6 +144,6 @@ enum FoodRecognizer {
         if case .assetsUnavailable(let context) = error as? SystemLanguageModel.Error {
             return RecognitionFailure(title: "The model is not ready", detail: context.debugDescription)
         }
-        return RecognitionFailure(title: "The analysis failed", detail: String(describing: error))
+        return RecognitionFailure(title: "The analysis failed", detail: error.localizedDescription)
     }
 }

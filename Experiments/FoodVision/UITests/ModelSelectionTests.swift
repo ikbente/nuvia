@@ -59,36 +59,16 @@ final class ModelSelectionTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.images["selectedPhoto"].waitForExistence(timeout: 20))
         select("hybrid")
-        guard analyzeWithHybrid(as: "6-hybrid-dish") else { return }
-
-        // Whatever the models answered, the result can be corrected.
-        let foods = app.textFields.matching(identifier: "separateFood")
-        if app.textFields["dishName"].exists {
-            let ingredients = app.textFields.matching(identifier: "ingredient").count
-            let before = foods.count
-            app.buttons["changeDish"].tap()
-            app.buttons["Not a dish"].tap()
-            XCTAssertTrue(app.textFields["dishName"].waitForNonExistence(timeout: 5))
-            XCTAssertEqual(foods.count, before + max(ingredients, 1), "The ingredients become separate foods")
-            capture("7-hybrid-split")
-        }
-        let count = foods.count
-        reveal(app.buttons["Add food"])
-        app.buttons["Add food"].tap()
-        app.typeText("Ayran\n")
-        XCTAssertEqual(foods.count, count + 1)
-        XCTAssertEqual(foods.element(boundBy: count).value as? String, "Ayran")
-        capture("8-hybrid-edited")
+        analyzeWithHybrid(as: "6-hybrid-dish")
     }
 
-    /// True when Hybrid could combine a result.
-    @discardableResult
-    private func analyzeWithHybrid(as name: String) -> Bool {
+    /// Both stages must report something, whether or not Apple's model answers here.
+    private func analyzeWithHybrid(as name: String) {
         guard !notice.exists else {
             XCTAssertTrue(notice.label.contains("Apple's model"), "The reason names the model: \(notice.label)")
             XCTAssertFalse(analyze.isEnabled)
             capture(name)
-            return false
+            return
         }
         analyze.tap()
         XCTAssertTrue(app.staticTexts["1. SigLIP 2"].waitForExistence(timeout: 10))
@@ -99,7 +79,6 @@ final class ModelSelectionTests: XCTestCase {
         app.swipeUp()
         capture(name + "-stages")
         app.swipeDown()
-        return app.buttons["Add food"].exists
     }
 
     private func reveal(_ element: XCUIElement) {

@@ -60,6 +60,31 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.ikbente.foodlab.uitests
+  # Shows Hybrid's card with a written answer, so that its editing can be tested without the models.
+  # It is never part of the IPA.
+  CardHost:
+    type: application
+    platform: iOS
+    sources:
+      - path: CardHost
+      - path: Sources
+        excludes: [FoodVisionApp.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikbente.foodlab.cardhost
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  CardTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [CardTests]
+    dependencies:
+      - target: CardHost
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ikbente.foodlab.cardtests
 schemes:
   FoodVision:
     build:
@@ -67,6 +92,8 @@ schemes:
         FoodVision: all
         FoodVisionTests: [test]
         FoodVisionUITests: [test]
+        CardHost: [test]
+        CardTests: [test]
     test:
       config: Debug
-      targets: [FoodVisionTests, FoodVisionUITests]
+      targets: [FoodVisionTests, FoodVisionUITests, CardTests]

@@ -3,7 +3,12 @@ import XCTest
 
 /// The rules that turn the answers of both models into one meal.
 final class MealTests: XCTestCase {
-    private let turkish = ["Lahmacun", "Pide", "Pizza", "Gözleme", "Quesadilla"]
+    /// The first two are nearly tied, the others clearly behind.
+    private let turkish = MealTests.suggestions(["Lahmacun": 0.173, "Pide": 0.171, "Pizza": 0.158, "Gözleme": 0.15, "Quesadilla": 0.12])
+
+    private static func suggestions(_ scores: KeyValuePairs<String, Float>) -> [HybridResult.Suggestion] {
+        scores.map { .init(name: $0.key, score: $0.value) }
+    }
 
     private func reading(
         _ content: PhotoContent, _ suggestion: Int = 0, other: String? = nil,
@@ -28,7 +33,7 @@ final class MealTests: XCTestCase {
     }
 
     func testSeparateFoodsNeverGetADish() {
-        let meal = Meal(suggestions: ["Chicken and rice"], reading: reading(
+        let meal = Meal(suggestions: Self.suggestions(["Chicken and rice": 0.1]), reading: reading(
             .separateFoods, 1, ingredients: ["Chicken"], foods: ["Rice", "Salad", "chicken"]))
         XCTAssertNil(meal.dish)
         XCTAssertEqual(meal.foods.map(\.name), ["Chicken", "Rice", "Salad"])
@@ -57,6 +62,18 @@ final class MealTests: XCTestCase {
 
         XCTAssertNotNil(Meal(suggestions: turkish, reading: reading(.oneDish)).dish?.doubt)
         XCTAssertNil(Meal(suggestions: turkish, reading: reading(.oneDish, other: "lahmacun")).dish?.doubt)
+    }
+
+    func testAppleDecidesOnlyInANearTie() throws {
+        let close = Meal(suggestions: turkish, reading: reading(.oneDish, 2))
+        XCTAssertEqual(close.dish?.name, "Pide")
+        XCTAssertTrue(try XCTUnwrap(close.dish?.doubt).contains("Lahmacun"))
+
+        let own = Meal(suggestions: turkish, reading: reading(.oneDish, other: "PIDE"))
+        XCTAssertEqual(own.dish?.name, "Pide")
+
+        let clear = Self.suggestions(["Lahmacun": 0.18, "Pide": 0.16])
+        XCTAssertEqual(Meal(suggestions: clear, reading: reading(.oneDish, 2)).dish?.name, "Lahmacun")
     }
 
     func testWithoutSuggestionsTheDishStaysAGroup() {

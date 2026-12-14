@@ -130,7 +130,7 @@ jobs:
           xcodebuild test -project FoodVision.xcodeproj -scheme FoodVision -configuration Debug \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/Interface.xcresult" -only-testing:FoodVisionUITests \
+            -resultBundlePath "$RUNNER_TEMP/Interface.xcresult" -only-testing:FoodVisionUITests -only-testing:CardTests \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | xcbeautify
 
       # SigLIP 2 always runs here. The comparison needs Apple's model and is skipped when the simulator

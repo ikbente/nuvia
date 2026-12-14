@@ -139,13 +139,13 @@ enum HybridRecognizer {
         result.reading = .running
         update(result)
 
-        let names = result.suggestions.value?.map(\.name) ?? []
+        let suggestions = result.suggestions.value ?? []
         do throws(RecognitionFailure) {
             let (reading, duration) = try await FoodRecognizer.answer(
                 PhotoReading.self, about: image, instructions: language.hybridInstructions,
-                prompt: language.hybridPrompt(suggestions: names), language: language)
+                prompt: language.hybridPrompt(suggestions: suggestions.map(\.name)), language: language)
             result.reading = .done(reading, duration)
-            result.meal = Meal(suggestions: names, reading: reading)
+            result.meal = Meal(suggestions: suggestions, reading: reading)
         } catch {
             result.reading = .failed(error)
         }
