@@ -38,7 +38,7 @@ final class ModelSelectionTests: XCTestCase {
         app.activate()
         XCTAssertTrue(model("hybrid").waitForExistence(timeout: 10))
         XCTAssertTrue(model("hybrid").isSelected)
-        XCTAssertTrue(app.images["photo"].exists)
+        XCTAssertTrue(app.images["selectedPhoto"].exists)
 
         select("apple")
         XCTAssertEqual(analyze.isEnabled, !notice.exists, "Apple's model can be used exactly when it reports no problem")
@@ -58,10 +58,11 @@ final class ModelSelectionTests: XCTestCase {
 
     private func choosePhoto() {
         app.buttons["library"].tap()
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'")).firstMatch
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo,'")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
         photo.tap()
-        XCTAssertTrue(app.images["photo"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.images["selectedPhoto"].waitForExistence(timeout: 20))
+        XCTAssertTrue(analyze.waitForExistence(timeout: 5))
     }
 
     private func capture(_ name: String) {

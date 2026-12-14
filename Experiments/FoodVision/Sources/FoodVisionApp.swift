@@ -75,11 +75,19 @@ struct FoodVisionView: View {
                     .clipShape(.rect(cornerRadius: 14, style: .continuous))
                     .frame(maxWidth: .infinity, maxHeight: 280)
                     .accessibilityLabel("Selected photo")
-                    .accessibilityIdentifier("photo")
+                    .accessibilityIdentifier("selectedPhoto")
             } else {
-                ContentUnavailableView(
-                    "No photo yet", systemImage: "fork.knife", description: Text("Take or choose a photo of a meal."))
-                    .frame(height: 170)
+                VStack(spacing: 8) {
+                    Image(systemName: "fork.knife")
+                        .font(.title)
+                        .foregroundStyle(Color.brand)
+                        .accessibilityHidden(true)
+                    Text("Take or choose a photo of a meal")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.vertical, 12)
             }
             if let photoFailure { FailureNotice(failure: photoFailure) }
             HStack(spacing: 10) {
@@ -131,7 +139,9 @@ struct FoodVisionView: View {
         .disabled(!canAnalyze)
         .accessibilityIdentifier("analyze")
         .padding(.horizontal, 16)
-        .padding(.bottom, 8)
+        .padding(.vertical, 8)
+        // Opaque: text scrolling behind a disabled glass button would show through it.
+        .background(Color.page)
     }
 
     private var canAnalyze: Bool { photo != nil && !isAnalyzing && method.unavailable == nil }

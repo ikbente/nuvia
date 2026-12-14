@@ -20,9 +20,9 @@ enum RecognitionMethod: String, CaseIterable, Identifiable {
 
     var summary: String {
         switch self {
-        case .apple: "Names every food it sees in the photo."
-        case .siglip: "Ranks the five closest dishes from Nuvia's food list."
-        case .hybrid: "SigLIP 2 suggests dishes, then Apple's model checks them against the photo."
+        case .apple: "Names every food it sees"
+        case .siglip: "Ranks the five closest dishes"
+        case .hybrid: "SigLIP 2 suggests, Apple checks"
         }
     }
 

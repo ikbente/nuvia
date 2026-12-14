@@ -15,10 +15,7 @@ struct ModelPicker: View {
                     ModelRow(method: option, isSelected: option == method) { method = option }
                 }
             }
-            if let unavailable = method.unavailable {
-                FailureNotice(failure: unavailable)
-                    .accessibilityIdentifier("unavailable")
-            } else if method.usesPrompt {
+            if method.unavailable == nil, method.usesPrompt {
                 Picker("Prompt language", selection: $language) {
                     ForEach(PromptLanguage.allCases) { Text($0.rawValue).tag($0) }
                 }
@@ -36,7 +33,21 @@ private struct ModelRow: View {
     let select: () -> Void
 
     var body: some View {
-        let isReady = method.unavailable == nil
+        let unavailable = method.unavailable
+        let isReady = unavailable == nil
+        VStack(alignment: .leading, spacing: 12) {
+            row(isReady: isReady)
+            // Right below the choice, so the reason is never hidden further down.
+            if isSelected, let unavailable {
+                FailureNotice(failure: unavailable)
+                    .accessibilityIdentifier("unavailable")
+            }
+        }
+        .padding(10)
+        .background(isSelected ? Color.brand.opacity(0.1) : .clear, in: .rect(cornerRadius: 14, style: .continuous))
+    }
+
+    private func row(isReady: Bool) -> some View {
         Button(action: select) {
             HStack(spacing: 12) {
                 Image(systemName: method.symbol)
@@ -58,8 +69,6 @@ private struct ModelRow: View {
                     .font(.title3)
                     .foregroundStyle(isSelected ? AnyShapeStyle(Color.brand) : AnyShapeStyle(.tertiary))
             }
-            .padding(10)
-            .background(isSelected ? Color.brand.opacity(0.1) : .clear, in: .rect(cornerRadius: 14, style: .continuous))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
