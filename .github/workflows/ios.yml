@@ -5,16 +5,16 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: compile = build only, test = tests and screenshots, ipa = unsigned IPA for SideStore
+        description: compile = build only, test = tests and screenshots, screenshots = screenshots only, ipa = unsigned IPA for SideStore
         type: choice
-        options: [compile, test, ipa]
+        options: [compile, test, screenshots, ipa]
         default: compile
       only:
-        description: "test mode: run one test target or class, e.g. NuviaUITests/MainFlowTests (skips screenshots)"
+        description: "test mode: run one test target or class, e.g. NuviaUITests/MainFlowTests (skips screenshots). screenshots mode: screen names, e.g. addMenu photoDish"
         type: string
         default: ""
       ios:
-        description: "test mode: 26.5 downloads the older simulator first, to check the oldest supported iOS"
+        description: "test and screenshots mode: 26.5 downloads the older simulator first, to check the oldest supported iOS"
         type: choice
         options: ["27.2", "26.5"]
         default: "27.2"
@@ -68,7 +68,8 @@ jobs:
   build:
     needs: model
     runs-on: xcode-27
-    timeout-minutes: 60
+    # A slow runner needs more than an hour for all tests and screenshots.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 
@@ -98,7 +99,7 @@ jobs:
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
 
       - name: Compile
-        if: inputs.mode == 'compile'
+        if: inputs.mode == 'compile' || inputs.mode == 'screenshots'
         run: |
           set -o pipefail
           xcodebuild build -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
@@ -107,7 +108,7 @@ jobs:
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify --quieter
 
       - name: Prepare simulator
-        if: inputs.mode == 'test'
+        if: inputs.mode == 'test' || inputs.mode == 'screenshots'
         env:
           IOS: ${{ inputs.ios }}
         run: |
@@ -147,11 +148,13 @@ jobs:
 
       # Only after passing tests: a failed run is repeated anyway, and test-results shows the failure.
       - name: Screenshots
-        if: inputs.mode == 'test' && inputs.only == ''
+        if: inputs.mode == 'screenshots' || (inputs.mode == 'test' && inputs.only == '')
+        env:
+          SCREENS: ${{ inputs.mode == 'screenshots' && inputs.only || '' }}
         run: tools/screenshots.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Nuvia.app" "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7
-        if: inputs.mode == 'test' && !cancelled()
+        if: always() && (inputs.mode == 'test' || inputs.mode == 'screenshots')
         with:
           name: screenshots
           path: ${{ runner.temp }}/screenshots

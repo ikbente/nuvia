@@ -7,6 +7,7 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 - iOS: `gh workflow run ios.yml -f mode=compile|test|ipa`. macOS minutes are limited (about 190 a month, shared with the Weight App), so batch changes.
 - Xcode 27.2 is required: Apple's model reads pictures only with the iOS 27 SDK. The minimum stays iOS 26, so that code is marked `@available(iOS 27, *)`. `-f ios=26.5` tests on the oldest supported iOS.
 - `ios.yml` first makes the scanner's model (`tools/build_siglip.py`, cached until the script, foods or photos change). The model and its vectors are never committed.
+- `-f mode=screenshots -f only="addMenu photoDish"` takes these screens without running the tests (all screens without `only`).
 - `test` uploads simulator screenshots; add screens in `tools/screens.txt` and `DebugLaunch.swift`.
 - One test only, without screenshots: add `-f only=NuviaUITests/MainFlowTests/testManualEntry`. Failed runs upload `test-results`.
 - Food data: edit `tools/food_data/`, then run `python3 tools/build_food_db.py`. New source records first need `extract_food_values.py`. Never edit the generated JSON.
