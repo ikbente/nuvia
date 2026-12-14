@@ -37,11 +37,20 @@ struct AssistantView: View {
     @State private var text = ""
     @State private var adding: Adding?
     @State private var showsHistory = false
-    @State private var position = ScrollPosition(edge: .bottom)
+    @State private var scrollRequest: ScrollRequest?
     @State private var isAtEnd = true
     /// New text is followed until the user scrolls away from it.
     @State private var followsEnd = true
     @FocusState private var isWriting: Bool
+
+    private struct ScrollRequest: Equatable {
+        static let end = UUID()
+
+        let id = UUID()
+        /// A message, or `end`.
+        var target = end
+        var isAnimated: Bool
+    }
 
     private var sources: AssistantChat.Sources { .init(context: context, catalog: catalog) }
 
@@ -57,7 +66,7 @@ struct AssistantView: View {
                 .navigationDestination(isPresented: $showsHistory) {
                     ConversationsView(store: chat.store, current: chat.conversation.id) { selected in
                         if let selected { chat.open(selected) } else { chat.startNew() }
-                        showEnd(animated: false)
+                        if selected != nil { showEnd(animated: false) }
                         showsHistory = false
                     }
                 }
@@ -79,6 +88,7 @@ struct AssistantView: View {
         }
         .onAppear {
             chat.openLatest()
+            if !chat.conversation.messages.isEmpty { showEnd(animated: false) }
             chat.model.prepare(L10n.language)
             #if DEBUG
             if let question = DebugLaunch.question, chat.conversation.messages.isEmpty { send(question) }
@@ -109,8 +119,21 @@ struct AssistantView: View {
     // MARK: Messages
 
     private func messages(_ unavailable: ModelFailure?) -> some View {
+        ScrollViewReader { proxy in
+            conversation(unavailable)
+                .onChange(of: scrollRequest) { _, request in
+                    guard let request else { return }
+                    withAnimation(request.isAnimated && !reduceMotion ? .snappy : nil) {
+                        proxy.scrollTo(request.target, anchor: request.target == ScrollRequest.end ? .bottom : .top)
+                    }
+                }
+        }
+    }
+
+    private func conversation(_ unavailable: ModelFailure?) -> some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 20) {
+                if let unavailable, chat.conversation.messages.isEmpty { UnavailableView(failure: unavailable) }
                 if chat.conversation.messages.isEmpty {
                     AssistantStart(isEnabled: unavailable == nil) { send($0, starter: $1) }
                 }
@@ -126,13 +149,12 @@ struct AssistantView: View {
                 } else if chat.lacksAnswer, unavailable == nil {
                     UnansweredView(failure: chat.failure) { chat.retry(from: sources) }
                 }
-                if let unavailable { UnavailableView(failure: unavailable) }
+                if let unavailable, !chat.conversation.messages.isEmpty { UnavailableView(failure: unavailable) }
+                Color.clear.frame(height: 1).id(ScrollRequest.end).accessibilityHidden(true)
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.vertical, 16)
         }
-        .scrollPosition($position)
-        .defaultScrollAnchor(.bottom, for: .initialOffset)
         .scrollDismissesKeyboard(.interactively)
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentSize.height - geometry.visibleRect.maxY < 60
@@ -145,7 +167,7 @@ struct AssistantView: View {
             }
         }
         .onChange(of: chat.partial) { if followsEnd { showEnd(animated: false) } }
-        .onChange(of: chat.conversation.messages.count) { if followsEnd { showEnd(animated: true) } }
+        .onChange(of: chat.conversation.messages.last?.id) { showFinishedAnswer() }
         .onChange(of: isWriting) { if isWriting, isAtEnd { showEnd(animated: true) } }
         .safeAreaBar(edge: .bottom, spacing: 0) {
             QuestionField(text: $text, isWriting: $isWriting, isWorking: chat.isWorking, isEnabled: unavailable == nil) {
@@ -179,11 +201,15 @@ struct AssistantView: View {
 
     private func showEnd(animated: Bool) {
         followsEnd = true
-        if animated, !reduceMotion {
-            withAnimation(.snappy) { position.scrollTo(edge: .bottom) }
-        } else {
-            position.scrollTo(edge: .bottom)
-        }
+        scrollRequest = ScrollRequest(isAnimated: animated)
+    }
+
+    /// The cards below a new answer may fill the screen, but the answer itself is read first.
+    private func showFinishedAnswer() {
+        let messages = chat.conversation.messages
+        guard followsEnd, messages.count > 1, let last = messages.last, last.author == .assistant else { return }
+        scrollRequest = ScrollRequest(
+            target: last.cards.isEmpty ? ScrollRequest.end : messages[messages.count - 2].id, isAnimated: true)
     }
 
     /// True for the first message of a day, when the conversation did not start today.
@@ -222,7 +248,7 @@ private struct AssistantStart: View {
                         HStack(spacing: 12) {
                             Image(systemName: starter.symbol)
                                 .foregroundStyle(.tint)
-                                .frame(width: 26)
+                                .frame(minWidth: 26)
                             Text(starter.text)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
@@ -305,6 +331,7 @@ private struct QuestionField: View {
             .disabled(!isEnabled)
             Text("General information, not medical advice.")
                 .font(.caption2)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 12)

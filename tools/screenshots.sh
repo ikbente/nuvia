@@ -15,7 +15,15 @@ shoot() { # name, screen, demo data (YES or NO), language, further launch argume
   xcrun simctl launch --terminate-running-process "$device" "$bundle" -demo "$3" -screen "$2" \
     -AppleLanguages "(${4:-en})" -AppleLocale "$([[ ${4:-en} == fr ]] && echo fr_FR || echo en_US)" ${5:-} >/dev/null
   sleep 4
-  xcrun simctl io "$device" screenshot "$out/$1.png" >/dev/null 2>&1
+  # A slow runner may still show an empty or moving screen: wait until two pictures are the same.
+  local size=0 last
+  for _ in {1..12}; do
+    last=$size
+    xcrun simctl io "$device" screenshot "$out/$1.png" >/dev/null 2>&1
+    size=$(stat -f %z "$out/$1.png")
+    if (( size == last && size > 80000 )); then break; fi
+    sleep 1
+  done
   echo "$(date +%T) $1"
 }
 

@@ -101,6 +101,10 @@ public struct FactBuilder: Sendable {
             sheet.lines = balance() + (found.contains { !$0.items.isEmpty } ? foods() : [])
         }
         sheet.lines += person()
+        if language == .french {
+            // French has a space before a colon, and the model copies what it reads.
+            sheet.lines = sheet.lines.map { $0.replacingOccurrences(of: #"(\S): "#, with: "$1 : ", options: .regularExpression) }
+        }
         return sheet
     }
 

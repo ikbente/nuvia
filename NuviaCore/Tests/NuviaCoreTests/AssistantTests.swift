@@ -143,7 +143,7 @@ private func item(_ id: String) -> FoodItem { FoodLibrary.food(id: "builtin:" + 
 
     @Test func frenchQuestionsGetFrenchFacts() {
         let sheet = sheet("Et aujourd’hui ?", QuestionReading(kind: .today), day, language: .french)
-        #expect(sheet.text.contains("Protéines: 35 g mangés sur 120 g, il manque encore 85 g"))
+        #expect(sheet.text.contains("Protéines : 35 g mangés sur 120 g, il manque encore 85 g"))
         #expect(sheet.text.contains("lundi 14 décembre"))
         #expect(sheet.text.contains("Petit-déjeuner, 320 kcal"))
     }
