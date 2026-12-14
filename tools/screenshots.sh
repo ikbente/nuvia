@@ -1,7 +1,7 @@
 #!/bin/bash
 # Captures app screens from a booted simulator. Usage: screenshots.sh <Nuvia.app> <output dir>
 set -euo pipefail
-app="$1"; out="$2"; device="iPhone 17"; bundle="com.ikbente.nuvia"
+app="$1"; out="$2"; device="${DEVICE:-iPhone 17}"; bundle="com.ikbente.nuvia"
 list="$(dirname "$0")/screens.txt"
 mkdir -p "$out"
 

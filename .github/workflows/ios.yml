@@ -1,6 +1,6 @@
 name: iOS
 
-# Manual only: macOS minutes are limited on a private repository.
+# Manual only, so that nothing expensive runs by accident.
 on:
   workflow_dispatch:
     inputs:
@@ -13,21 +13,81 @@ on:
         description: "test mode: run one test target or class, e.g. NuviaUITests/MainFlowTests (skips screenshots)"
         type: string
         default: ""
+      ios:
+        description: "test mode: 26.5 downloads the older simulator first, to check the oldest supported iOS"
+        type: choice
+        options: ["27.2", "26.5"]
+        default: "27.2"
 
 permissions:
   contents: read
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
   XCODEGEN_VERSION: 2.49.1
   XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
 
 jobs:
-  build:
-    runs-on: macos-26
-    timeout-minutes: 30
+  # The food scanner's model and the vectors of Nuvia's food names. Made again only when the script,
+  # the foods or the photos change.
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        id: cache
+        with:
+          path: |
+            Nuvia/Resources/SigLIP
+            NuviaTests/Reference
+          key: siglip-${{ hashFiles('tools/build_siglip.py', 'NuviaCore/Sources/NuviaCore/Resources/foods.json', 'tools/food_data/photos.tsv') }}
+
+      - uses: actions/setup-python@v7
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Prepare SigLIP 2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+          pip install --quiet transformers==5.27.1 huggingface-hub==2.7.0 pillow==13.0.0 numpy==2.5.5
+          python tools/build_siglip.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: siglip
+          path: |
+            Nuvia/Resources/SigLIP
+            NuviaTests/Reference
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: model
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that recognition stays on the iPhone
+        run: |
+          if grep -rn PrivateCloudCompute Nuvia NuviaCore/Sources --include='*.swift'; then
+            echo "::error::Apple's server model must not be used."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: siglip
+
+      - name: Compile the Core ML model
+        run: |
+          cd Nuvia/Resources/SigLIP
+          xcrun coremlcompiler compile SigLIP2Image.mlpackage . --platform ios --deployment-target 26.0
+          rm -r SigLIP2Image.mlpackage
 
       - name: Generate Xcode project
         run: |
@@ -48,11 +108,18 @@ jobs:
 
       - name: Prepare simulator
         if: inputs.mode == 'test'
+        env:
+          IOS: ${{ inputs.ios }}
         run: |
-          xcrun simctl boot "iPhone 17" || true
-          xcrun simctl bootstatus "iPhone 17" -b >/dev/null
+          if [ "$IOS" = 26.5 ]; then xcodebuild -downloadPlatform iOS -buildVersion 26.5 | tail -2; fi
+          # One simulator with a name of its own: the image has an iPhone 17 for several versions.
+          runtime="com.apple.CoreSimulator.SimRuntime.iOS-${IOS/./-}"
+          device=$(xcrun simctl create "Nuvia" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b >/dev/null
           # Skip the first-use keyboard introduction, which covers the keys.
-          xcrun simctl spawn "iPhone 17" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 
       - name: Test
         if: inputs.mode == 'test'
@@ -61,7 +128,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
+            -destination "platform=iOS Simulator,id=$DEVICE" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
             ${ONLY:+-only-testing:"$ONLY"} \
