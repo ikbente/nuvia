@@ -1,11 +1,11 @@
 # Nuvia
 
-Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed on Linux, built on GitHub Actions.
+Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 27+). Developed on Linux, built on GitHub Actions.
 
 ## Commands
 - No Swift toolchain on this machine. Push to run `NuviaCore` tests on Linux (`core-tests.yml`).
 - iOS: `gh workflow run ios.yml -f mode=compile|test|ipa`. macOS minutes are limited (about 190 a month, shared with the Weight App), so batch changes.
-- Xcode 27.2 is required: Apple's model reads pictures only with the iOS 27 SDK. The minimum stays iOS 26, so that code is marked `@available(iOS 27, *)`. `-f ios=26.5` tests on the oldest supported iOS.
+- Xcode 27.2 and iOS 27 are required: Apple's model reads pictures from iOS 27 on. Do not build or test for iOS 26.
 - `ios.yml` first makes the scanner's model (`tools/build_siglip.py`, cached until the script, foods or photos change). The model and its vectors are never committed.
 - `-f mode=screenshots -f only="addMenu photoDish"` takes these screens without running the tests (all screens without `only`).
 - `test` uploads simulator screenshots; add screens in `tools/screens.txt` and `DebugLaunch.swift`.
@@ -19,6 +19,7 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 - `NuviaCore/`: Foundation-only logic with tests. Anything that calculates belongs here.
 - `Nuvia/`: app target. The Xcode project is generated from `project.yml` and not committed.
 - `Nuvia/Services/Recognition/` names foods in a photo, `NuviaCore` (`MealScan`, `FoodMatcher`, `ScanDraft`) matches and calculates, `Nuvia/Features/FoodScanner/` shows the review.
+- `NuviaCore/.../Assistant/` reads questions, prepares the facts (`FactBuilder`), suggests meals and checks figures. `Nuvia/Services/Assistant/` holds Apple's model (`AppleAssistant`), the database reader and the chat. `Nuvia/Features/Assistant/` shows it.
 - Tabs are Diary, Progress, Recipes and Profile. `BottomBar` replaces the system bar, so the first screen of every tab calls `.reservesBottomBar()`.
 
 ## Invariants
@@ -37,7 +38,13 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 - The food scanner runs on the iPhone only. Photos stay in memory and are never stored or sent. Models give names, piece counts and rough sizes; nutrition always comes from Nuvia's foods.
 - A scanned dish is one diary entry: the dish or its ingredients count, never both. Uncertain or unmatched foods block saving until the user decides.
 - A recognition method that fails says so and is never replaced by another one without a tap. SigLIP 2 is released before Apple's model starts.
-- The texts and names of the `@Generable` types and the prompts are tuned on the iPhone. Apple's model does not answer in the simulator, so changes there need a test on the phone.
+- The texts and names of the `@Generable` types and the prompts, of the scanner and the assistant, are tuned on the iPhone. Apple's model does not answer in the simulator, so changes there need a test on the phone.
+- The assistant only reads. Suggested foods open the usual add screens, where the user confirms.
+- Nuvia calculates and looks up, the model only writes: every figure in an answer has to be in the fact sheet, others are marked on screen. No tools, no other model, never `PrivateCloudCompute`.
+- Conversations are JSON files in `Application Support/Nuvia/Assistant`, not in the database or the backup. Old answers are never used as current data.
+- `SafetyTopic` answers are fixed, reviewed texts and come before the model.
+- `DebugAssistant` gives prepared answers in tests and screenshots only. It must stay inside `#if DEBUG`.
+- A new dish in the food data also needs its place in `FoodContent.lists`, or `FoodDietTests` fail.
 - Built-in food values are estimates and must be labelled as such.
 - The IPA is unsigned; SideStore signs it on the phone. No signing material in the repository.
 
