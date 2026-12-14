@@ -76,6 +76,7 @@ jobs:
 
       # Selection and unavailable states. Recognition itself can only be judged on an iPhone.
       - name: Test in the simulator
+        id: test
         run: |
           set -o pipefail
           xcodebuild test -project FoodVision.xcodeproj -scheme FoodVision -configuration Debug \
@@ -85,11 +86,11 @@ jobs:
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | xcbeautify
 
       - name: Export screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
         with:
           name: screenshots
           path: ${{ runner.temp }}/screenshots

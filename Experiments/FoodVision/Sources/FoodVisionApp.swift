@@ -96,7 +96,8 @@ struct FoodVisionView: View {
         .surface()
     }
 
-    private func sourceLabel(_ title: LocalizedStringKey, _ symbol: String) -> some View {
+    /// Not tied to the main actor, because `PhotosPicker` builds its label outside it.
+    nonisolated private func sourceLabel(_ title: LocalizedStringKey, _ symbol: String) -> some View {
         Label(title, systemImage: symbol)
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
