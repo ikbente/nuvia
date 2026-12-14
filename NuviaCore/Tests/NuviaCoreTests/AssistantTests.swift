@@ -209,7 +209,7 @@ private func item(_ id: String) -> FoodItem { FoodLibrary.food(id: "builtin:" + 
         #expect(report.proteinDays == 0)
         #expect(report.weekend?.weekend == 2_400)
         #expect(report.weekend?.weekdays == 1_900)
-        #expect(report.highest.prefix(2).allSatisfy(\.day.isWeekend))
+        #expect(report.highest.prefix(2).allSatisfy { $0.day.isWeekend })
         #expect(report.frequentFoods == [.init(name: "Soup", count: 4), .init(name: "Pasta", count: 3)])
         #expect(report.findings == [.lowFiber, .lowProtein])
         #expect(report.before == nil)
