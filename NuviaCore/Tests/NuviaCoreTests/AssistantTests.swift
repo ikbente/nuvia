@@ -393,6 +393,73 @@ private func item(_ id: String) -> FoodItem { FoodLibrary.food(id: "builtin:" + 
     }
 }
 
+@Suite struct ConversationTests {
+    private let store = ConversationStore(
+        directory: FileManager.default.temporaryDirectory.appendingPathComponent("conversations-\(UUID().uuidString)"))
+
+    private func conversation(_ question: String, at seconds: Double, cards: [AnswerCard] = []) -> Conversation {
+        let date = Date(timeIntervalSince1970: seconds)
+        return Conversation(messages: [
+            ChatMessage(author: .user, text: question, date: date, language: .french),
+            ChatMessage(author: .assistant, text: "Réponse", date: date, language: .french, cards: cards, unsupported: ["62 g"]),
+        ])
+    }
+
+    @Test func conversationsSurviveInTheirOwnFiles() throws {
+        defer { try? store.deleteAll() }
+        #expect(store.all().isEmpty, "Nothing is there before the first one")
+        let idea = MealIdea(foods: [PlannedFood(item("lahmacun"))])
+        let cards: [AnswerCard] = [
+            .day(.init(day: today, facts: .init(calories: 1_100, protein: 40, carbs: 100, fat: 40), goals: goals, entries: 3)),
+            .ideas([idea], .dinner), .foods(idea.foods),
+        ]
+        let old = conversation("Hier ?", at: 1_000), new = conversation("Et\n ce  soir ?", at: 2_000, cards: cards)
+        try store.save(old)
+        try store.save(new)
+        #expect(store.all() == [new, old], "Latest first, with everything kept")
+        #expect(store.all()[0].title == "Et ce soir ?")
+
+        let broken = store.directory.appendingPathComponent("broken.json")
+        try Data("{".utf8).write(to: broken)
+        #expect(store.all().count == 2)
+        #expect(FileManager.default.fileExists(atPath: broken.path), "An unreadable file is not deleted")
+
+        try store.delete(old.id)
+        try store.delete(old.id)
+        #expect(store.all() == [new])
+        try store.deleteAll()
+        #expect(store.all().isEmpty)
+    }
+
+    @Test func onlyCompleteExchangesAreRepeated() {
+        var chat = conversation("Première", at: 1)
+        chat.messages.append(ChatMessage(author: .user, text: "Sans réponse", language: .french))
+        chat.messages += conversation("Seconde", at: 2).messages
+        #expect(chat.exchanges(5).map(\.question) == ["Première", "Seconde"])
+        #expect(chat.exchanges(1).map(\.question) == ["Seconde"])
+        #expect(chat.exchanges(1, longest: 3).first?.answer == "Rép…")
+    }
+
+    @Test func suggestionsOfEarlierDaysMayComeAgain() {
+        let idea = MealIdea(foods: [PlannedFood(item("lahmacun"))])
+        let chat = conversation("Dîner ?", at: 1_000, cards: [.ideas([idea], .dinner)])
+        #expect(chat.suggestedMeals(since: Date(timeIntervalSince1970: 500)) == [idea.id])
+        #expect(chat.suggestedMeals(since: Date(timeIntervalSince1970: 5_000)).isEmpty)
+    }
+
+    @Test func clearWordsCountMoreThanTheModel() {
+        func read(_ text: String) -> QuestionReading {
+            AssistantQuestion(text, reading: QuestionReading(kind: .meal, meal: .lunch), today: today).reading
+        }
+        #expect(read("Une idée pour ce soir ?").meal == .dinner)
+        #expect(read("Un petit-déjeuner plus léger").meal == .breakfast)
+        #expect(read("Un petit-déjeuner plus léger").wish == .fewerCalories)
+        #expect(read("Something with more protein").wish == .moreProtein)
+        #expect(read("Something with more protein").meal == .lunch, "Otherwise the model decides")
+        #expect(read("Autre chose").wish == nil)
+    }
+}
+
 @Suite struct FoodDietTests {
     @Test func everyReadyMadeDishWasChecked() {
         let listed = Set(FoodContent.lists.flatMap { $0.1.split(separator: " ").map { "builtin:" + $0 } })

@@ -179,6 +179,9 @@ public struct AssistantQuestion: Sendable {
         time = TimeFrame.read(text, today: today)
         calories = Figure.scan(text).first { $0.unit == .kilocalories && (50...5_000).contains($0.value) }?.value
         self.alreadySuggested = alreadySuggested
+        // Words that leave no doubt count more than what the model made of them.
+        if let meal = Self.meal(in: text) { self.reading.meal = meal }
+        if let wish = Self.wish(in: text) { self.reading.wish = wish }
         // The form has one field for today and one for other days, which the text decides better.
         switch (reading.kind, time) {
         case (.today, .day(let day)) where day != today, (.habits, .day(let day)) where day != today: self.reading.kind = .day
@@ -187,6 +190,32 @@ public struct AssistantQuestion: Sendable {
         case (.day, .day(today)), (.habits, .day(today)): self.reading.kind = .today
         default: break
         }
+    }
+}
+
+extension AssistantQuestion {
+    static func meal(in text: String) -> Meal? {
+        let words = " " + SearchText.tokens(text).map(\.plain).joined(separator: " ") + " "
+        func has(_ any: String...) -> Bool { any.contains { words.contains(" \($0) ") } }
+        // First, because "petit déjeuner" contains the word for lunch.
+        if has("petit dejeuner", "petit dej", "breakfast") { return .breakfast }
+        if has("dejeuner", "lunch", "ce midi") { return .lunch }
+        if has("diner", "dinner", "ce soir", "tonight", "supper", "souper") { return .dinner }
+        if has("collation", "encas", "en cas", "gouter", "grignoter", "snack", "snacks") { return .snacks }
+        return nil
+    }
+
+    static func wish(in text: String) -> FoodWish? {
+        let words = " " + SearchText.tokens(text).map(\.plain).joined(separator: " ") + " "
+        func has(_ any: String...) -> Bool { any.contains { words.contains(" \($0) ") } }
+        if has("plus de proteines", "riche en proteines", "more protein", "high protein", "protein rich", "rich in protein") { return .moreProtein }
+        if has("plus de fibres", "riche en fibres", "more fiber", "more fibre", "high fiber", "high fibre") { return .moreFiber }
+        if has("moins gras", "moins de gras", "moins de lipides", "less fat", "low fat", "lower fat") { return .lessFat }
+        if has("moins de glucides", "fewer carbs", "less carbs", "low carb", "lower carb") { return .lessCarbs }
+        if has("plus leger", "plus legere", "plus legers", "plus legeres", "moins calorique", "moins caloriques", "moins de calories", "lighter", "fewer calories", "less calories", "lower calorie", "low calorie") {
+            return .fewerCalories
+        }
+        return nil
     }
 }
 
