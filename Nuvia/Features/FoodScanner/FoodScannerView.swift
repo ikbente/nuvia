@@ -124,10 +124,13 @@ struct FoodScannerView: View {
                         .font(.subheadline)
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    Picker("Method", selection: $usual) {
-                        ForEach(RecognitionMethod.allCases) { Text($0.title).tag($0) }
+                    LabeledContent("Method") {
+                        Picker("Method", selection: $usual) {
+                            ForEach(RecognitionMethod.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.menu)
+                        .labelsHidden()
                     }
-                    .pickerStyle(.menu)
                     Text(usual.summary)
                         .font(.footnote)
                         .foregroundStyle(.secondary)

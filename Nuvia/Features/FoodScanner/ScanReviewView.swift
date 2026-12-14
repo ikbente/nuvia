@@ -54,12 +54,14 @@ struct ScanReviewView: View {
                     Label("Still to check: \(draft.openCount)", systemImage: "questionmark.circle.fill")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.attention)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 7)
-                        .background(Color.surface, in: .capsule)
                 }
                 PrimaryButton(title: "Add to \(Text(request.meal.title))", action: save)
                     .disabled(!draft.isReady)
+            }
+            .padding(.top, draft.isReady ? 0 : 10)
+            // The disabled button is see-through, so the list must not show behind it.
+            .background {
+                if !draft.isReady { Rectangle().fill(.bar).ignoresSafeArea() }
             }
         }
         .sheet(item: $edited) { ScanItemSheet(draft: $draft, id: $0.id) }
@@ -237,9 +239,13 @@ private struct ScanRow: View {
     }
 
     private func label(_ text: LocalizedStringKey) -> some View {
-        Label(text, systemImage: "questionmark.circle.fill")
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(Color.attention)
+        // Not a `Label`: inside a list it gets the wide icon column of a row.
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Image(systemName: "questionmark.circle.fill").accessibilityHidden(true)
+            Text(text)
+        }
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(Color.attention)
     }
 }
 
