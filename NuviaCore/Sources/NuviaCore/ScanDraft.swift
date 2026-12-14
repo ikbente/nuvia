@@ -104,11 +104,17 @@ public struct ScanDraft: Hashable, Sendable {
                 composition.cookedWeight > 0
             else { return [] }
             let share = food.portion.baseAmount / composition.cookedWeight
+            // Grilled dishes are stored without the fat that drips off, so their ingredients are too.
+            let fat = composition.parts.reduce(0) { $0 + (FoodLibrary.food(id: $1.foodID)?.item(in: language).facts.fat ?? 0) * $1.grams }
+            let keptFat = fat > 0 ? food.facts.fat * composition.cookedWeight / fat : 1
+            let lostFat = keptFat < 0.97 ? 1 - keptFat : 0
             return composition.parts.compactMap { part in
                 // Names follow the language of the dish.
                 guard let record = FoodLibrary.food(id: part.foodID) else { return nil }
                 var draft = EntryDraft(
                     item: record.item(in: language), meal: .snacks, day: DayKey(rawValue: 0), time: .distantPast)
+                draft.facts.calories -= draft.facts.fat * lostFat * 9
+                draft.facts.fat *= 1 - lostFat
                 let grams = part.grams * share
                 draft.portion = Portion(
                     quantity: grams < 10 ? (grams * 10).rounded() / 10 : grams.rounded(), unit: draft.basis.standardUnits[0])
