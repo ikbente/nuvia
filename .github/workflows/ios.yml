@@ -10,7 +10,7 @@ on:
         options: [compile, test, screenshots, ipa]
         default: compile
       only:
-        description: "test mode: run one test target or class, e.g. NuviaUITests/MainFlowTests (skips screenshots). screenshots mode: screen names, e.g. addMenu photoDish"
+        description: "test mode: run only these test targets or classes, e.g. NuviaUITests/MainFlowTests (skips screenshots). screenshots mode: screen names, e.g. addMenu photoDish"
         type: string
         default: ""
       ios:
@@ -141,22 +141,27 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           set -o pipefail
+          only=()
+          for name in $ONLY; do only+=("-only-testing:$name"); done
+          # The plain log shows how far a run came that hit the time limit.
           xcodebuild test -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
             -destination "platform=iOS Simulator,id=$DEVICE" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
-            ${ONLY:+-only-testing:"$ONLY"} \
-            -parallel-testing-enabled NO | xcbeautify
+            "${only[@]}" \
+            -parallel-testing-enabled NO 2>&1 | tee "$RUNNER_TEMP/tests.log" | xcbeautify
 
       - name: Check French texts
         if: inputs.mode != 'ipa'
         run: python3 tools/check_translations.py "$RUNNER_TEMP/DerivedData"
 
       - uses: actions/upload-artifact@v7
-        if: inputs.mode == 'test' && failure()
+        if: inputs.mode == 'test' && (failure() || cancelled())
         with:
           name: test-results
-          path: ${{ runner.temp }}/Tests.xcresult
+          path: |
+            ${{ runner.temp }}/Tests.xcresult
+            ${{ runner.temp }}/tests.log
           retention-days: 3
 
       # Only after passing tests: a failed run is repeated anyway, and test-results shows the failure.

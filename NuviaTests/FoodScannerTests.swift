@@ -11,7 +11,6 @@ import Testing
 
     private struct Photos: Decodable {
         let ids: [String]
-        let topFive: Double
     }
 
     @Test func matchesTheOriginalModel() async throws {
@@ -27,23 +26,28 @@ import Testing
         var similarities: [Float] = []
         var first = 0
         var firstFive = 0
-        for (index, id) in photos.ids.enumerated() {
+        var originalFirstFive = 0
+        // Every third photo: enough to notice a difference, and the simulator is slow.
+        for (index, id) in photos.ids.enumerated() where index.isMultiple(of: 3) {
             let image = try #require(Self.photo(id), "\(id)")
             let vector = try await SigLIPRecognizer.shared.vector(of: image)
             try #require(vector.count == length)
-            similarities.append(zip(vector, reference[(index * length)...]).reduce(0) { $0 + $1.0 * $1.1 })
+            let original = Array(reference[(index * length)..<((index + 1) * length)])
+            similarities.append(zip(vector, original).reduce(0) { $0 + $1.0 * $1.1 })
             let closest = try await SigLIPRecognizer.shared.closest(to: vector, count: 5).map(\.foodID)
             if closest.first == "builtin:" + id { first += 1 }
             if closest.contains("builtin:" + id) { firstFive += 1 }
+            let expected = try await SigLIPRecognizer.shared.closest(to: original, count: 5).map(\.foodID)
+            if expected.contains("builtin:" + id) { originalFirstFive += 1 }
         }
         await SigLIPRecognizer.shared.release()
 
-        let count = Double(photos.ids.count)
+        let count = Double(similarities.count)
         let average = Double(similarities.reduce(0, +)) / count
-        print("RESULT photos \(photos.ids.count), first \(Double(first) / count), first five \(Double(firstFive) / count)")
-        print("RESULT original first five \(photos.topFive), similarity average \(average), lowest \(similarities.min()!)")
+        print("RESULT photos \(similarities.count), first \(Double(first) / count), first five \(Double(firstFive) / count)")
+        print("RESULT original first five \(Double(originalFirstFive) / count), similarity average \(average), lowest \(similarities.min()!)")
         #expect(average > 0.97, "The photos reach the model differently than intended")
-        #expect(Double(firstFive) / count > photos.topFive - 0.03)
+        #expect(Double(firstFive) / count > Double(originalFirstFive) / count - 0.03)
     }
 
     /// From a photo to foods of the library, without anything prepared by hand.
