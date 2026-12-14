@@ -30,9 +30,15 @@ struct RunCard: View {
                 }
                 // By position: a repeated name is part of what is being tested.
                 ForEach(Array(result.foods.enumerated()), id: \.offset) { food in
-                    Text(food.element)
+                    Text(run.method.ranks ? "\(food.offset + 1). \(food.element)" : food.element)
                         .textSelection(.enabled)
+                        .accessibilityIdentifier("food")
                     if food.offset < result.foods.count - 1 { Divider() }
+                }
+                if run.method.ranks {
+                    Text("The closest names in Nuvia's food list. There are always five, even without food in the photo.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             case .failure(let failure):
                 FailureNotice(failure: failure)

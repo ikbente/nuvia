@@ -21,7 +21,35 @@ env:
   XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
 
 jobs:
+  # Downloads SigLIP 2 at fixed revisions and turns Nuvia's food names into vectors. The files are
+  # too large for the repository, so every build makes them again.
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Prepare SigLIP 2
+        run: |
+          pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+          pip install --quiet transformers==5.27.1 huggingface-hub==2.7.0 pillow==13.0.0 numpy==2.5.5
+          python Experiments/FoodVision/tools/build_siglip.py .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: siglip
+          path: |
+            Experiments/FoodVision/Models
+            Experiments/FoodVision/Reference
+          if-no-files-found: error
+          retention-days: 3
+
   build:
+    needs: model
     runs-on: xcode-27
     timeout-minutes: 30
     defaults:
@@ -36,6 +64,17 @@ jobs:
             echo "::error::Server models and network access are not allowed in this experiment."
             exit 1
           fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: siglip
+          path: Experiments/FoodVision
+
+      - name: Compile the Core ML model
+        run: |
+          xcrun coremlcompiler compile Models/SigLIP2Image.mlpackage Models --platform ios --deployment-target 27.0
+          rm -r Models/SigLIP2Image.mlpackage
+          ls -R Models
 
       - name: Generate Xcode project
         run: |
@@ -58,6 +97,7 @@ jobs:
           id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")
           echo "Bundle ID: $id"
           [ "$id" = "com.ikbente.foodlab" ]
+          for file in SigLIP2Image.mlmodelc vectors.bin foods.json SigLIP2-LICENSE.txt; do [ -e "$app/Models/$file" ]; done
           if grep -q PrivateCloudCompute "$app/FoodVision"; then
             echo "::error::The app contains a reference to Apple's server model."
             exit 1
@@ -82,7 +122,7 @@ jobs:
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b >/dev/null
 
-      # Selection and unavailable states. Recognition itself can only be judged on an iPhone.
+      # SigLIP 2 really runs here. Apple's model does not, so only an iPhone can show that one.
       - name: Test in the simulator
         id: test
         run: |
@@ -91,7 +131,8 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | xcbeautify
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/test.log" | xcbeautify
+          grep RESULT "$RUNNER_TEMP/test.log" | sort -u | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Export screenshots
         if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}

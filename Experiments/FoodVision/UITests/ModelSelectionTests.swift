@@ -1,7 +1,6 @@
 import XCTest
 
-/// Runs in the simulator, which has no AI model on GitHub's machines. So this covers selecting
-/// and the unavailable states; only an iPhone can show that recognition works.
+/// Runs in the simulator, which has no Apple model on GitHub's machines. SigLIP 2 does run there.
 @MainActor
 final class ModelSelectionTests: XCTestCase {
     private let app = XCUIApplication()
@@ -25,13 +24,20 @@ final class ModelSelectionTests: XCTestCase {
         choosePhoto()
         capture("2-photo")
 
-        for name in ["siglip", "hybrid"] {
-            select(name)
-            XCTAssertTrue(notice.waitForExistence(timeout: 5))
-            XCTAssertTrue(notice.label.contains("Not available yet"), notice.label)
-            XCTAssertFalse(analyze.isEnabled, "\(name) must not analyze anything yet")
-            capture("3-\(name)")
-        }
+        select("siglip")
+        XCTAssertFalse(notice.exists)
+        analyze.tap()
+        let foods = app.staticTexts.matching(identifier: "food")
+        XCTAssertTrue(foods.firstMatch.waitForExistence(timeout: 90))
+        XCTAssertEqual(foods.count, 5)
+        capture("3-siglip")
+
+        select("hybrid")
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        XCTAssertTrue(notice.label.contains("Not available yet"), notice.label)
+        XCTAssertFalse(analyze.isEnabled, "Hybrid must not analyze anything yet")
+        XCTAssertEqual(foods.count, 5, "Earlier answers stay for comparison")
+        capture("4-hybrid")
 
         // The selection and the photo survive leaving the app.
         XCUIDevice.shared.press(.home)
@@ -44,11 +50,14 @@ final class ModelSelectionTests: XCTestCase {
         XCTAssertEqual(analyze.isEnabled, !notice.exists, "Apple's model can be used exactly when it reports no problem")
         XCTAssertFalse(notice.exists && notice.label.contains("Not available yet"), "Apple's model is implemented")
         XCUIDevice.shared.appearance = .dark
-        capture("4-dark")
+        // The colours change with an animation.
+        Thread.sleep(forTimeInterval: 2)
+        capture("5-dark")
     }
 
     private func select(_ name: String) {
         if !model(name).isHittable { app.swipeUp() }
+        if !model(name).isHittable { app.swipeDown() }
         model(name).tap()
         for other in ["apple", "siglip", "hybrid"] {
             XCTAssertEqual(model(other).isSelected, other == name, other)

@@ -37,19 +37,20 @@ enum RecognitionMethod: String, CaseIterable, Identifiable {
     /// SigLIP 2 compares pictures with names, so a prompt language means nothing to it.
     var usesPrompt: Bool { self != .siglip }
 
+    /// Orders Nuvia's foods by how well they fit, instead of naming what is in the photo.
+    var ranks: Bool { self == .siglip }
+
     /// Why the method cannot run now, or nil when it is ready.
     @MainActor var unavailable: RecognitionFailure? {
         switch self {
         case .apple:
             FoodRecognizer.unavailable
         case .siglip:
-            RecognitionFailure(
-                title: "Not available yet",
-                detail: "SigLIP 2 is not built into this version. No result is shown until it really runs on this iPhone.")
+            SigLIPRecognizer.unavailable
         case .hybrid:
             RecognitionFailure(
                 title: "Not available yet",
-                detail: "Hybrid needs SigLIP 2, which is not built into this version.")
+                detail: "Hybrid is not built yet. SigLIP 2 is tested on its own first.")
         }
     }
 
@@ -59,8 +60,10 @@ enum RecognitionMethod: String, CaseIterable, Identifiable {
         switch self {
         case .apple:
             return try await FoodRecognizer.foods(in: image, language: language)
-        case .siglip, .hybrid:
-            throw RecognitionFailure(title: "Not available yet", detail: "\(title) cannot analyze photos in this version.")
+        case .siglip:
+            return try await SigLIPRecognizer.shared.foods(in: image)
+        case .hybrid:
+            throw RecognitionFailure(title: "Not available yet", detail: "Hybrid cannot analyze photos in this version.")
         }
     }
 }

@@ -47,7 +47,6 @@ enum PromptLanguage: String, CaseIterable, Identifiable {
 struct Recognition {
     let foods: [String]
     let duration: Duration
-    let language: PromptLanguage
 }
 
 struct RecognitionFailure: Error {
@@ -106,7 +105,7 @@ enum FoodRecognizer {
                 language.prompt
                 Attachment(image)
             }
-            return Recognition(foods: response.content.foods, duration: clock.now - start, language: language)
+            return Recognition(foods: response.content.foods, duration: clock.now - start)
         } catch {
             throw failure(for: error)
         }
