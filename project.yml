@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.3.0"
+    MARKETING_VERSION: "1.4.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_EMIT_LOC_STRINGS: YES
     DEAD_CODE_STRIPPING: YES
@@ -20,9 +20,13 @@ targets:
     platform: iOS
     sources:
       - path: Nuvia
-        excludes: [Resources/FoodPhotos]
+        excludes: [Resources/FoodPhotos, Resources/SigLIP]
       # Copied as a folder: one picture per built-in food, and their credits.
       - path: Nuvia/Resources/FoodPhotos
+        type: folder
+        buildPhase: resources
+      # The model of the food scanner, made by tools/build_siglip.py and not in the repository.
+      - path: Nuvia/Resources/SigLIP
         type: folder
         buildPhase: resources
     dependencies:
@@ -43,7 +47,12 @@ targets:
   NuviaTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [NuviaTests]
+    sources:
+      - path: NuviaTests
+        excludes: [Reference]
+      - path: NuviaTests/Reference
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: Nuvia
     settings:

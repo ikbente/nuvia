@@ -6680,6 +6680,856 @@
           }
         }
       }
+    },
+    "Hybrid": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hybride"
+          }
+        }
+      }
+    },
+    "SigLIP 2 names the dish, Apple’s model reads the ingredients and the amounts.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SigLIP 2 nomme le plat, le modèle d’Apple lit les ingrédients et les quantités."
+          }
+        }
+      }
+    },
+    "Apple’s model names everything it sees. It does not know Nuvia’s dishes.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple nomme tout ce qu’il voit. Il ne connaît pas les plats de Nuvia."
+          }
+        }
+      }
+    },
+    "Finds the closest dish in Nuvia’s list. It sees neither ingredients nor amounts.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouve le plat le plus proche dans la liste de Nuvia. Il ne voit ni les ingrédients ni les quantités."
+          }
+        }
+      }
+    },
+    "Needs iOS 27": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 27 requis"
+          }
+        }
+      }
+    },
+    "Apple’s model can read photos from iOS 27 on. SigLIP 2 works on this iPhone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple lit les photos à partir d’iOS 27. SigLIP 2 fonctionne sur cet iPhone."
+          }
+        }
+      }
+    },
+    "SigLIP 2 is missing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SigLIP 2 est absent"
+          }
+        }
+      }
+    },
+    "This build of the app does not contain the model.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version de l’app ne contient pas le modèle."
+          }
+        }
+      }
+    },
+    "SigLIP 2 could not read the photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SigLIP 2 n’a pas pu lire la photo"
+          }
+        }
+      }
+    },
+    "Not supported on this iPhone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non pris en charge sur cet iPhone"
+          }
+        }
+      }
+    },
+    "iOS reports that this iPhone cannot run Apple’s on-device model.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS indique que cet iPhone ne peut pas utiliser le modèle intégré d’Apple."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is off": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence est désactivé"
+          }
+        }
+      }
+    },
+    "Turn it on in Settings. The iPhone and Siri must use the same language.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez-le dans Réglages. L’iPhone et Siri doivent utiliser la même langue."
+          }
+        }
+      }
+    },
+    "Apple’s model is not ready": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple n’est pas prêt"
+          }
+        }
+      }
+    },
+    "iOS may still be downloading it. Connect to Wi-Fi and power, then try again later.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS est peut-être en train de le télécharger. Connectez l’iPhone au Wi-Fi et au secteur, puis réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Apple’s model is unavailable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple est indisponible"
+          }
+        }
+      }
+    },
+    "Language not supported": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue non prise en charge"
+          }
+        }
+      }
+    },
+    "Apple’s model does not support the language of the app.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple ne prend pas en charge la langue de l’app."
+          }
+        }
+      }
+    },
+    "Blocked by Apple’s safety filter": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqué par le filtre de sécurité d’Apple"
+          }
+        }
+      }
+    },
+    "Apple’s model refused to answer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple a refusé de répondre"
+          }
+        }
+      }
+    },
+    "The photo is too large for Apple’s model": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo est trop grande pour le modèle d’Apple"
+          }
+        }
+      }
+    },
+    "Too many requests. Wait a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de demandes. Patientez un instant."
+          }
+        }
+      }
+    },
+    "Apple’s model took too long": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple a mis trop de temps"
+          }
+        }
+      }
+    },
+    "Apple’s model could not read the photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple n’a pas pu lire la photo"
+          }
+        }
+      }
+    },
+    "AI Food Scanner": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner de repas IA"
+          }
+        }
+      }
+    },
+    "Estimates a meal from a photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estime un repas à partir d’une photo"
+          }
+        }
+      }
+    },
+    "Allow the camera in Settings, or choose a photo you already have.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez l’appareil photo dans Réglages ou choisissez une photo existante."
+          }
+        }
+      }
+    },
+    "A photo becomes a meal you can check": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une photo devient un repas à vérifier"
+          }
+        }
+      }
+    },
+    "Nuvia suggests foods and amounts and looks up their values. You correct what is wrong. Nothing is saved before you confirm.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuvia propose des aliments et des quantités, puis cherche leurs valeurs. Vous corrigez ce qui est faux. Rien n’est enregistré avant votre confirmation."
+          }
+        }
+      }
+    },
+    "The photo is read on this iPhone and not kept.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo est lue sur cet iPhone et n’est pas conservée."
+          }
+        }
+      }
+    },
+    "Method": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méthode"
+          }
+        }
+      }
+    },
+    "Comparing with Nuvia’s foods…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparaison avec les aliments de Nuvia…"
+          }
+        }
+      }
+    },
+    "Looking at the meal…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture du repas…"
+          }
+        }
+      }
+    },
+    "Estimating the amounts…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimation des quantités…"
+          }
+        }
+      }
+    },
+    "Method: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méthode : %@"
+          }
+        }
+      }
+    },
+    "No food found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun aliment trouvé"
+          }
+        }
+      }
+    },
+    "Try a brighter photo that shows the whole plate, or search for the foods.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayez une photo plus lumineuse montrant toute l’assiette, ou cherchez les aliments."
+          }
+        }
+      }
+    },
+    "Use %@ for This Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser %@ pour cette photo"
+          }
+        }
+      }
+    },
+    "Choose Another Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une autre photo"
+          }
+        }
+      }
+    },
+    "Search Foods Instead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des aliments"
+          }
+        }
+      }
+    },
+    "When a method cannot run, Nuvia tells you and never switches to another one by itself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si une méthode ne peut pas fonctionner, Nuvia vous le dit et n’en change jamais d’elle-même."
+          }
+        }
+      }
+    },
+    "Photos are read on this iPhone and discarded when the scanner closes. Calories come from Nuvia’s foods, never from the model.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les photos sont lues sur cet iPhone et supprimées à la fermeture du scanner. Les calories viennent des aliments de Nuvia, jamais du modèle."
+          }
+        }
+      }
+    },
+    "Still to check: %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reste à vérifier : %lld"
+          }
+        }
+      }
+    },
+    "Choose the Dish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir le plat"
+          }
+        }
+      }
+    },
+    "Estimated total, about": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total estimé, environ"
+          }
+        }
+      }
+    },
+    "Dish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plat"
+          }
+        }
+      }
+    },
+    "Calculate by": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculer par"
+          }
+        }
+      }
+    },
+    "Whole dish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plat entier"
+          }
+        }
+      }
+    },
+    "By ingredients": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par ingrédients"
+          }
+        }
+      }
+    },
+    "Add Ingredient": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un ingrédient"
+          }
+        }
+      }
+    },
+    "Typical recipe for this amount": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recette habituelle pour cette quantité"
+          }
+        }
+      }
+    },
+    "Nuvia’s usual recipe, oil included. It was not read from the photo.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recette habituelle de Nuvia, huile comprise. Elle n’a pas été lue sur la photo."
+          }
+        }
+      }
+    },
+    "Seen in the photo, already included": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vu sur la photo, déjà compté"
+          }
+        }
+      }
+    },
+    "Seen in the photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vu sur la photo"
+          }
+        }
+      }
+    },
+    "Not One Dish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas un seul plat"
+          }
+        }
+      }
+    },
+    "This Is One Dish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est un seul plat"
+          }
+        }
+      }
+    },
+    "Also on the table": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aussi sur la table"
+          }
+        }
+      }
+    },
+    "Confirm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer"
+          }
+        }
+      }
+    },
+    "Confirm %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer %@"
+          }
+        }
+      }
+    },
+    "This is an estimate, not a measurement.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci est une estimation, pas une mesure."
+          }
+        }
+      }
+    },
+    "Some amounts were judged from the photo. A photo cannot show a weight, so adjust them if you know better.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certaines quantités ont été estimées sur la photo. Une photo ne montre pas un poids : ajustez-les si vous les connaissez mieux."
+          }
+        }
+      }
+    },
+    "Where nothing is known about the amount, one usual serving is assumed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand la quantité est inconnue, une portion habituelle est supposée."
+          }
+        }
+      }
+    },
+    "The dish uses Nuvia’s usual recipe. More oil, sauce or another preparation changes the calories.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plat suit la recette habituelle de Nuvia. Plus d’huile, de sauce ou une autre préparation changent les calories."
+          }
+        }
+      }
+    },
+    "Is this right?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Est-ce correct ?"
+          }
+        }
+      }
+    },
+    "No matching food. Choose one.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun aliment trouvé. Choisissez-en un."
+          }
+        }
+      }
+    },
+    "Enter the amount": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez la quantité"
+          }
+        }
+      }
+    },
+    "Choose Food": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un aliment"
+          }
+        }
+      }
+    },
+    "Recognized as “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnu comme « %@ »."
+          }
+        }
+      }
+    },
+    "Another food?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre aliment ?"
+          }
+        }
+      }
+    },
+    "Search Foods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher un aliment"
+          }
+        }
+      }
+    },
+    "Enter Your Own Values": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisir vos propres valeurs"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        }
+      }
+    },
+    "Food": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliment"
+          }
+        }
+      }
+    },
+    "%@, estimated from the photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, estimé sur la photo"
+          }
+        }
+      }
+    },
+    "%@, usual serving": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, portion habituelle"
+          }
+        }
+      }
+    },
+    "%@, usual recipe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, recette habituelle"
+          }
+        }
+      }
+    },
+    "SigLIP 2 finds “%@” just as likely. Check the name.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SigLIP 2 trouve « %@ » tout aussi probable. Vérifiez le nom."
+          }
+        }
+      }
+    },
+    "Apple’s model finds “%@” more fitting. Check the name.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple trouve « %@ » plus juste. Vérifiez le nom."
+          }
+        }
+      }
+    },
+    "Apple’s model sees “%@”. Check the name.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple voit « %@ ». Vérifiez le nom."
+          }
+        }
+      }
+    },
+    "Apple’s model finds that none of the suggested names fits. Check the name.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selon le modèle d’Apple, aucun des noms proposés ne convient. Vérifiez le nom."
+          }
+        }
+      }
+    },
+    "Only one model named this dish. Check the name.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un seul modèle a nommé ce plat. Vérifiez le nom."
+          }
+        }
+      }
+    },
+    "Photos for the scanner are read by models on this iPhone. They are never uploaded and not kept: closing the scanner discards them.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les photos du scanner sont lues par des modèles sur cet iPhone. Elles ne sont jamais envoyées ni conservées : fermer le scanner les supprime."
+          }
+        }
+      }
+    },
+    "Image model by Google, ViT-B/16 at 224 pixels. License Apache 2.0. Converted to Core ML with 8-bit weights.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle d’image de Google, ViT-B/16 à 224 pixels. Licence Apache 2.0. Converti en Core ML avec des poids de 8 bits."
+          }
+        }
+      }
+    },
+    "Nuvia has no food with exactly this name. Choose one or enter your own values.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuvia n’a pas d’aliment portant exactement ce nom. Choisissez-en un ou saisissez vos valeurs."
+          }
+        }
+      }
+    },
+    "Which food is this?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel aliment est-ce ?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

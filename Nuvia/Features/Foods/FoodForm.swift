@@ -42,15 +42,18 @@ struct FoodForm: View {
     @State private var photo: Data?
     @State private var originalPhoto: Data?
     private let mode: Mode
+    private let onSave: (FoodItem) -> Void
 
-    init(mode: Mode) {
+    /// `name` starts a new food. `onSave` gets the saved one.
+    init(mode: Mode, name: String = "", onSave: @escaping (FoodItem) -> Void = { _ in }) {
         self.mode = mode
+        self.onSave = onSave
         let item: FoodItem? = switch mode {
         case .create: nil
         case .copy(let item): item
         case .edit(let food): food.item
         }
-        _name = State(initialValue: item?.name ?? "")
+        _name = State(initialValue: item?.name ?? name)
         _brand = State(initialValue: item?.source == .custom ? item?.detail ?? "" : "")
         _basis = State(initialValue: item?.basis ?? .per100g)
         _facts = State(initialValue: item?.facts ?? .zero)
@@ -157,6 +160,7 @@ struct FoodForm: View {
         do {
             if photo != originalPhoto { try context.setPhoto(photo, for: food.key) }
             try context.saveOrRollback()
+            onSave(food.item)
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

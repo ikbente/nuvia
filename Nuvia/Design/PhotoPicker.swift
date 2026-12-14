@@ -60,7 +60,8 @@ struct OwnPhotoSection: View {
     }
 }
 
-private struct CameraPicker: UIViewControllerRepresentable {
+/// The system camera. The photo is handed over in memory and not added to the photo library.
+struct CameraPicker: UIViewControllerRepresentable {
     let onPhoto: (Data?) -> Void
     @Environment(\.dismiss) private var dismiss
 

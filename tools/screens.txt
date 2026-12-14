@@ -27,3 +27,9 @@ weightDetail light dark fr end
 welcome light dark fr
 data fr
 reminders fr
+photoScan light dark fr
+photoDish light dark large fr end frend
+photoPlate light dark fr end
+photoParts light fr end
+photoItem light fr
+scannerSettings light fr

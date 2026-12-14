@@ -28,7 +28,16 @@ final class MainFlowTests: XCTestCase {
     }
 
     private func scroll(to element: XCUIElement) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+        // A row behind the bar or button at the bottom counts as hittable, but a tap there hits the bar.
+        let limit = app.frame.maxY - 150
+        var last = CGRect.null
+        for _ in 0..<8 {
+            let frame = element.exists ? element.frame : .null
+            // The last row of a list may stay below the limit: then it no longer moves.
+            if !frame.isNull, element.isHittable, frame.maxY < limit || frame == last { return }
+            last = frame
+            app.swipeUp(velocity: .slow)
+        }
     }
 
     private func assertExists(_ element: XCUIElement, _ message: String = "", line: UInt = #line) {
@@ -192,7 +201,7 @@ final class MainFlowTests: XCTestCase {
             XCTAssertTrue(app.buttons["tab-\(name)"].isSelected)
         }
         app.buttons["add"].tap()
-        for action in ["search", "scan", "quickCalories", "meal", "recipe"] {
+        for action in ["search", "photo", "scan", "quickCalories", "meal", "recipe"] {
             assertExists(app.buttons["add-\(action)"], action)
         }
         XCTAssertFalse(app.buttons["add-water"].exists, "Water is a habit")

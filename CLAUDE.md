@@ -5,6 +5,9 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 ## Commands
 - No Swift toolchain on this machine. Push to run `NuviaCore` tests on Linux (`core-tests.yml`).
 - iOS: `gh workflow run ios.yml -f mode=compile|test|ipa`. macOS minutes are limited (about 190 a month, shared with the Weight App), so batch changes.
+- Xcode 27.2 is required: Apple's model reads pictures only with the iOS 27 SDK. The minimum stays iOS 26, so that code is marked `@available(iOS 27, *)`. `-f ios=26.5` tests on the oldest supported iOS.
+- `ios.yml` first makes the scanner's model (`tools/build_siglip.py`, cached until the script, foods or photos change). The model and its vectors are never committed.
+- `-f mode=screenshots -f only="addMenu photoDish"` takes these screens without running the tests (all screens without `only`).
 - `test` uploads simulator screenshots; add screens in `tools/screens.txt` and `DebugLaunch.swift`.
 - One test only, without screenshots: add `-f only=NuviaUITests/MainFlowTests/testManualEntry`. Failed runs upload `test-results`.
 - Food data: edit `tools/food_data/`, then run `python3 tools/build_food_db.py`. New source records first need `extract_food_values.py`. Never edit the generated JSON.
@@ -15,6 +18,7 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 ## Layout
 - `NuviaCore/`: Foundation-only logic with tests. Anything that calculates belongs here.
 - `Nuvia/`: app target. The Xcode project is generated from `project.yml` and not committed.
+- `Nuvia/Services/Recognition/` names foods in a photo, `NuviaCore` (`MealScan`, `FoodMatcher`, `ScanDraft`) matches and calculates, `Nuvia/Features/FoodScanner/` shows the review.
 - Tabs are Diary, Progress, Recipes and Profile. `BottomBar` replaces the system bar, so the first screen of every tab calls `.reservesBottomBar()`.
 
 ## Invariants
@@ -30,6 +34,10 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 26+). Developed o
 - Unknown fibre is nil, never zero. Serving labels are stored in English and translated only for display.
 - Calorie targets never change without the user accepting them.
 - A chosen pace is never capped or replaced: `EnergyPlan.calories` is always the plain result. Safety is judged separately (`zone`, `concerns`, `alternative`) and shown beside it.
+- The food scanner runs on the iPhone only. Photos stay in memory and are never stored or sent. Models give names, piece counts and rough sizes; nutrition always comes from Nuvia's foods.
+- A scanned dish is one diary entry: the dish or its ingredients count, never both. Uncertain or unmatched foods block saving until the user decides.
+- A recognition method that fails says so and is never replaced by another one without a tap. SigLIP 2 is released before Apple's model starts.
+- The texts and names of the `@Generable` types and the prompts are tuned on the iPhone. Apple's model does not answer in the simulator, so changes there need a test on the phone.
 - Built-in food values are estimates and must be labelled as such.
 - The IPA is unsigned; SideStore signs it on the phone. No signing material in the repository.
 

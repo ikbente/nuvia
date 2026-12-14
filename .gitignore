@@ -6,6 +6,9 @@ DerivedData/
 xcuserdata/
 __pycache__/
 tools/cache/
+# Made by tools/build_siglip.py during the build
+Nuvia/Resources/SigLIP/
+NuviaTests/Reference/
 # Signing material must never be committed
 *.p12
 *.cer

@@ -3,12 +3,13 @@ import SwiftUI
 
 /// Everything the Add button opens.
 enum AddAction: String, CaseIterable {
-    case search, scan, quickCalories, meal, recipe
+    case search, photo, scan, quickCalories, meal, recipe
 
     @MainActor @ViewBuilder
     func view(day: DayKey) -> some View {
         switch self {
         case .search: AddFoodView(request: AddFoodRequest(day: day))
+        case .photo: FoodScannerView(request: AddFoodRequest(day: day))
         case .scan: AddFoodView(request: AddFoodRequest(day: day), startsScanning: true)
         case .quickCalories: QuickCaloriesView(request: AddFoodRequest(day: day))
         case .meal: MealEditorView(draft: MealDraft(), saved: nil)
@@ -40,6 +41,7 @@ struct AddMenu: View {
                     }
                 }
                 search
+                photo
                 // Not a lazy grid, so both tiles of a row stay equally tall when one title wraps.
                 Grid(horizontalSpacing: 12, verticalSpacing: 12) {
                     if typeSize.isAccessibilitySize {
@@ -86,6 +88,30 @@ struct AddMenu: View {
         }
         .buttonStyle(PressedScale())
         .accessibilityIdentifier("add-search")
+    }
+
+    private var photo: some View {
+        Button { choose(.photo) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "camera.viewfinder")
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(.tint)
+                    .frame(width: 40, height: 40)
+                    .background(Color.brand.opacity(0.12), in: .circle)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("AI Food Scanner")
+                        .font(.body.weight(.semibold))
+                    Text("Estimates a meal from a photo")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .surface(padding: 14)
+        }
+        .buttonStyle(PressedScale())
+        .accessibilityIdentifier("add-photo")
     }
 
     private var scan: some View { tile(.scan, "Scan Barcode", "barcode.viewfinder") }

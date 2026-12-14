@@ -1,33 +1,94 @@
 name: iOS
 
-# Manual only: macOS minutes are limited on a private repository.
+# Manual only, so that nothing expensive runs by accident.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: compile = build only, test = tests and screenshots, ipa = unsigned IPA for SideStore
+        description: compile = build only, test = tests and screenshots, screenshots = screenshots only, ipa = unsigned IPA for SideStore
         type: choice
-        options: [compile, test, ipa]
+        options: [compile, test, screenshots, ipa]
         default: compile
       only:
-        description: "test mode: run one test target or class, e.g. NuviaUITests/MainFlowTests (skips screenshots)"
+        description: "test mode: run only these test targets or classes, e.g. NuviaUITests/MainFlowTests (skips screenshots). screenshots mode: screen names, e.g. addMenu photoDish"
         type: string
         default: ""
+      ios:
+        description: "test and screenshots mode: 26.5 downloads the older simulator first, to check the oldest supported iOS"
+        type: choice
+        options: ["27.2", "26.5"]
+        default: "27.2"
 
 permissions:
   contents: read
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
   XCODEGEN_VERSION: 2.49.1
   XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
 
 jobs:
-  build:
-    runs-on: macos-26
-    timeout-minutes: 30
+  # The food scanner's model and the vectors of Nuvia's food names. Made again only when the script,
+  # the foods or the photos change.
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        id: cache
+        with:
+          path: |
+            Nuvia/Resources/SigLIP
+            NuviaTests/Reference
+          key: siglip-${{ hashFiles('tools/build_siglip.py', 'NuviaCore/Sources/NuviaCore/Resources/foods.json', 'tools/food_data/photos.tsv') }}
+
+      - uses: actions/setup-python@v7
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Prepare SigLIP 2
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+          pip install --quiet transformers==5.27.1 huggingface-hub==2.7.0 pillow==13.0.0 numpy==2.5.5
+          python tools/build_siglip.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: siglip
+          path: |
+            Nuvia/Resources/SigLIP
+            NuviaTests/Reference
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: model
+    runs-on: xcode-27
+    # A slow runner needs more than an hour for all tests and screenshots.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that recognition stays on the iPhone
+        run: |
+          if grep -rn PrivateCloudCompute Nuvia NuviaCore/Sources --include='*.swift'; then
+            echo "::error::Apple's server model must not be used."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: siglip
+
+      - name: Compile the Core ML model
+        run: |
+          cd Nuvia/Resources/SigLIP
+          xcrun coremlcompiler compile SigLIP2Image.mlpackage . --platform ios --deployment-target 26.0
+          rm -r SigLIP2Image.mlpackage
 
       - name: Generate Xcode project
         run: |
@@ -38,7 +99,7 @@ jobs:
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
 
       - name: Compile
-        if: inputs.mode == 'compile'
+        if: inputs.mode == 'compile' || inputs.mode == 'screenshots'
         run: |
           set -o pipefail
           xcodebuild build -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
@@ -47,12 +108,32 @@ jobs:
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | xcbeautify --quieter
 
       - name: Prepare simulator
-        if: inputs.mode == 'test'
+        if: inputs.mode == 'test' || inputs.mode == 'screenshots'
+        env:
+          IOS: ${{ inputs.ios }}
         run: |
-          xcrun simctl boot "iPhone 17" || true
-          xcrun simctl bootstatus "iPhone 17" -b >/dev/null
+          if [ "$IOS" = 26.5 ]; then
+            # Room for the download: only the runtime of the SDK is needed to build.
+            for id in $(xcrun simctl runtime list | grep -v 'iOS 27.2' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}'); do
+              xcrun simctl runtime delete "$id" || true
+            done
+            xcodebuild -downloadPlatform iOS -buildVersion 26.5 | tr '\r' '\n' | tail -1
+            # It is mounted some time after the download ends.
+            for _ in {1..40}; do
+              if xcrun simctl runtime list | grep 'iOS 26.5' | grep -q Ready; then break; fi
+              sleep 10
+            done
+            xcrun simctl runtime list
+            df -h /System/Volumes/Data
+          fi
+          # One simulator with a name of its own: the image has an iPhone 17 for several versions.
+          runtime="com.apple.CoreSimulator.SimRuntime.iOS-${IOS/./-}"
+          device=$(xcrun simctl create "Nuvia" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b >/dev/null
           # Skip the first-use keyboard introduction, which covers the keys.
-          xcrun simctl spawn "iPhone 17" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 
       - name: Test
         if: inputs.mode == 'test'
@@ -60,31 +141,38 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           set -o pipefail
+          only=()
+          for name in $ONLY; do only+=("-only-testing:$name"); done
+          # The plain log shows how far a run came that hit the time limit.
           xcodebuild test -project Nuvia.xcodeproj -scheme Nuvia -configuration Debug \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
+            -destination "platform=iOS Simulator,id=$DEVICE" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
-            ${ONLY:+-only-testing:"$ONLY"} \
-            -parallel-testing-enabled NO | xcbeautify
+            "${only[@]}" \
+            -parallel-testing-enabled NO 2>&1 | tee "$RUNNER_TEMP/tests.log" | xcbeautify
 
       - name: Check French texts
         if: inputs.mode != 'ipa'
         run: python3 tools/check_translations.py "$RUNNER_TEMP/DerivedData"
 
       - uses: actions/upload-artifact@v7
-        if: inputs.mode == 'test' && failure()
+        if: inputs.mode == 'test' && (failure() || cancelled())
         with:
           name: test-results
-          path: ${{ runner.temp }}/Tests.xcresult
+          path: |
+            ${{ runner.temp }}/Tests.xcresult
+            ${{ runner.temp }}/tests.log
           retention-days: 3
 
       # Only after passing tests: a failed run is repeated anyway, and test-results shows the failure.
       - name: Screenshots
-        if: inputs.mode == 'test' && inputs.only == ''
+        if: inputs.mode == 'screenshots' || (inputs.mode == 'test' && inputs.only == '')
+        env:
+          SCREENS: ${{ inputs.mode == 'screenshots' && inputs.only || '' }}
         run: tools/screenshots.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Nuvia.app" "$RUNNER_TEMP/screenshots"
 
       - uses: actions/upload-artifact@v7
-        if: inputs.mode == 'test' && !cancelled()
+        if: always() && (inputs.mode == 'test' || inputs.mode == 'screenshots')
         with:
           name: screenshots
           path: ${{ runner.temp }}/screenshots

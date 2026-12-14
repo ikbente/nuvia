@@ -2,12 +2,17 @@ import NuviaCore
 import SwiftData
 import SwiftUI
 
-/// Searches foods and adds them to a recipe. Stays open so several can be added in a row.
+/// Searches foods and adds them to a recipe. Stays open so several can be added in a row, unless
+/// `choose` asks for a single food.
 struct IngredientPicker: View {
     var title: LocalizedStringKey = "Add Ingredients"
     /// Meals start with a usual serving, recipes with 100 g.
     var startsWithServing = false
-    let add: (EntryDraft) -> Void
+    /// Filled into the search field at the start.
+    var search = ""
+    var add: (EntryDraft) -> Void = { _ in }
+    /// Takes one food without an amount and closes.
+    var choose: ((FoodItem) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(FoodCatalog.self) private var catalog
@@ -51,9 +56,10 @@ struct IngredientPicker: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    if choose == nil { Button("Done") { dismiss() } } else { Button("Cancel") { dismiss() } }
                 }
             }
+            .onAppear { query = search }
         }
         .sheet(item: $picked) { food in
             IngredientAmountSheet(food: food) {
@@ -81,7 +87,14 @@ struct IngredientPicker: View {
     }
 
     private func row(_ item: FoodItem) -> some View {
-        Button { picked = draft(item) } label: {
+        Button {
+            if let choose {
+                choose(item)
+                dismiss()
+            } else {
+                picked = draft(item)
+            }
+        } label: {
             HStack(spacing: 12) {
                 FoodThumbnail(key: item.source == .logged ? nil : item.id)
                 VStack(alignment: .leading, spacing: 2) {
