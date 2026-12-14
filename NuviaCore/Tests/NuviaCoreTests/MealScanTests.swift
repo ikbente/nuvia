@@ -316,6 +316,18 @@ private let lahmacun = suggestions(["lahmacun": 0.173, "pide-kiymali": 0.171, "p
         #expect(entries(draft).count == 1)
     }
 
+    /// "Mystery sauce" may offer soy sauce, but must not propose it or count its calories.
+    @Test func aLooseMatchIsOnlyOffered() {
+        var draft = draft(.separateFoods, [], seen("Mystery sauce", "Chicken"))
+        let sauce = draft.foods[0]
+        #expect(sauce.status == .noFood && !sauce.candidates.isEmpty)
+        #expect(draft.foods[1].status == .check, "A reviewed name is proposed")
+        draft.confirm(sauce.id)
+        #expect(draft.foods[0].status == .noFood, "There is nothing to confirm yet")
+        draft.choose(sauce.candidates[0], for: sauce.id)
+        #expect(draft.foods[0].status == .ready)
+    }
+
     @Test func itemsAreFoundByID() {
         var draft = draft(.oneDish, seen("Minced meat"), seen("Lemon"))
         let dish = draft.dish!.item.id

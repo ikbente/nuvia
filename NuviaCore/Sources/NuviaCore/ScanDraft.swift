@@ -146,7 +146,10 @@ public struct ScanDraft: Hashable, Sendable {
                     candidates: candidates)
             case .check(let ids):
                 let candidates = same + ids.compactMap(builtIn)
-                return Item(seenName: seen.name, item: candidates.first, isConfirmed: false, candidates: candidates)
+                let proposal = candidates.first.flatMap { first in
+                    !same.isEmpty || FoodMatcher.isProposal(first.id, for: seen.name) ? first : nil
+                }
+                return Item(seenName: seen.name, item: proposal, isConfirmed: false, candidates: candidates)
             case .none:
                 return Item(seenName: seen.name, item: same.first, isConfirmed: false, candidates: same)
             }

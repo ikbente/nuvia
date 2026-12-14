@@ -29,6 +29,22 @@ public enum FoodMatcher {
         return sorted.isEmpty ? .none : .check(Array(sorted.prefix(5)))
     }
 
+    /// Whether a candidate may be shown as the proposal. A food whose names all say more than was
+    /// recognized, like soy sauce for an unknown sauce, is only one of several to choose from.
+    static func isProposal(_ id: String, for name: String) -> Bool {
+        let written = SearchText.tokens(name).map(\.written).joined(separator: " ")
+        let key = key(name)
+        if (reviewedAsWritten[written] ?? reviewed[key])?.contains(where: { FoodLibrary.idPrefix + $0 == id }) == true { return true }
+        guard let food = FoodLibrary.food(id: id) else { return false }
+        let words = Set(key.split(separator: " "))
+        let english = food.item(in: .english)
+        return ([english.name, food.item(in: .french).name] + english.aliases).contains { name in
+            // "Zucchini, cooked": what follows the comma only describes the food.
+            let own = Set(Self.key(String(name.prefix { $0 != "," })).split(separator: " "))
+            return !own.isEmpty && own.isSubset(of: words)
+        }
+    }
+
     /// Values for the raw or dry food, which are far from those of the cooked one.
     static func isRaw(_ id: String) -> Bool {
         guard let food = FoodLibrary.food(id: id) else { return false }

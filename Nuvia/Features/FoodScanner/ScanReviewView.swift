@@ -231,7 +231,7 @@ private struct ScanRow: View {
         switch item.status {
         case .ready: EmptyView()
         case .check: label("Is this right?")
-        case .noFood: label("No matching food. Choose one.")
+        case .noFood: label(item.candidates.isEmpty ? "No matching food. Choose one." : "Which food is this?")
         case .noAmount: label("Enter the amount")
         }
     }
@@ -282,7 +282,7 @@ struct ScanItemSheet: View {
             } else {
                 Section {
                     Text(item.seenName.isEmpty ? String.app("Dish") : item.seenName).font(.title2.weight(.semibold))
-                    Text("Nuvia has no values for this name. Choose a food or enter your own values.")
+                    Text("Nuvia has no food with exactly this name. Choose one or enter your own values.")
                         .foregroundStyle(.secondary)
                 }
             }

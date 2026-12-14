@@ -7361,16 +7361,6 @@
         }
       }
     },
-    "Nuvia has no values for this name. Choose a food or enter your own values.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuvia n’a pas de valeurs pour ce nom. Choisissez un aliment ou saisissez vos valeurs."
-          }
-        }
-      }
-    },
     "Another food?": {
       "localizations": {
         "fr": {
@@ -7517,6 +7507,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modèle d’image de Google, ViT-B/16 à 224 pixels. Licence Apache 2.0. Converti en Core ML avec des poids de 8 bits."
+          }
+        }
+      }
+    },
+    "Nuvia has no food with exactly this name. Choose one or enter your own values.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuvia n’a pas d’aliment portant exactement ce nom. Choisissez-en un ou saisissez vos valeurs."
+          }
+        }
+      }
+    },
+    "Which food is this?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel aliment est-ce ?"
           }
         }
       }
