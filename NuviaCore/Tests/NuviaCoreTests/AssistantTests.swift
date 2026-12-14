@@ -277,6 +277,29 @@ private func item(_ id: String) -> FoodItem { FoodLibrary.food(id: "builtin:" + 
         }
     }
 
+    @Test func tmpPrint() {
+        let clock = ContinuousClock()
+        for (meal, room, wish) in [(Meal.breakfast, 400.0, nil), (.lunch, 700, nil), (.dinner, 600, nil), (.dinner, 600, .moreProtein), (.dinner, 450, .fewerCalories), (.dinner, 900, nil), (.dinner, 350, nil), (.snacks, 150, nil)] as [(Meal, Double, FoodWish?)] {
+            let suggester = suggester(afternoon)
+            var shown = Set<String>()
+            for _ in 0..<2 {
+                let start = clock.now
+                let ideas = suggester.ideas(for: meal, budget: suggester.budget(for: meal, requested: room), wish: wish, excluding: shown)
+                print("RESULT \(meal) \(room) \(wish?.rawValue ?? "") \(clock.now - start)")
+                for idea in ideas { print("RESULT    \(Int(idea.facts.calories)) kcal P\(Int(idea.facts.protein)) F\(Int(idea.facts.fat)): \(idea.foods.map { "\($0.portion.quantity) \($0.portion.unit.label) \($0.name)" }.joined(separator: " + "))") }
+                shown.formUnion(ideas.map(\.id))
+            }
+        }
+        for id in ["fries", "lahmacun", "hamburger", "rice-cooked", "kebab-pita", "cola", "karniyarik", "quiche-lorraine"] {
+            for wish in [FoodWish.fewerCalories, .moreProtein] {
+                print("RESULT \(id) \(wish): \(FoodAlternatives.find(for: "builtin:" + id, wish: wish, preferences: FoodPreferences(), language: .english).map(\.name))")
+            }
+            print("RESULT lighter \(String(describing: FoodAlternatives.lighter("builtin:" + id, language: .english).map { "\($0.ingredient) \(Int($0.before.calories)) -> \(Int($0.after.calories))" }))")
+        }
+        print("RESULT " + sheet("diner", QuestionReading(kind: .meal, meal: .dinner), snapshot(afternoon), language: .french).text.replacing("\n", with: "\nRESULT "))
+        print("RESULT " + sheet("plus léger", QuestionReading(kind: .alternative), snapshot(afternoon), found: [.init(asked: "lahmacun", items: [item("lahmacun")])], language: .french).text.replacing("\n", with: "\nRESULT "))
+    }
+
     @Test func proteinThatIsMissingIsPreferred() {
         let suggester = suggester(afternoon)
         let ideas = suggester.ideas(for: .dinner, budget: suggester.budget(for: .dinner, requested: 600), wish: .moreProtein)

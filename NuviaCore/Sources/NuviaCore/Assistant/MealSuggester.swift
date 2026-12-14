@@ -135,7 +135,8 @@ public struct MealSuggester: Sendable {
                 if keys.contains(where: eatenYesterday.contains) { score -= 0.15 }
                 if keys.contains(where: favorites.contains) { score += 0.25 }
                 score += Double(min(keys.map { uses[$0] ?? 0 }.max() ?? 0, 8)) * 0.02
-                if candidate.isOwn { score += 0.15 }
+                // What someone saved is what they really cook.
+                if candidate.isOwn { score += 0.6 }
                 // Other ideas tomorrow, the same ones when asked twice today.
                 score += variation(candidate.idea.id) * 0.2
                 return (candidate, score)

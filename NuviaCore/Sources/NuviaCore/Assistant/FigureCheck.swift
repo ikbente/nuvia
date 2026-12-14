@@ -57,7 +57,7 @@ public struct Figure: Hashable, Sendable {
 /// Finds energy and nutrient figures in an answer that do not come from Nuvia.
 public enum FigureCheck {
     /// Energy per gram of the nutrients and the amount food tables refer to: common knowledge.
-    private static let constants = [4.0, 9, 2, 7, 100]
+    private static let constants = [1.0, 4, 9, 2, 7, 100]
 
     /// `sources`: the facts the model was given, and the question. Returns the figures as written,
     /// each one once.
