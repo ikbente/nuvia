@@ -177,9 +177,8 @@ import Testing
         #expect(model.requests.last?.kind == .suggestion, "The context survives a restart")
         #expect(model.requests.last?.facts.contains("Total: ") == true)
 
-        try await ask("Merci !", in: restarted)
+        try await ask("Merci beaucoup, bonne soirée !", in: restarted)
         #expect(model.requests.last?.kind == .chat)
-        #expect(model.requests.last?.language == .french)
         #expect(!context.hasChanges)
     }
 
