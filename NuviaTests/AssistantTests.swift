@@ -144,6 +144,56 @@ import Testing
         guard case .day? = answer.cards.first else { Issue.record("No card"); return }
     }
 
+    /// Six messages and a restart: each message reads only what it needs, and replies build on the
+    /// answer before.
+    @Test func aConversationReadsOnlyWhatEachMessageNeeds() async throws {
+        let chat = AssistantChat(model: model, store: store)
+        try await ask("Hello", in: chat)
+        #expect(model.readings == 0, "Nuvia reads a greeting itself")
+        #expect(model.requests.last?.kind == .chat)
+        #expect(model.requests.last?.facts == "", "No diary for a greeting")
+
+        model.reading = QuestionReading(kind: .today)
+        model.text = "You have 1200 kcal left. Would you like a dinner idea?"
+        try await ask("How much have I consumed so far?", in: chat)
+        #expect(model.readings == 1)
+        #expect(model.requests.last?.facts.contains("Calories: ") == true)
+
+        model.text = "The first idea fits best."
+        try await ask("Yes", in: chat)
+        #expect(model.readings == 1, "Yes is read from the offer")
+        #expect(model.requests.last?.kind == .meal)
+        guard case .ideas(_, .dinner)? = chat.conversation.messages.last?.cards.first else { Issue.record("No dinner ideas"); return }
+
+        try await ask("Can you make it higher in protein?", in: chat)
+        #expect(model.readings == 1)
+        #expect(model.requests.last?.kind == .meal)
+        #expect(model.requests.last?.facts.contains("SUGGESTED JUST BEFORE") == true)
+
+        let restarted = AssistantChat(model: model, store: store)
+        restarted.openLatest()
+        try await ask("How many calories does that have?", in: restarted)
+        #expect(model.readings == 1)
+        #expect(model.requests.last?.kind == .suggestion, "The context survives a restart")
+        #expect(model.requests.last?.facts.contains("Total: ") == true)
+
+        try await ask("Merci !", in: restarted)
+        #expect(model.requests.last?.kind == .chat)
+        #expect(model.requests.last?.language == .french)
+        #expect(!context.hasChanges)
+    }
+
+    @Test func questionsAboutNuviaGetItsRealFacts() async throws {
+        let chat = AssistantChat(model: model, store: store)
+        try await ask("Can you see my diary and profile?", in: chat)
+        let facts = try #require(model.requests.last?.facts)
+        #expect(model.readings == 0)
+        let entries = try context.fetch(FetchDescriptor<DiaryEntry>())
+        #expect(facts.contains("Diary: \(entries.count) entries on 2 days"), "\(facts)")
+        #expect(facts.contains("Daily calorie target today: 2000 kcal"))
+        #expect(facts.contains("Profile: none stored."))
+    }
+
     @Test func inventedFiguresAreMarked() async throws {
         let chat = AssistantChat(model: model, store: store)
         model.text = "You ate 999 g of protein of your 120 g."
