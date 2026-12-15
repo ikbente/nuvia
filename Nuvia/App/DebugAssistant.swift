@@ -49,6 +49,9 @@ final class DebugAssistant: AssistantModel {
         let lines = request.facts.split(separator: "\n").map(String.init)
         if request.question.contains("invent") { return "You ate 999 g of protein today." }
         func line(_ start: String) -> String { lines.first { $0.hasPrefix(start) } ?? "" }
+        func bullets(_ starts: String...) -> String {
+            starts.map(line).filter { !$0.isEmpty }.map { "- " + $0 }.joined(separator: "\n")
+        }
         return switch request.kind {
         case .meal:
             french
@@ -56,8 +59,8 @@ final class DebugAssistant: AssistantModel {
                 : "The first idea fits best: it brings a lot of **protein**, which is what is missing most today. The other two are good choices if you want something simpler."
         case .habits:
             french
-                ? "\(line("Jours notés")). Vos repas notés sont réguliers.\n\n- \(line("Protéines"))\n- \(line("Fibres"))\n\nLes fibres sont peut-être basses parce que peu de légumes secs sont notés. Un bol de lentilles par semaine serait un bon début."
-                : "\(line("Logged")). Your logged meals are steady.\n\n- \(line("Protein"))\n- \(line("Fiber"))\n\nFiber may be low because few legumes are logged. One bowl of lentils a week would be a good start."
+                ? "\(line("Jours notés")). Vos repas notés sont réguliers.\n\n\(bullets("Protéines", "Fibres"))\n\nLes fibres sont peut-être basses parce que peu de légumes secs sont notés. Un bol de lentilles par semaine serait un bon début."
+                : "\(line("Logged")). Your logged meals are steady.\n\n\(bullets("Protein", "Fiber"))\n\nFiber may be low because few legumes are logged. One bowl of lentils a week would be a good start."
         case .alternative:
             french
                 ? "Le lahmacun est déjà assez léger. La première option apporte un peu moins de calories pour une portion du même genre."

@@ -80,8 +80,10 @@ struct AnswerText: View {
     }
 
     private var styled: AttributedString {
-        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map { line -> String in
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).compactMap { line -> String? in
             let content = line.drop { $0 == " " }
+            // A list mark without text is left out.
+            if ["-", "*", "•"].contains(content.trimmingCharacters(in: .whitespaces)) { return nil }
             // Headings and list marks are not drawn by a text view.
             if content.hasPrefix("- ") || content.hasPrefix("* ") { return "•  " + content.dropFirst(2) }
             return content.hasPrefix("#") ? String(content.drop { $0 == "#" || $0 == " " }) : String(content)
