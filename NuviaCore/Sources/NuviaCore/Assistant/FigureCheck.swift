@@ -12,23 +12,27 @@ public struct Figure: Hashable, Sendable {
     // A space, point or comma before exactly three digits separates thousands.
     private static let number = #"(?:\d{1,3}(?:[   .,]\d{3})+(?!\d)|\d+)(?:[.,]\d+)?"#
     private static let amount = try! NSRegularExpression(
-        pattern: "(?<![\\d.,])(\(number))(?:\\s*(?:-|–|—|à|a|to|et|and|ou|or)\\s*(\(number)))?[\\s\\u00A0\\u202F*]*(kcal|kilocalories?|calories?|cal|kg|kilos?|kilogram(?:me)?s?|lbs?|pounds?|livres?|g|gr|grams?|grammes?)(?![\\p{L}\\d])",
+        pattern: "(?<![\\d.,])(\(number))(?:\\s*(?:-|–|—|à|a|to|et|and|ou|or)\\s*(\(number)))?[\\s\\u00A0\\u202F*]*(kcal|kilocalories?|calories?|cal|g|gr|grams?|grammes?)(?![\\p{L}\\d])",
+        options: [.caseInsensitive])
+    private static let weight = try! NSRegularExpression(
+        pattern: "(?<![\\d.,])(\(number))(?:\\s*(?:-|–|—|à|a|to|et|and|ou|or)\\s*(\(number)))?[\\s\\u00A0\\u202F*]*(kg|kilos?|kilogram(?:me)?s?|lbs?|pounds?|livres?)(?![\\p{L}\\d])",
         options: [.caseInsensitive])
     private static let anyNumber = try! NSRegularExpression(pattern: "(?<![\\d.,])\(number)")
 
-    public static func scan(_ text: String) -> [Figure] {
-        let source = text as NSString
-        return amount.matches(in: text, range: NSRange(location: 0, length: source.length)).flatMap { match -> [Figure] in
+    /// Energy and nutrients; `bodyWeights` adds amounts in kilograms and pounds.
+    public static func scan(_ text: String, bodyWeights: Bool = false) -> [Figure] {
+        let source = text as NSString, all = NSRange(location: 0, length: source.length)
+        func figures(_ match: NSTextCheckingResult, isWeight: Bool) -> [Figure] {
             let word = source.substring(with: match.range(at: 3))
-            let lowered = word.lowercased()
-            let unit: Unit = lowered.hasPrefix("g") ? .grams
-                : lowered.hasPrefix("kilocal") || lowered.hasPrefix("kcal") || lowered.hasPrefix("cal") ? .kilocalories : .bodyWeight
+            let unit: Unit = isWeight ? .bodyWeight : word.lowercased().hasPrefix("g") ? .grams : .kilocalories
             return [1, 2].compactMap { group in
                 let range = match.range(at: group)
                 guard range.location != NSNotFound, let value = parse(source.substring(with: range)) else { return nil }
                 return Figure(value: value, unit: unit, text: "\(source.substring(with: range)) \(word)")
             }
         }
+        let weights = bodyWeights ? weight.matches(in: text, range: all).flatMap { figures($0, isWeight: true) } : []
+        return amount.matches(in: text, range: all).flatMap { figures($0, isWeight: false) } + weights
     }
 
     /// Every number in a text, with or without a unit.
@@ -66,7 +70,7 @@ public enum FigureCheck {
     public static func unsupported(in answer: String, sources: [String]) -> [String] {
         let known = sources.flatMap(Figure.numbers) + constants
         var seen = Set<String>()
-        return Figure.scan(answer)
+        return Figure.scan(answer, bodyWeights: true)
             .filter { figure in !known.contains { isSame(figure.value, $0) } }
             .map(\.text)
             .filter { seen.insert($0).inserted }
