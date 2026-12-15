@@ -12,6 +12,7 @@ import Testing
         var unavailable: ModelFailure?
         var reading = QuestionReading(kind: .today)
         var text = "Réponse."
+        var declines = false
         private(set) var requests: [AnswerRequest] = []
         private(set) var readings = 0
 
@@ -26,6 +27,7 @@ import Testing
         func answer(_ request: AnswerRequest, update: (String) -> Void) async throws(ModelFailure) {
             if let unavailable { throw unavailable }
             requests.append(request)
+            if declines { throw ModelFailure(title: "Blocked", detail: "", isDeclined: true) }
             update(text)
         }
     }
@@ -103,6 +105,43 @@ import Testing
         try await ask("Something else for dinner", in: chat)
         guard case .ideas(let others, _)? = chat.conversation.messages.last?.cards.first else { Issue.record("No ideas"); return }
         #expect(Set(others.map(\.id)).isDisjoint(with: ideas.map(\.id)))
+    }
+
+    @Test func weightQuestionsAreCalculatedByNuvia() async throws {
+        try context.setProfile(
+            BodyProfile(
+                birthDay: DayKey(rawValue: today.rawValue - 35 * 10_000), sex: .female, heightCm: 168, activity: .light,
+                objective: .lose, weeklyRate: 0.5),
+            kilograms: 80, today: today)
+        let chat = AssistantChat(model: model, store: store)
+        let question = "In 30 days, how much weight would I lose if I eat 1560 kcal every day?"
+        try await ask(question, in: chat)
+        #expect(model.readings == 0, "Nuvia reads this question itself")
+        let request = try #require(model.requests.first)
+        #expect(request.kind == .weight)
+        #expect(request.facts.contains("Estimated change in 30 days"), "\(request.facts)")
+        #expect(chat.conversation.messages.last?.origin == nil, "Written by the model")
+
+        model.declines = true
+        try await ask(question, in: chat)
+        let answer = try #require(chat.conversation.messages.last)
+        #expect(chat.failure == nil)
+        #expect(answer.author == .assistant)
+        #expect(answer.origin == .modelDeclined)
+        #expect(answer.text.contains("1560 kcal a day"))
+        guard case .forecast(let forecast)? = answer.cards.first else { Issue.record("No estimate"); return }
+        #expect(forecast.days == 30 && forecast.intake == 1_560)
+        #expect(forecast.low < forecast.likely && forecast.likely < forecast.high && forecast.likely < 0)
+        #expect(!context.hasChanges)
+    }
+
+    @Test func otherDeclinedQuestionsKeepTheirCards() async throws {
+        model.declines = true
+        let chat = AssistantChat(model: model, store: store)
+        try await ask("How much did I eat today?", in: chat)
+        let answer = try #require(chat.conversation.messages.last)
+        #expect(answer.origin == .modelDeclined)
+        guard case .day? = answer.cards.first else { Issue.record("No card"); return }
     }
 
     @Test func inventedFiguresAreMarked() async throws {

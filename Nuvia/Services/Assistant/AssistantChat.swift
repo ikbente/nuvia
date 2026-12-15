@@ -136,6 +136,9 @@ final class AssistantChat {
         let reading: QuestionReading
         if let starter {
             reading = starter.reading(hour: snapshot.hour)
+        } else if WeightForecast.isAsked(in: message.text) {
+            // Nuvia calculates this itself, so the model is not needed to read it.
+            reading = QuestionReading(kind: .weight)
         } else {
             reading = try await model.read(message.text, after: earlier.last, language: language)
         }
@@ -149,14 +152,30 @@ final class AssistantChat {
         let sheet: FactSheet
         do { sheet = try data.facts(for: question, snapshot: snapshot, preferences: .stored) } catch { throw Self.unreadable(error) }
 
+        /// Nuvia's own answer from the same facts, see `FactSheet.ownAnswer`.
+        func own(_ origin: ChatMessage.Origin) -> ChatMessage? {
+            guard let text = sheet.ownAnswer else { return nil }
+            let answer = ChatMessage(author: .assistant, text: text, language: language, cards: sheet.cards, origin: origin)
+            if !sheet.answersItself { facts[answer.id] = sheet.text }
+            return answer
+        }
+        if sheet.answersItself, let answer = own(.nuvia) { return answer }
+
         var text = ""
         let request = AnswerRequest(
             question: message.text, kind: question.reading.kind, facts: sheet.text, earlier: earlier, language: language)
-        try await model.answer(request) { new in
-            guard !Task.isCancelled else { return }
-            text = new
-            stage = .writing
-            partial = new
+        do throws(ModelFailure) {
+            try await model.answer(request) { new in
+                guard !Task.isCancelled else { return }
+                text = new
+                stage = .writing
+                partial = new
+            }
+        } catch {
+            // Apple's guardrails also turn down ordinary questions about calories and weight. The
+            // facts are Nuvia's own, so it shows them itself, labelled, instead of nothing.
+            if error.isDeclined, !Task.isCancelled, let answer = own(.modelDeclined) { return answer }
+            throw error
         }
         if Task.isCancelled { return nil }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)

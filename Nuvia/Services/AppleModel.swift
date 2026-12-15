@@ -6,6 +6,9 @@ import NuviaCore
 struct ModelFailure: Error, Equatable {
     let title: String
     let detail: String
+    /// Apple's guardrails or the model itself turned the request down. Nothing is wrong with the
+    /// model, so Nuvia may answer from its own calculation, saying so.
+    var isDeclined = false
 }
 
 /// Apple's on-device model, shared by the food scanner and the assistant. `SystemLanguageModel` is
@@ -42,9 +45,9 @@ enum AppleModel {
         if let error = error as? LanguageModelError {
             switch error {
             case .guardrailViolation(let context):
-                return ModelFailure(title: String.app("Blocked by Apple’s safety filter"), detail: context.debugDescription)
+                return ModelFailure(title: String.app("Blocked by Apple’s safety filter"), detail: context.debugDescription, isDeclined: true)
             case .refusal(let context):
-                return ModelFailure(title: String.app("Apple’s model refused to answer"), detail: context.debugDescription)
+                return ModelFailure(title: String.app("Apple’s model refused to answer"), detail: context.debugDescription, isDeclined: true)
             case .rateLimited(let context):
                 return ModelFailure(title: String.app("Too many requests. Wait a moment."), detail: context.debugDescription)
             case .timeout(let context):

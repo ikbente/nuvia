@@ -20,8 +20,12 @@ struct AssistantData {
                 predicate: #Predicate { $0.dayKey >= first && $0.dayKey <= last },
                 sortBy: [SortDescriptor(\.dayKey), SortDescriptor(\.date)]))
         let profile = try context.profile()?.body
-        var weights = FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.dayKey, order: .reverse)])
-        weights.fetchLimit = 1
+        var latest = FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.dayKey, order: .reverse)])
+        latest.fetchLimit = 1
+        // Enough for a maintenance measured over four weeks, see `AdaptiveEnergy`.
+        let firstWeighIn = today.adding(days: -35).rawValue
+        let weights = try context.fetch(
+            FetchDescriptor<WeightEntry>(predicate: #Predicate { $0.dayKey >= firstWeighIn }, sortBy: [SortDescriptor(\.dayKey)]))
         return DiarySnapshot(
             today: today, hour: Calendar.current.component(.hour, from: now),
             entries: entries.map {
@@ -30,7 +34,8 @@ struct AssistantData {
                     facts: $0.facts)
             },
             targets: try context.fetch(FetchDescriptor<GoalRecord>()).map { .init(from: DayKey(rawValue: $0.dayKey), goals: $0.goals) },
-            profile: profile, kilograms: try context.fetch(weights).first?.kilograms ?? profile?.startKilograms)
+            profile: profile, kilograms: try context.fetch(latest).first?.kilograms ?? profile?.startKilograms,
+            weights: weights.map(\.point))
     }
 
     func suggester(_ snapshot: DiarySnapshot, preferences: FoodPreferences) throws -> MealSuggester {
@@ -72,10 +77,11 @@ struct AssistantData {
 
     func facts(for question: AssistantQuestion, snapshot: DiarySnapshot, preferences: FoodPreferences) throws -> FactSheet {
         let language = language
-        return FactBuilder(
+        var builder = FactBuilder(
             question: question, suggester: try suggester(snapshot, preferences: preferences),
-            found: try find(question.reading.foods), portionText: { $0.text(in: language) }
-        ).sheet()
+            found: try find(question.reading.foods), portionText: { $0.text(in: language) })
+        builder.weightUnit = UserDefaults.standard.string(forKey: SettingsKey.weightUnit).flatMap(WeightUnit.init(rawValue:)) ?? .regional
+        return builder.sheet()
     }
 }
 

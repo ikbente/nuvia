@@ -35,6 +35,19 @@ struct MessageView: View {
             AnswerText(text: message.text)
                 .contextMenu { copyButton }
                 .accessibilityIdentifier("answer")
+            if let origin = message.origin {
+                Label {
+                    switch origin {
+                    case .nuvia: Text("Calculated by Nuvia, without Apple’s model.")
+                    case .modelDeclined: Text("Apple’s model declined this question, so Nuvia answered from its own calculation.")
+                    }
+                } icon: {
+                    Image(systemName: "function")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("nuviaAnswer")
+            }
             if message.isStopped {
                 Text("Stopped")
                     .font(.footnote)

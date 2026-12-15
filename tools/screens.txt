@@ -39,5 +39,6 @@ assistantMeal light dark large fr end
 assistantWeek light fr
 assistantLighter light fr
 assistantOff light fr
+assistantWeight light dark large fr
 assistantHistory light fr
 assistantSettings light fr

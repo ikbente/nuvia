@@ -6,7 +6,8 @@ import NuviaCore
 /// answer in the simulator. Not part of release builds: the app itself has no prepared answers.
 @MainActor
 final class DebugAssistant: AssistantModel {
-    /// "off": unavailable, "fail": every answer fails.
+    /// "off": unavailable, "fail": every answer fails, "decline": Apple's guardrails turn every
+    /// answer down.
     private let kind: String
 
     init(kind: String) { self.kind = kind }
@@ -34,6 +35,9 @@ final class DebugAssistant: AssistantModel {
     func answer(_ request: AnswerRequest, update: (String) -> Void) async throws(ModelFailure) {
         try? await Task.sleep(for: .milliseconds(600))
         if kind == "fail" { throw ModelFailure(title: "Test failure", detail: "Made for the tests.") }
+        if kind == "decline" {
+            throw ModelFailure(title: String.app("Blocked by Apple’s safety filter"), detail: "Made for the tests.", isDeclined: true)
+        }
         var text = ""
         for word in Self.text(for: request).split(separator: " ", omittingEmptySubsequences: false) {
             if Task.isCancelled { return }
@@ -78,10 +82,11 @@ final class DebugAssistant: AssistantModel {
 }
 
 extension DebugLaunch {
-    /// `-assistant off`, `fail` or `apple`. Runs with demo data otherwise get prepared answers.
+    /// `-assistant off`, `fail`, `decline` or `apple`. Runs with demo data otherwise get prepared answers.
     static var assistant: (any AssistantModel)? {
         guard usesDemoData || startsEmpty else { return nil }
-        let kind = UserDefaults.standard.string(forKey: "assistant") ?? (screen == "assistantOff" ? "off" : "fixed")
+        let kind = UserDefaults.standard.string(forKey: "assistant")
+            ?? (screen == "assistantOff" ? "off" : screen == "assistantWeight" ? "decline" : "fixed")
         return kind == "apple" ? nil : DebugAssistant(kind: kind)
     }
 
@@ -93,6 +98,10 @@ extension DebugLaunch {
         case "assistantMeal": french ? "Que puis-je manger ce soir ?" : "What could I eat for dinner?"
         case "assistantWeek": french ? "Que penser de ma semaine ?" : "What stands out in my last week?"
         case "assistantLighter": french ? "Un lahmacun plus léger ?" : "Is there a lighter lahmacun?"
+        case "assistantWeight":
+            french
+                ? "Combien de poids je perdrais en 30 jours avec 1560 kcal par jour ?"
+                : "In 30 days, how much weight would I lose if I eat 1560 kcal every day?"
         default: nil
         }
     }

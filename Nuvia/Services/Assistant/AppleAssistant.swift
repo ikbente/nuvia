@@ -192,6 +192,10 @@ extension LibraryLanguage {
             french
                 ? "Explique le sujet en général. N'utilise les données de la personne que si elles aident."
                 : "Explain the subject in general. Use the person's data only when it helps."
+        case .weight:
+            french
+                ? "Donne le changement estimé et sa fourchette tels qu'ils sont écrits, et dis que c'est une estimation approximative, pas une promesse. Reprends les remarques s'il y en a."
+                : "Give the estimated change and its range as written, and say that it is a rough estimate, not a promise. Repeat any note."
         case .medical, .other: nil
         }
     }
@@ -292,11 +296,11 @@ final class AppleAssistant: AssistantModel {
         case .guardrailViolation:
             ModelFailure(
                 title: String.app("Blocked by Apple’s safety filter"),
-                detail: String.app("Ask in other words, or ask something else."))
+                detail: String.app("Ask in other words, or ask something else."), isDeclined: true)
         case .refusal:
             ModelFailure(
                 title: String.app("Apple’s model refused to answer"),
-                detail: String.app("Ask in other words, or ask something else."))
+                detail: String.app("Ask in other words, or ask something else."), isDeclined: true)
         case .contextSizeExceeded:
             ModelFailure(
                 title: String.app("Too much for Apple’s model"),

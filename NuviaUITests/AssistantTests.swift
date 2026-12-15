@@ -101,6 +101,15 @@ final class AssistantTests: XCTestCase {
         assertExists(element(containing: "Test failure"))
     }
 
+    func testDeclinedWeightQuestionGetsNuviasEstimate() {
+        openAssistant("-assistant", "decline")
+        ask("In 30 days, how much weight would I lose if I eat 1560 kcal every day?")
+        assertExists(element("forecastCard"))
+        XCTAssertTrue(element("nuviaAnswer").exists, "Says that Apple's model declined")
+        XCTAssertTrue(element(containing: "rough estimate").exists)
+        XCTAssertFalse(element(containing: "Blocked by Apple").exists, "No error instead of the estimate")
+    }
+
     func testConversationsSurviveARestartAndCanBeDeleted() {
         openAssistant()
         app.buttons["starter-week"].tap()

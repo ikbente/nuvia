@@ -4,6 +4,14 @@ import Foundation
 public struct ChatMessage: Codable, Hashable, Identifiable, Sendable {
     public enum Author: String, Codable, Sendable { case user, assistant }
 
+    /// Who wrote an answer that does not come from Apple's model.
+    public enum Origin: String, Codable, Sendable {
+        /// Nuvia's own text, by design.
+        case nuvia
+        /// Apple's model declined, so Nuvia answered from its own calculation.
+        case modelDeclined
+    }
+
     public var id: UUID
     public var author: Author
     public var text: String
@@ -16,10 +24,12 @@ public struct ChatMessage: Codable, Hashable, Identifiable, Sendable {
     public var unsupported: [String]
     /// The user stopped the answer before it was complete.
     public var isStopped: Bool
+    /// Nil for answers of the model, for questions and in files written before 1.5.
+    public var origin: Origin?
 
     public init(
         id: UUID = UUID(), author: Author, text: String, date: Date = .now, language: LibraryLanguage,
-        cards: [AnswerCard] = [], unsupported: [String] = [], isStopped: Bool = false
+        cards: [AnswerCard] = [], unsupported: [String] = [], isStopped: Bool = false, origin: Origin? = nil
     ) {
         self.id = id
         self.author = author
@@ -29,6 +39,7 @@ public struct ChatMessage: Codable, Hashable, Identifiable, Sendable {
         self.cards = cards
         self.unsupported = unsupported
         self.isStopped = isStopped
+        self.origin = origin
     }
 }
 

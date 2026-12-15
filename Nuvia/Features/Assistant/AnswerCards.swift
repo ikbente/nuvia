@@ -28,7 +28,57 @@ struct AnswerCardView: View {
                 }
             }
             .surface(padding: 14)
+        case .forecast(let forecast): ForecastCard(forecast: forecast)
         }
+    }
+}
+
+/// Nuvia's weight estimate, with the assumptions it rests on.
+private struct ForecastCard: View {
+    let forecast: WeightForecast
+    @AppStorage(SettingsKey.weightUnit) private var unit = WeightUnit.regional
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Estimate for \(forecast.days) days").font(.headline)
+                Text("Calculated by Nuvia").font(.caption).foregroundStyle(.secondary)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(forecast.isSteady ? String.app("About the same") : "≈ \(unit.signedText(forecast.likely))")
+                    .font(.system(.title2, design: .rounded, weight: .semibold))
+                Text("Likely between \(unit.signedText(forecast.low)) and \(unit.signedText(forecast.high))")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .monospacedDigit()
+            .accessibilityElement(children: .combine)
+            VStack(spacing: 8) {
+                row("Daily intake", "\(forecast.intake.wholeNumber) kcal")
+                if forecast.basis == .measured {
+                    row("Maintenance, measured", "~\(forecast.maintenance.wholeNumber) kcal")
+                } else {
+                    row("Maintenance, estimated", "~\(forecast.maintenance.wholeNumber) kcal")
+                }
+                row("Current weight", unit.text(forecast.startKilograms))
+            }
+            .font(.subheadline)
+            Text("A rough estimate, not a promise. Real needs differ, and water moves the scale too.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .surface()
+        .accessibilityIdentifier("forecastCard")
+    }
+
+    private func row(_ title: LocalizedStringKey, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            Text(value).monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

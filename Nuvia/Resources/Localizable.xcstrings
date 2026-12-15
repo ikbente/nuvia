@@ -651,6 +651,16 @@
         }
       }
     },
+    "A rough estimate, not a promise. Real needs differ, and water moves the scale too.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une estimation approximative, pas une promesse. Les besoins réels varient, et l’eau fait aussi bouger la balance."
+          }
+        }
+      }
+    },
     "A slow pace is easier to keep up and protects muscle. A faster one means eating noticeably less every day.": {
       "localizations": {
         "fr": {
@@ -727,6 +737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "À propos de cet aliment"
+          }
+        }
+      }
+    },
+    "About the same": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À peu près stable"
           }
         }
       }
@@ -1161,6 +1181,16 @@
         }
       }
     },
+    "Apple’s model declined this question, so Nuvia answered from its own calculation.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle d’Apple a refusé cette question : Nuvia a répondu avec son propre calcul."
+          }
+        }
+      }
+    },
     "Apple’s model on this iPhone writes the answers, from a short summary of your diary that Nuvia prepares. Questions, answers and your data are never uploaded. Conversations are stored only here, and you can delete them at any time.": {
       "localizations": {
         "fr": {
@@ -1591,6 +1621,26 @@
         }
       }
     },
+    "Calculated by Nuvia": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculé par Nuvia"
+          }
+        }
+      }
+    },
+    "Calculated by Nuvia, without Apple’s model.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculé par Nuvia, sans le modèle d’Apple."
+          }
+        }
+      }
+    },
     "Calculated target": {
       "localizations": {
         "fr": {
@@ -2017,6 +2067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objectifs quotidiens"
+          }
+        }
+      }
+    },
+    "Daily intake": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apport quotidien"
           }
         }
       }
@@ -2677,6 +2737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estimation d’après une recette courante"
+          }
+        }
+      }
+    },
+    "Estimate for %lld days": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimation sur %lld jours"
           }
         }
       }
@@ -3571,6 +3641,16 @@
         }
       }
     },
+    "Likely between %@ and %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablement entre %@ et %@"
+          }
+        }
+      }
+    },
     "Load product pictures": {
       "localizations": {
         "fr": {
@@ -3697,6 +3777,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maintien (dépense totale)"
+          }
+        }
+      }
+    },
+    "Maintenance, estimated": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintien, estimé"
+          }
+        }
+      }
+    },
+    "Maintenance, measured": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintien, mesuré"
           }
         }
       }

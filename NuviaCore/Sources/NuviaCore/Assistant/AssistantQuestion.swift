@@ -19,6 +19,8 @@ public enum QuestionKind: String, Codable, CaseIterable, Sendable {
     /// Illness, medicine, eating disorders.
     case medical
     case other
+    /// How weight could change at an intake. Recognised by Nuvia, see `WeightForecast.isAsked`.
+    case weight
 }
 
 public enum FoodWish: String, Codable, CaseIterable, Sendable {
@@ -76,7 +78,18 @@ public enum TimeFrame: Hashable, Sendable {
             return .day(today.adding(days: back == 0 && !has("ce", "this") ? -7 : -back))
         }
 
-        // "7 derniers jours", "last 10 days", "deux semaines"
+        if let days = days(in: words) { return .period(days: min(days, longest)) }
+        if week { return .period(days: 7) }
+        if has("mois", "month", "monthly") { return .period(days: 30) }
+        if has("trimestre", "quarter") { return .period(days: 90) }
+        if has("aujourdhui", "today", "tonight") || follows("ce", "soir") || follows("ce", "matin") || follows("this", "morning") {
+            return .day(today)
+        }
+        return nil
+    }
+
+    /// "7 derniers jours", "last 10 days", "deux semaines": a number of days, without a limit.
+    static func days(in words: [String]) -> Int? {
         for (index, word) in words.enumerated() {
             let unit: Int
             switch word {
@@ -87,14 +100,8 @@ public enum TimeFrame: Hashable, Sendable {
             }
             let before = words[..<index].suffix(2).filter { !["derniers", "dernieres", "last", "past", "full"].contains($0) }
             if let count = before.last.flatMap({ Int($0) ?? counts[$0] }), count * unit > 1 {
-                return .period(days: min(count * unit, longest))
+                return count * unit
             }
-        }
-        if week { return .period(days: 7) }
-        if has("mois", "month", "monthly") { return .period(days: 30) }
-        if has("trimestre", "quarter") { return .period(days: 90) }
-        if has("aujourdhui", "today", "tonight") || follows("ce", "soir") || follows("ce", "matin") || follows("this", "morning") {
-            return .day(today)
         }
         return nil
     }

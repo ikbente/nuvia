@@ -44,10 +44,12 @@ public struct DiarySnapshot: Sendable {
     public var targets: [Target]
     public var profile: BodyProfile?
     public var kilograms: Double?
+    /// Weigh-ins of the last weeks, oldest first, for a maintenance measured from the records.
+    public var weights: [WeightPoint]
 
     public init(
         today: DayKey, hour: Int, entries: [Entry] = [], targets: [Target] = [], profile: BodyProfile? = nil,
-        kilograms: Double? = nil
+        kilograms: Double? = nil, weights: [WeightPoint] = []
     ) {
         self.today = today
         self.hour = hour
@@ -55,6 +57,7 @@ public struct DiarySnapshot: Sendable {
         self.targets = targets
         self.profile = profile
         self.kilograms = kilograms
+        self.weights = weights
     }
 
     /// Nil before the first target was set.

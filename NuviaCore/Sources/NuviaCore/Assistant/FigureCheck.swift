@@ -1,8 +1,8 @@
 import Foundation
 
-/// An amount of energy or of a nutrient in a text.
+/// An amount of energy, of a nutrient or of body weight in a text.
 public struct Figure: Hashable, Sendable {
-    public enum Unit: Sendable { case kilocalories, grams }
+    public enum Unit: Sendable { case kilocalories, grams, bodyWeight }
 
     public let value: Double
     public let unit: Unit
@@ -12,7 +12,7 @@ public struct Figure: Hashable, Sendable {
     // A space, point or comma before exactly three digits separates thousands.
     private static let number = #"(?:\d{1,3}(?:[   .,]\d{3})+(?!\d)|\d+)(?:[.,]\d+)?"#
     private static let amount = try! NSRegularExpression(
-        pattern: "(?<![\\d.,])(\(number))(?:\\s*(?:-|–|—|à|a|to|et|and|ou|or)\\s*(\(number)))?[\\s\\u00A0\\u202F*]*(kcal|kilocalories?|calories?|cal|g|gr|grams?|grammes?)(?![\\p{L}\\d])",
+        pattern: "(?<![\\d.,])(\(number))(?:\\s*(?:-|–|—|à|a|to|et|and|ou|or)\\s*(\(number)))?[\\s\\u00A0\\u202F*]*(kcal|kilocalories?|calories?|cal|kg|kilos?|kilogram(?:me)?s?|lbs?|pounds?|livres?|g|gr|grams?|grammes?)(?![\\p{L}\\d])",
         options: [.caseInsensitive])
     private static let anyNumber = try! NSRegularExpression(pattern: "(?<![\\d.,])\(number)")
 
@@ -20,7 +20,9 @@ public struct Figure: Hashable, Sendable {
         let source = text as NSString
         return amount.matches(in: text, range: NSRange(location: 0, length: source.length)).flatMap { match -> [Figure] in
             let word = source.substring(with: match.range(at: 3))
-            let unit: Unit = word.lowercased().hasPrefix("g") ? .grams : .kilocalories
+            let lowered = word.lowercased()
+            let unit: Unit = lowered.hasPrefix("g") ? .grams
+                : lowered.hasPrefix("kilocal") || lowered.hasPrefix("kcal") || lowered.hasPrefix("cal") ? .kilocalories : .bodyWeight
             return [1, 2].compactMap { group in
                 let range = match.range(at: group)
                 guard range.location != NSNotFound, let value = parse(source.substring(with: range)) else { return nil }
