@@ -41,6 +41,7 @@ Private native iPhone calorie tracker (SwiftUI, SwiftData, iOS 27+). Developed o
 - The texts and names of the `@Generable` types and the prompts, of the scanner and the assistant, are tuned on the iPhone. Apple's model does not answer in the simulator, so changes there need a test on the phone.
 - The assistant only reads. Suggested foods open the usual add screens, where the user confirms.
 - Nuvia calculates and looks up, the model only writes: every figure in an answer has to be in the fact sheet, others are marked on screen. No tools, no other model, never `PrivateCloudCompute`.
+- `TurnReader` reads small talk, replies to an offer ("yes"), follow-ups and questions about Nuvia or the profile before Apple's model is asked. Each answer stores its `AnswerContext`. Each kind of question gets only its own data (a greeting gets none), and `AnswerTidy` only removes cheering, model identity and repeated sentences.
 - Weight-change questions are recognised and calculated by `WeightForecast` (a range, never the plain 7,700 kcal rule alone). When Apple's guardrails or the model decline an answer, Nuvia shows its own text from the same facts, labelled as such. Apple's guardrails are never loosened (`permissiveContentTransformations` stays unused).
 - Conversations are JSON files in `Application Support/Nuvia/Assistant`, not in the database or the backup. Old answers are never used as current data.
 - `SafetyTopic` answers are fixed, reviewed texts and come before the model.
