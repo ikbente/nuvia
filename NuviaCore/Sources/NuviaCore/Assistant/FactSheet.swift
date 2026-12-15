@@ -515,7 +515,8 @@ public struct FactBuilder: Sendable {
         if preferences.avoidsAlcohol { habits.append(t("no alcohol", "pas d’alcool")) }
         habits += preferences.avoidedFoods.prefix(10).map { t("no \($0)", "pas de \($0)") }
         if needsPreferences, !habits.isEmpty { lines.append(t("Eats", "Alimentation") + ": " + habits.joined(separator: ", ")) }
-        if [.today, .day, .habits, .meal, .alternative, .weight, .profile].contains(kind), let caution { lines.append(caution) }
+        // Whenever advice could follow, the model learns who must not be told to eat less.
+        if ![.chat, .clarify, .app].contains(kind), let caution { lines.append(caution) }
         return lines
     }
 
