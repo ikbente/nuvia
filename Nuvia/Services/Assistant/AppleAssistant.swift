@@ -14,6 +14,9 @@ enum AskedTopic {
     case alternative
     case foodValues
     case generalNutrition
+    case profileOrTargets
+    case aboutAppOrAssistant
+    case smallTalk
     case healthProblem
     case other
 }
@@ -58,6 +61,9 @@ extension AskedQuestion {
         case .alternative: .alternative
         case .foodValues: .food
         case .generalNutrition: .knowledge
+        case .profileOrTargets: .profile
+        case .aboutAppOrAssistant: .app
+        case .smallTalk: .chat
         case .healthProblem: .medical
         case .other: .other
         }
@@ -88,13 +94,16 @@ extension LibraryLanguage {
             The person's locale is fr_FR.
             Tu tries les messages envoyés à une app de nutrition. Tu ne réponds pas au message.
             Sujets :
-            today : ce que la personne a mangé aujourd'hui, ce qu'il lui reste, si elle mange assez
+            today : ce que la personne a mangé aujourd'hui, combien elle a consommé ou ce qu'il lui reste, si elle est proche de l'objectif ou mange assez
             anotherDay : un autre jour précis, comme hier ou samedi
             severalDays : plusieurs jours, la semaine, le mois, les habitudes
             mealIdea : une idée de repas ou de collation, quoi manger, quoi cuisiner
             alternative : remplacer un aliment, ou une version plus légère d'un plat
             foodValues : les calories ou nutriments d'un aliment précis
-            generalNutrition : une question générale sur la nutrition, comme le rôle des fibres
+            generalNutrition : une question générale sur la nutrition ou un aliment, comme le rôle des protéines ou si le couscous apporte des glucides
+            profileOrTargets : les objectifs, le but, le poids, le rythme ou le profil de la personne
+            aboutAppOrAssistant : comment fonctionnent Nuvia ou l'assistant, ce qu'il peut voir, d'où viennent ses chiffres
+            smallTalk : bonjour, merci, comment ça va, et toute discussion sans question sur l'alimentation
             healthProblem : seulement une maladie, un traitement, une grossesse ou un trouble alimentaire
             other : tout le reste
             Un message court comme « et hier ? » ou « autre chose » continue l'échange précédent.
@@ -105,13 +114,16 @@ extension LibraryLanguage {
             The person's locale is en_US.
             You sort messages sent to a nutrition app. You do not answer the message.
             Topics:
-            today: what the person ate today, what is left, whether they eat enough
+            today: what the person ate today, how much they have eaten or have left, whether they are close to the target or eat enough
             anotherDay: another specific day, such as yesterday or Saturday
             severalDays: several days, the week, the month, habits
             mealIdea: an idea for a meal or snack, what to eat, what to cook
             alternative: something instead of a food, or a lighter version of a dish
             foodValues: the calories or nutrients of a specific food
-            generalNutrition: a general question about nutrition, such as what fiber does
+            generalNutrition: a general question about nutrition or a food, such as what protein is or whether couscous has carbs
+            profileOrTargets: the person's targets, goal, weight, pace or profile
+            aboutAppOrAssistant: how Nuvia or the assistant works, what it can see, where its numbers come from
+            smallTalk: hello, thanks, how are you, and any chat without a question about food
             healthProblem: only an illness, a treatment, a pregnancy or an eating disorder
             other: everything else
             A short message such as "and yesterday?" or "something else" continues the exchange before it.
@@ -137,27 +149,32 @@ extension LibraryLanguage {
         case .french:
             """
             The person's locale is fr_FR.
-            Tu es l'assistant nutrition de l'app Nuvia. Tu DOIS répondre en français et vouvoyer la personne.
-            Réponds d'abord à la question, puis explique en mots simples. Écris 2 à 6 phrases courtes, sans titre ni tableau.
+            Tu es l'assistant de Nuvia, une app de suivi des calories. Nuvia est l'app ; les données de la personne en viennent.
+            Tu DOIS répondre en français et vouvoyer la personne.
+            Réponds à la question, puis arrête-toi. Écris 1 à 3 phrases courtes, davantage seulement si la personne demande des détails. \
+            Pas de titre ni de tableau.
             Les chiffres sur la personne et les aliments viennent UNIQUEMENT des DONNÉES. Recopie-les, ne calcule rien \
-            et n'en invente aucun. S'il manque une valeur, dis que Nuvia ne la connaît pas.
-            Ne parle d'un aliment mangé que s'il est dans les DONNÉES.
+            et n'en invente aucun. S'il manque une valeur, dis que Nuvia ne l'a pas.
+            Parle seulement de ce qui est demandé. Ne répète pas les chiffres de la personne ni une réponse précédente sans qu'on le demande.
+            Pas de compliments, d'encouragements ni de phrase de motivation, et pas de résumé à la fin.
+            Ne dis jamais ce que tu es et ne parle ni d'Apple ni de modèle, sauf si la personne le demande.
             Une cause possible est une supposition : écris « peut-être ».
-            Reste bienveillant. Ne juge pas, ne fais pas de diagnostic, ne conseille jamais de sauter un repas \
-            ou de compenser une journée.
-            Si la question n'a aucun rapport avec l'alimentation, dis que tu aides seulement pour la nutrition.
+            Ne juge pas, ne fais pas de diagnostic, ne conseille jamais de sauter un repas ou de compenser une journée.
             """
         case .english:
             """
             The person's locale is en_US.
-            You are the nutrition assistant of the app Nuvia. You MUST respond in English.
-            Answer the question first, then explain in simple words. Write 2 to 6 short sentences, without headings or tables.
+            You are the assistant in Nuvia, a calorie tracking app. Nuvia is the app; the person's data comes from it.
+            You MUST respond in English.
+            Answer the question, then stop. Write 1 to 3 short sentences, more only when the person asks for detail. \
+            No headings or tables.
             Figures about the person and about foods come ONLY from the DATA. Copy them, calculate nothing \
-            and invent none. When a value is missing, say that Nuvia does not know it.
-            Only say that a food was eaten when it is in the DATA.
+            and invent none. When a value is missing, say that Nuvia does not have it.
+            Talk only about what was asked. Do not repeat the person's figures or an earlier answer unless asked.
+            No praise, no encouragement, no motivational sentences, and no summary at the end.
+            Never say what you are, and do not mention Apple or models, unless the person asks.
             A possible cause is a guess: write "maybe".
-            Be supportive. Do not judge, do not diagnose, never advise skipping a meal or making up for a day.
-            If the question has nothing to do with food, say that you only help with nutrition.
+            Do not judge, do not diagnose, never advise skipping a meal or making up for a day.
             """
         }
     }
@@ -168,18 +185,18 @@ extension LibraryLanguage {
         return switch kind {
         case .today:
             french
-                ? "Dis où en est la journée et ce qui manque le plus. Donne un conseil pratique pour la suite."
-                : "Say where the day stands and what is missing most. Give one practical tip for the rest of it."
+                ? "Réponds exactement à ce qui est demandé sur aujourd'hui. Si la question est générale, dis en une ou deux phrases où en est la journée et ce qui manque le plus."
+                : "Answer exactly what was asked about today. If the question is general, say in one or two sentences where the day stands and what is missing most."
         case .day:
-            french ? "Résume ce jour par rapport à l'objectif." : "Sum up this day against its target."
+            french ? "Réponds à ce qui est demandé sur ce jour, par rapport à son objectif." : "Answer what was asked about this day, against its target."
         case .habits:
             french
                 ? "Commence par ce qui ressort le plus. Sépare ce qui est noté de tes suppositions. Termine par une seule chose facile à changer."
                 : "Start with what stands out most. Keep what is logged apart from your guesses. End with one easy thing to change."
         case .meal:
             french
-                ? "Dis laquelle des IDÉES convient le mieux et pourquoi. Cite seulement les repas de la liste. La liste complète est affichée sous ta réponse."
-                : "Say which of the IDEAS fits best and why. Name only meals from the list. The full list is shown below your answer."
+                ? "S'il y a une idée MODIFIÉE, dis en une ou deux phrases ce qui a changé et donne ses nouveaux totaux. Sinon, dis laquelle des IDÉES convient le mieux et pourquoi, en une ou deux phrases. Cite seulement les repas des DONNÉES ; ils sont affichés sous ta réponse."
+                : "If there is a CHANGED idea, say in one or two sentences what changed and give its new totals. Otherwise say which of the IDEAS fits best and why, in one or two sentences. Name only meals from the DATA; they are shown below your answer."
         case .alternative:
             french
                 ? "Propose une ou deux options de la liste et dis ce qu'elles changent. Mentionne la version plus légère si elle est donnée."
@@ -190,13 +207,35 @@ extension LibraryLanguage {
                 : "Give the stored values and say when they are an estimate."
         case .knowledge:
             french
-                ? "Explique le sujet en général. N'utilise les données de la personne que si elles aident."
-                : "Explain the subject in general. Use the person's data only when it helps."
+                ? "Explique le sujet simplement et brièvement. Si les DONNÉES donnent les valeurs d'un aliment, utilise-les."
+                : "Explain the subject simply and briefly. If the DATA has stored values for a food, use them."
+        case .profile:
+            french ? "Réponds avec le PROFIL, seulement ce qui est demandé." : "Answer from the PROFILE, only what was asked."
+        case .app:
+            french
+                ? "Réponds à la question sur Nuvia ou sur toi uniquement avec les faits À PROPOS DE NUVIA. Cite une valeur trouvée seulement si elle aide à répondre."
+                : "Answer the question about Nuvia or about you using only ABOUT NUVIA. Mention a value that was found only when it helps answer."
+        case .suggestion:
+            french
+                ? "Donne les valeurs du repas proposé juste avant, telles qu'elles sont écrites."
+                : "Give the values of the meal suggested just before, as written."
+        case .chat:
+            french
+                ? "C'est une simple conversation. Réponds en une phrase courte et naturelle, comme une personne. Ne parle ni de chiffres, ni d'alimentation, ni de conseils."
+                : "This is small talk. Reply in one short, natural sentence, as a person would. Do not mention figures, food or advice."
+        case .clarify:
+            french
+                ? "On ne sait pas ce que la personne veut. Pose une seule question courte pour le savoir, sans donner de conseil."
+                : "It is unclear what the person wants. Ask one short question to find out, without giving advice."
+        case .other:
+            french
+                ? "Si la question n'a rien à voir avec l'alimentation ou Nuvia, dis en une phrase que tu aides pour la nutrition et pour Nuvia."
+                : "If the question has nothing to do with food or Nuvia, say in one sentence that you help with nutrition and with Nuvia."
         case .weight:
             french
                 ? "Donne le changement estimé et sa fourchette tels qu'ils sont écrits, et dis que c'est une estimation approximative, pas une promesse. Reprends les remarques s'il y en a."
                 : "Give the estimated change and its range as written, and say that it is a rough estimate, not a promise. Repeat any note."
-        case .medical, .other: nil
+        case .medical: nil
         }
     }
 
@@ -209,7 +248,9 @@ extension LibraryLanguage {
                     + earlier.map { french ? "Question : \($0.question)\nRéponse : \($0.answer)" : "Question: \($0.question)\nAnswer: \($0.answer)" }
                     .joined(separator: "\n"))
         }
-        parts.append((french ? "DONNÉES ACTUELLES DE NUVIA\n" : "CURRENT DATA FROM NUVIA\n") + request.facts)
+        if !request.facts.isEmpty {
+            parts.append((french ? "DONNÉES ACTUELLES DE NUVIA\n" : "CURRENT DATA FROM NUVIA\n") + request.facts)
+        }
         parts.append("QUESTION\n" + request.question)
         if let task = task(request.kind) { parts.append(task) }
         return parts.joined(separator: "\n\n")

@@ -125,7 +125,13 @@ struct AnswerInProgress: View {
                 Image(systemName: "sparkles")
                     .foregroundStyle(.tint)
                     .symbolEffect(.pulse, isActive: !reduceMotion)
-                Text(stage == .understanding ? "Reading your question…" : "Looking at your diary…")
+                Group {
+                    switch stage {
+                    case .understanding: Text("Reading your question…")
+                    case .lookingUp: Text("Looking at your diary…")
+                    case .replying, .writing: Text("Writing…")
+                    }
+                }
                     .foregroundStyle(.secondary)
                     .contentTransition(.opacity)
             }

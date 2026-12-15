@@ -6861,6 +6861,16 @@
         }
       }
     },
+    "Writing…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rédaction…"
+          }
+        }
+      }
+    },
     "Year": {
       "localizations": {
         "fr": {

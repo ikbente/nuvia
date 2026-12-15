@@ -101,6 +101,30 @@ final class AssistantTests: XCTestCase {
         assertExists(element(containing: "Test failure"))
     }
 
+    /// One conversation of six messages, each building on the one before.
+    func testConversationFollowsOnFromEachMessage() {
+        openAssistant()
+        ask("Hello")
+        assertExists(element(containing: "How can I help"))
+        XCTAssertFalse(app.buttons["dataUsed"].exists, "A greeting reads no data")
+
+        ask("How is my day going?")
+        assertExists(element(containing: "Would you like a meal idea"))
+
+        ask("Yes")
+        assertExists(app.buttons["addIdea"].firstMatch, "Yes accepts the offer")
+
+        ask("Can you make it higher in protein?")
+        assertExists(element(containing: "protein portion bigger"))
+
+        ask("How many calories does that have?")
+        assertExists(element(containing: "Total"))
+
+        ask("Thanks")
+        assertExists(element(containing: "How can I help"), "Thanks gets a short reply")
+        XCTAssertFalse(element(containing: "Test failure").exists)
+    }
+
     func testDeclinedWeightQuestionGetsNuviasEstimate() {
         openAssistant("-assistant", "decline")
         ask("In 30 days, how much weight would I lose if I eat 1560 kcal every day?")

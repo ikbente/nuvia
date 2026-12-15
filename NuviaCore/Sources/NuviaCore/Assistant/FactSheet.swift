@@ -93,9 +93,15 @@ public struct FactBuilder: Sendable {
                 ]
             }
         case .meal:
-            let (lines, card) = ideas()
-            sheet.lines = balance() + lines
-            sheet.cards = card.map { [$0] } ?? []
+            if let edit = question.reading.edit, let previous = question.previousIdeas.first {
+                let (lines, cards) = edited(previous, edit)
+                sheet.lines = lines
+                sheet.cards = cards
+            } else {
+                let (lines, card) = ideas()
+                sheet.lines = balance() + lines
+                sheet.cards = card.map { [$0] } ?? []
+            }
         case .alternative:
             let (lines, cards) = alternatives()
             sheet.lines = lines
@@ -104,11 +110,20 @@ public struct FactBuilder: Sendable {
             sheet.lines = foods() + balance()
             let items = found.compactMap(\.items.first).map { PlannedFood($0) }
             sheet.cards = items.isEmpty ? [] : [.foods(items)]
-        case .knowledge, .medical, .other:
-            // A food that is mentioned in passing still has its stored values.
-            sheet.lines = balance() + (found.contains { !$0.items.isEmpty } ? foods() : [])
+        case .knowledge:
+            // General questions need no diary; a food that is named still has its stored values.
+            sheet.lines = found.contains { !$0.items.isEmpty } ? foods() : []
+        case .medical, .other, .chat, .clarify:
+            break
+        case .profile:
+            sheet.lines = profile()
+        case .app:
+            sheet.lines = app()
+        case .suggestion:
+            sheet.lines = suggested()
         case .weight:
-            switch WeightForecast.make(for: question.text, snapshot: snapshot) {
+            let text = question.reading.continues.map { question.text + " " + $0 } ?? question.text
+            switch WeightForecast.make(for: text, snapshot: snapshot) {
             case .estimate(let forecast):
                 sheet.lines = forecastLines(forecast)
                 sheet.cards = [.forecast(forecast)]
@@ -121,7 +136,7 @@ public struct FactBuilder: Sendable {
         if sheet.ownAnswer == nil, !sheet.cards.isEmpty {
             sheet.ownAnswer = t("Here is what Nuvia found in your data.", "Voici ce que Nuvia a trouvé dans vos données.")
         }
-        sheet.lines += person()
+        sheet.lines += person(question.reading.kind)
         if language == .french {
             // French has a space before a colon, and the model copies what it reads.
             sheet.lines = sheet.lines.map { $0.replacingOccurrences(of: #"(\S): "#, with: "$1 : ", options: .regularExpression) }
@@ -342,12 +357,53 @@ public struct FactBuilder: Sendable {
         guard !ideas.isEmpty else {
             return (lines + [t("Nuvia found no further meal that fits.", "Nuvia n’a pas trouvé d’autre repas qui convient.")], nil)
         }
-        lines += ideas.enumerated().map { index, idea in
-            let foods = idea.foods.map { "\($0.name) (\(portionText($0.portion)))" }.joined(separator: " + ")
-            return "\(index + 1). \(idea.title.map { "\($0): " } ?? "")\(foods): \(values(idea.facts))"
-        }
+        lines += ideas.enumerated().map { "\($0 + 1). " + ideaLine($1) }
         lines.append(t("The app shows these ideas as cards below the answer.", "L’app affiche ces idées sous la réponse."))
         return (lines, .ideas(ideas, meal))
+    }
+
+    /// "Chicken and rice: Roast chicken (1 × portion, 320 kcal) + …: 592 kcal, protein 50 g, …"
+    private func ideaLine(_ idea: MealIdea) -> String {
+        let foods = idea.foods.map { "\($0.name) (\(portionText($0.portion)), \(n($0.facts.calories)) kcal)" }.joined(separator: " + ")
+        return "\(idea.title.map { "\($0): " } ?? "")\(foods). \(t("Total", "Total")): \(values(idea.facts))"
+    }
+
+    /// What was suggested just before, for "how many calories does that have?"
+    private func suggested() -> [String] {
+        guard !question.previousIdeas.isEmpty else {
+            return [t("Nothing was suggested just before.", "Rien n’a été proposé juste avant.")]
+        }
+        return [t("SUGGESTED JUST BEFORE (values calculated by Nuvia)", "PROPOSÉ JUSTE AVANT (valeurs calculées par Nuvia)")]
+            + question.previousIdeas.enumerated().map { "\($0 + 1). " + ideaLine($1) }
+    }
+
+    /// The idea of the answer before, changed as asked and recalculated.
+    private func edited(_ previous: MealIdea, _ edit: MealEdit) -> ([String], [AnswerCard]) {
+        let meal = question.reading.meal ?? StarterQuestion.nextMeal(hour: snapshot.hour)
+        var lines = [t("SUGGESTED JUST BEFORE", "PROPOSÉ JUSTE AVANT") + ": " + ideaLine(previous)]
+        var changed: MealIdea?
+        switch edit {
+        case .cheaper:
+            lines.append(t("Nuvia has no food prices, so it cannot compare costs.", "Nuvia ne connaît pas le prix des aliments : il ne peut pas comparer les coûts."))
+            return (lines, [])
+        case .wish(let wish):
+            changed = suggester.edited(previous, wish: wish, meal: meal)
+        case .replace(let food, _):
+            if let item = found.first?.items.first { changed = suggester.replacing(food, in: previous, with: item) }
+            if changed == nil, MealSuggester.position(of: food, in: previous.foods) == nil {
+                lines.append(t("\(food) is not part of it.", "\(food) n’en fait pas partie."))
+            }
+        }
+        guard let changed else {
+            // Other ideas instead, without the food or with more of what is wished for.
+            let (more, card) = ideas()
+            return (lines + more, card.map { [$0] } ?? [])
+        }
+        lines.append(t("CHANGED, RECALCULATED BY NUVIA", "MODIFIÉ, RECALCULÉ PAR NUVIA") + ": " + ideaLine(changed))
+        let before = previous.facts, after = changed.facts
+        lines.append(
+            t("Change", "Différence") + ": \(signed(after.calories - before.calories)) kcal, \(signed(after.protein - before.protein)) g \(t("protein", "protéines"))")
+        return (lines, [.ideas([changed], meal)])
     }
 
     private func foods() -> [String] {
@@ -434,9 +490,10 @@ public struct FactBuilder: Sendable {
 
     // MARK: The person
 
-    private func person() -> [String] {
+    /// The person, as far as a kind of question needs it.
+    private func person(_ kind: QuestionKind) -> [String] {
         var lines: [String] = []
-        if let profile = snapshot.profile, let kilograms = snapshot.kilograms {
+        if [.habits, .meal, .weight].contains(kind), let profile = snapshot.profile, let kilograms = snapshot.kilograms {
             let goal = switch profile.objective {
             case .lose: t("lose weight", "perdre du poids")
             case .maintain: t("keep the weight", "garder son poids")
@@ -447,6 +504,7 @@ public struct FactBuilder: Sendable {
         }
         let preferences = suggester.preferences
         var habits: [String] = []
+        let needsPreferences = [.meal, .alternative].contains(kind)
         switch preferences.diet {
         case .everything: break
         case .pescatarian: habits.append(t("no meat", "pas de viande"))
@@ -456,8 +514,8 @@ public struct FactBuilder: Sendable {
         if preferences.avoidsPork { habits.append(t("no pork", "pas de porc")) }
         if preferences.avoidsAlcohol { habits.append(t("no alcohol", "pas d’alcool")) }
         habits += preferences.avoidedFoods.prefix(10).map { t("no \($0)", "pas de \($0)") }
-        if !habits.isEmpty { lines.append(t("Eats", "Alimentation") + ": " + habits.joined(separator: ", ")) }
-        if let caution { lines.append(caution) }
+        if needsPreferences, !habits.isEmpty { lines.append(t("Eats", "Alimentation") + ": " + habits.joined(separator: ", ")) }
+        if [.today, .day, .habits, .meal, .alternative, .weight, .profile].contains(kind), let caution { lines.append(caution) }
         return lines
     }
 
@@ -476,6 +534,86 @@ public struct FactBuilder: Sendable {
                 "L’objectif calorique est inférieur au minimum conseillé par Nuvia (\(n(plan.minimum)) kcal) : ne jamais conseiller de manger moins.")
         }
         return nil
+    }
+
+    // MARK: Profile and app
+
+    private func profile() -> [String] {
+        var lines = [t("PROFILE AND TARGETS", "PROFIL ET OBJECTIFS")]
+        if let profile = snapshot.profile {
+            let rate = "\(decimal(weightUnit.fromKilograms(profile.weeklyRate))) \(weightUnit.symbol)"
+            let goal = switch profile.objective {
+            case .lose: t("lose weight, \(rate) a week", "perdre du poids, \(rate) par semaine")
+            case .maintain: t("keep the weight", "garder son poids")
+            case .gain: t("gain weight, \(rate) a week", "prendre du poids, \(rate) par semaine")
+            }
+            lines.append(t("Goal", "But") + ": \(goal)" + (profile.targetKilograms.map { t(", target weight ", ", poids visé ") + weight($0) } ?? ""))
+            let sex = profile.sex == .female ? t("female", "femme") : t("male", "homme")
+            lines.append(
+                t("Age \(profile.age(on: today)), \(sex), height \(n(profile.heightCm)) cm, activity: ", "Âge \(profile.age(on: today)), \(sex), taille \(n(profile.heightCm)) cm, activité : ")
+                    + activity(profile.activity))
+        } else {
+            lines.append(t("No profile is stored.", "Aucun profil n’est enregistré."))
+        }
+        lines.append(snapshot.kilograms.map { t("Current weight", "Poids actuel") + ": " + weight($0) } ?? t("No weight is recorded.", "Aucun poids n’est noté."))
+        if let goals = snapshot.goals(on: today) {
+            var target = t("Daily target", "Objectif quotidien") + ": \(n(goals.calories)) kcal, \(t("protein", "protéines")) \(n(goals.protein)) g, \(t("carbs", "glucides")) \(n(goals.carbs)) g, \(t("fat", "lipides")) \(n(goals.fat)) g"
+            if let fiber = goals.fiber { target += ", \(t("fiber", "fibres")) \(n(fiber)) g" }
+            lines.append(target)
+        } else {
+            lines.append(t("No daily target is set.", "Aucun objectif quotidien n’est défini."))
+        }
+        if let plan = snapshot.plan {
+            lines.append(
+                t(
+                    "Estimated maintenance: about \(n(plan.roundedMaintenance)) kcal a day, calculated by Nuvia from the profile",
+                    "Maintien estimé : environ \(n(plan.roundedMaintenance)) kcal par jour, calculé par Nuvia d’après le profil"))
+            lines.append(t("Lowest daily intake Nuvia suggests: \(n(plan.minimum)) kcal", "Apport quotidien minimum conseillé par Nuvia : \(n(plan.minimum)) kcal"))
+        }
+        return lines
+    }
+
+    private func activity(_ level: ActivityLevel) -> String {
+        switch level {
+        case .sedentary: t("mostly sitting", "sédentaire")
+        case .light: t("lightly active", "peu actif")
+        case .moderate: t("moderately active", "modérément actif")
+        case .active: t("active", "actif")
+        case .veryActive: t("very active", "très actif")
+        }
+    }
+
+    /// How Nuvia and the assistant work, as built, and what the assistant found just now.
+    private func app() -> [String] {
+        let entries = snapshot.entries, days = Set(entries.map(\.day)).count, todays = snapshot.entries(on: today).count
+        var lines = [
+            t("ABOUT NUVIA AND THE ASSISTANT", "À PROPOS DE NUVIA ET DE L’ASSISTANT"),
+            t(
+                "Nuvia is the calorie tracking app. The assistant is part of it: Apple’s language model, running on this iPhone, reads the question and writes the answer. Nothing is sent to a server.",
+                "Nuvia est l’app de suivi des calories. L’assistant en fait partie : le modèle de langage d’Apple, sur cet iPhone, lit la question et rédige la réponse. Rien n’est envoyé à un serveur."),
+            t(
+                "Calculations: Nuvia’s own code adds up calories, protein, carbs, fat and fiber from the values stored with each diary entry (the food’s values times the logged amount). It also works out what is left of the target, averages over days, meal ideas with their portions and weight estimates. The language model does not calculate: it puts Nuvia’s results into words.",
+                "Calculs : le code de Nuvia additionne calories, protéines, glucides, lipides et fibres à partir des valeurs enregistrées avec chaque entrée du journal (valeurs de l’aliment multipliées par la quantité notée). Il calcule aussi ce qui reste de l’objectif, les moyennes, les idées de repas avec leurs portions et les estimations de poids. Le modèle de langage ne calcule pas : il met en mots les résultats de Nuvia."),
+            t(
+                "Food values: built-in foods come from food composition tables, and dishes are estimates for a typical recipe. Products come from their labels (Open Food Facts). The user’s own foods and recipes come from the user.",
+                "Valeurs des aliments : les aliments intégrés viennent de tables de composition, et les plats sont des estimations pour une recette typique. Les produits viennent de leur étiquette (Open Food Facts). Les aliments et recettes de l’utilisateur viennent de lui."),
+            t(
+                "Targets: calculated from the profile (age, sex, height, weight, activity and chosen pace, with the Mifflin-St Jeor formula), or set by the user.",
+                "Objectifs : calculés d’après le profil (âge, sexe, taille, poids, activité et rythme choisi, avec la formule de Mifflin-St Jeor), ou fixés par l’utilisateur."),
+            t(
+                "The assistant can read the diary of the last 180 days, daily targets, the profile, weigh-ins, foods, saved meals, recipes and food preferences. It cannot change anything: suggestions open Nuvia’s usual add screens.",
+                "L’assistant peut lire le journal des 180 derniers jours, les objectifs quotidiens, le profil, les pesées, les aliments, les repas enregistrés, les recettes et les préférences. Il ne peut rien modifier : les suggestions ouvrent les écrans d’ajout habituels de Nuvia."),
+            t("FOUND JUST NOW", "TROUVÉ À L’INSTANT"),
+            entries.isEmpty
+                ? t("Diary: no entries in the last 180 days.", "Journal : aucune entrée sur les 180 derniers jours.")
+                : t("Diary: \(entries.count) entries on \(days) days in the last 180 days, \(todays) today.", "Journal : \(entries.count) entrées sur \(days) jours ces 180 derniers jours, dont \(todays) aujourd’hui."),
+            snapshot.profile == nil ? t("Profile: none stored.", "Profil : aucun.") : t("Profile: stored.", "Profil : enregistré."),
+        ]
+        lines.append(
+            snapshot.goals(on: today).map { t("Daily calorie target today: \(n($0.calories)) kcal", "Objectif calorique du jour : \(n($0.calories)) kcal") }
+                ?? t("No daily target is set.", "Aucun objectif quotidien n’est défini."))
+        if let kilograms = snapshot.kilograms { lines.append(t("Current weight", "Poids actuel") + ": " + weight(kilograms)) }
+        return lines
     }
 
     // MARK: Weight

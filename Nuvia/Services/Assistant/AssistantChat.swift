@@ -8,7 +8,12 @@ import SwiftData
 @MainActor
 @Observable
 final class AssistantChat {
-    enum Stage { case understanding, lookingUp, writing }
+    enum Stage {
+        case understanding, lookingUp
+        /// Answering without the diary, such as a greeting.
+        case replying
+        case writing
+    }
 
     private(set) var conversation = Conversation()
     /// Nil when nothing is being answered.
@@ -133,9 +138,13 @@ final class AssistantChat {
         if let topic = SafetyTopic.find(in: message.text, minimum: snapshot.plan?.minimum ?? 1_200) { return fixed(topic) }
 
         let earlier = conversation.exchanges(3)
+        let previous = conversation.lastContext, lastIdeas = conversation.lastIdeas
         let reading: QuestionReading
         if let starter {
             reading = starter.reading(hour: snapshot.hour)
+        } else if let known = TurnReader.read(message.text, after: previous, hasIdeas: !lastIdeas.isEmpty, today: snapshot.today) {
+            // Small talk, replies and follow-ups are read from the conversation, not guessed.
+            reading = known
         } else if WeightForecast.isAsked(in: message.text) {
             // Nuvia calculates this itself, so the model is not needed to read it.
             reading = QuestionReading(kind: .weight)
@@ -145,18 +154,21 @@ final class AssistantChat {
         if Task.isCancelled { return nil }
         if reading.kind == .medical { return fixed(.illness) }
 
-        stage = .lookingUp
+        stage = [.chat, .clarify, .knowledge, .other].contains(reading.kind) ? .replying : .lookingUp
         let startOfDay = Calendar.current.startOfDay(for: .now)
         let question = AssistantQuestion(
-            message.text, reading: reading, today: snapshot.today, alreadySuggested: conversation.suggestedMeals(since: startOfDay))
+            message.text, reading: reading, today: snapshot.today, alreadySuggested: conversation.suggestedMeals(since: startOfDay),
+            previousIdeas: lastIdeas)
         let sheet: FactSheet
         do { sheet = try data.facts(for: question, snapshot: snapshot, preferences: .stored) } catch { throw Self.unreadable(error) }
 
         /// Nuvia's own answer from the same facts, see `FactSheet.ownAnswer`.
         func own(_ origin: ChatMessage.Origin) -> ChatMessage? {
             guard let text = sheet.ownAnswer else { return nil }
-            let answer = ChatMessage(author: .assistant, text: text, language: language, cards: sheet.cards, origin: origin)
-            if !sheet.answersItself { facts[answer.id] = sheet.text }
+            let answer = ChatMessage(
+                author: .assistant, text: text, language: language, cards: sheet.cards, origin: origin,
+                context: AnswerContext(question, answer: text))
+            if !sheet.answersItself, !sheet.text.isEmpty { facts[answer.id] = sheet.text }
             return answer
         }
         if sheet.answersItself, let answer = own(.nuvia) { return answer }
@@ -165,11 +177,12 @@ final class AssistantChat {
         let request = AnswerRequest(
             question: message.text, kind: question.reading.kind, facts: sheet.text, earlier: earlier, language: language)
         do throws(ModelFailure) {
+            let kind = question.reading.kind
             try await model.answer(request) { new in
                 guard !Task.isCancelled else { return }
                 text = new
                 stage = .writing
-                partial = new
+                partial = AnswerTidy.tidy(new, kind: kind)
             }
         } catch {
             // Apple's guardrails also turn down ordinary questions about calories and weight. The
@@ -178,7 +191,7 @@ final class AssistantChat {
             throw error
         }
         if Task.isCancelled { return nil }
-        text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        text = AnswerTidy.tidy(text.trimmingCharacters(in: .whitespacesAndNewlines), kind: question.reading.kind)
         guard !text.isEmpty else {
             throw ModelFailure(
                 title: String.app("Apple’s model could not answer"), detail: String.app("Ask in other words, or ask something else."))
@@ -187,8 +200,9 @@ final class AssistantChat {
         let checked = conversation.messages.filter { $0.author == .user || ($0.unsupported.isEmpty && $0.date >= startOfDay) }.map(\.text)
         let answer = ChatMessage(
             author: .assistant, text: text, language: language, cards: sheet.cards,
-            unsupported: FigureCheck.unsupported(in: text, sources: [sheet.text] + checked))
-        facts[answer.id] = sheet.text
+            unsupported: FigureCheck.unsupported(in: text, sources: [sheet.text] + checked),
+            context: AnswerContext(question, answer: text))
+        if !sheet.text.isEmpty { facts[answer.id] = sheet.text }
         return answer
     }
 

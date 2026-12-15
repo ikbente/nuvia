@@ -253,6 +253,100 @@ public struct MealSuggester: Sendable {
             .prefix(count).map(\.meal)
     }
 
+    // MARK: Changes to an idea
+
+    /// The idea with more of what is wished for, recalculated; nil when its foods cannot give it.
+    public func edited(_ idea: MealIdea, wish: FoodWish, meal: Meal) -> MealIdea? {
+        var foods = idea.foods
+        func density(_ food: PlannedFood) -> Double { food.facts.protein / max(food.facts.calories, 1) }
+        let starch = foods.indices.first { Self.isStarch(foods[$0]) }
+        switch wish {
+        case .moreProtein:
+            // At least 8 g of protein per 100 kcal: chicken, fish, tofu, lentils, yogurt.
+            let rich = foods.indices.filter { density(foods[$0]) >= 0.08 }
+            if let best = rich.max(by: { density(foods[$0]) < density(foods[$1]) }) {
+                foods[best] = scaled(foods[best], 1.5)
+            } else if let extra = (Self.proteinSides[meal] ?? []).lazy.compactMap({ food($0, preferences) }).first {
+                foods.append(extra)
+            } else {
+                return nil
+            }
+            // Less of the side keeps the meal about as large as before.
+            if let starch { foods[starch] = scaled(foods[starch], 0.5) }
+        case .fewerCalories, .lessCarbs:
+            if let starch {
+                foods[starch] = scaled(foods[starch], 0.5)
+            } else if wish == .fewerCalories, let largest = foods.indices.max(by: { foods[$0].facts.calories < foods[$1].facts.calories }) {
+                foods[largest] = scaled(foods[largest], 0.75)
+            } else {
+                return nil
+            }
+        case .lessFat, .moreFiber:
+            return nil
+        }
+        let before = idea.facts, after = foods.map(\.facts).total()
+        let isBetter = switch wish {
+        case .moreProtein: after.protein >= before.protein + 3
+        case .fewerCalories: after.calories <= before.calories - 30
+        case .lessCarbs: after.carbs <= before.carbs - 5
+        case .lessFat, .moreFiber: false
+        }
+        guard isBetter else { return nil }
+        return MealIdea(id: idea.id + "+" + wish.rawValue, title: idea.title, foods: foods)
+    }
+
+    /// The idea with one food swapped for another, at about the same weight; nil when the idea has no
+    /// such food.
+    public func replacing(_ name: String, in idea: MealIdea, with item: FoodItem) -> MealIdea? {
+        guard let index = Self.position(of: name, in: idea.foods, sparing: item.name) else { return nil }
+        let old = idea.foods[index]
+        var new = PlannedFood(item)
+        if old.basis != .perServing, item.basis != .perServing, new.portion.baseAmount > 0 {
+            // In quarter steps, as a person would serve it.
+            let factor = max(((old.portion.baseAmount / new.portion.baseAmount) * 4).rounded() / 4, 0.5)
+            new.portion = new.portion.scaled(by: factor)
+        }
+        var foods = idea.foods
+        foods[index] = new
+        return MealIdea(id: idea.id + "~" + (item.id), foods: foods)
+    }
+
+    /// Where a food named in a question is in an idea: by its name, or else by what it contains, so
+    /// that "beef" also finds köfte. `sparing`: the name of the food meant to replace it.
+    static func position(of name: String, in foods: [PlannedFood], sparing: String = "") -> Int? {
+        let asked = Set(SearchText.tokens(name).map(\.plain).map(singular))
+        guard !asked.isEmpty else { return nil }
+        let spared = Set(SearchText.tokens(sparing).map(\.plain).map(singular))
+        func words(_ food: PlannedFood) -> Set<String> { Set(SearchText.tokens(food.name).map(\.plain).map(singular)) }
+        if let index = foods.firstIndex(where: { asked.isSubset(of: words($0)) }) { return index }
+        guard let content = Self.contents.first(where: { !asked.isDisjoint(with: $0.words) })?.content else { return nil }
+        return foods.firstIndex { food in
+            guard let key = food.key, words(food).isDisjoint(with: spared) else { return false }
+            return FoodContent.of(key).contains(content)
+        }
+    }
+
+    private static func singular(_ word: String) -> String { word.count > 3 && word.hasSuffix("s") ? String(word.dropLast()) : word }
+
+    private static let contents: [(words: Set<String>, content: FoodContent)] = [
+        (["meat", "viande", "beef", "boeuf", "lamb", "agneau", "veal", "veau", "steak", "kofte", "mince", "hache", "chicken", "poulet", "turkey", "dinde"], .meat),
+        (["pork", "porc", "ham", "jambon", "bacon", "lardon", "sausage", "saucisse"], .pork),
+        (["fish", "poisson", "salmon", "saumon", "tuna", "thon", "cod", "cabillaud", "shrimp", "crevette", "seafood"], .fish),
+        (["egg", "oeuf"], .egg),
+        (["cheese", "fromage", "dairy", "laitier", "yogurt", "yaourt", "milk", "lait", "cream", "creme"], .dairy),
+    ]
+
+    static func isStarch(_ food: PlannedFood) -> Bool {
+        if let key = food.key, starches.contains(String(key.dropFirst(FoodLibrary.idPrefix.count))) { return true }
+        let facts = food.facts
+        return facts.calories >= 80 && facts.carbs * 4 >= facts.calories * 0.65
+    }
+
+    private static let proteinSides: [Meal: [String]] = [
+        .breakfast: ids("strained-yogurt egg-boiled cottage-cheese"), .snacks: ids("strained-yogurt egg-boiled cottage-cheese"),
+        .lunch: ids("chicken-breast-cooked tofu lentils-cooked egg-boiled"), .dinner: ids("chicken-breast-cooked tofu lentils-cooked egg-boiled"),
+    ]
+
     // MARK: Foods to choose from
 
     struct DishSet: Sendable {

@@ -166,7 +166,7 @@ public struct WeightForecast: Codable, Hashable, Sendable {
 
         // Looking back belongs to the diary and the weight history.
         let past = [
-            "last", "past", "since", "did", "i lost", "i gained", "have i lost", "have i gained", "i have lost", "i ve lost",
+            "last", "past", "since", "did", "i lost", "i gained", "have i lost", "have i gained", "i have lost", "ive lost",
             "dernier", "derniers", "derniere", "dernieres", "passe", "passee", "depuis", "ai perdu", "ai pris", "ai maigri", "ai grossi",
             "ai je perdu", "ai je pris",
         ]

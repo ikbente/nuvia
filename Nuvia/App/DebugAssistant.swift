@@ -57,6 +57,20 @@ final class DebugAssistant: AssistantModel {
             starts.map(line).filter { !$0.isEmpty }.map { "- " + $0 }.joined(separator: "\n")
         }
         return switch request.kind {
+        case .chat:
+            french ? "Bonjour ! Que puis-je faire pour vous ?" : "Hi! How can I help?"
+        case .clarify:
+            french ? "Que voulez-vous que je fasse ?" : "What would you like me to do?"
+        case .profile:
+            line(french ? "Objectif quotidien" : "Daily target") + "."
+        case .app:
+            french
+                ? "Nuvia calcule vos totaux à partir de ses valeurs enregistrées. Je les mets seulement en mots."
+                : "Nuvia calculates your totals from its stored values. I only put them into words."
+        case .suggestion:
+            String(line("1.").dropFirst(3))
+        case .meal where request.facts.contains("CHANGED") || request.facts.contains("MODIFIÉ"):
+            french ? "J’ai augmenté la portion de protéines et réduit l’accompagnement." : "I made the protein portion bigger and the side smaller."
         case .meal:
             french
                 ? "La première idée convient le mieux : elle apporte beaucoup de **protéines**, et c’est ce qui manque le plus aujourd’hui. Les deux autres restent de bons choix si vous préférez quelque chose de plus simple."
@@ -75,8 +89,8 @@ final class DebugAssistant: AssistantModel {
                 : "Fiber feeds the bacteria in your gut and keeps you full for longer. Legumes, vegetables, fruit and whole grains have the most."
         default:
             french
-                ? "Votre journée est bien partie. \(line("Calories")). \(line("Protéines")).\n\nUn repas avec du poisson, du poulet ou des lentilles aiderait le plus."
-                : "Your day is going well. \(line("Calories")). \(line("Protein")).\n\nA meal with fish, chicken or lentils would help most."
+                ? "Votre journée est bien partie. \(line("Calories")). \(line("Protéines")).\n\nUn repas avec du poisson, du poulet ou des lentilles aiderait le plus. Voulez-vous une idée de repas ?"
+                : "Your day is going well. \(line("Calories")). \(line("Protein")).\n\nA meal with fish, chicken or lentils would help most. Would you like a meal idea?"
         }
     }
 }

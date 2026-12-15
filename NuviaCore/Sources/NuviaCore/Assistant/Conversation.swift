@@ -26,10 +26,13 @@ public struct ChatMessage: Codable, Hashable, Identifiable, Sendable {
     public var isStopped: Bool
     /// Nil for answers of the model, for questions and in files written before 1.5.
     public var origin: Origin?
+    /// What an answer was about, for the message after it. Nil for questions and fixed texts.
+    public var context: AnswerContext?
 
     public init(
         id: UUID = UUID(), author: Author, text: String, date: Date = .now, language: LibraryLanguage,
-        cards: [AnswerCard] = [], unsupported: [String] = [], isStopped: Bool = false, origin: Origin? = nil
+        cards: [AnswerCard] = [], unsupported: [String] = [], isStopped: Bool = false, origin: Origin? = nil,
+        context: AnswerContext? = nil
     ) {
         self.id = id
         self.author = author
@@ -40,6 +43,7 @@ public struct ChatMessage: Codable, Hashable, Identifiable, Sendable {
         self.unsupported = unsupported
         self.isStopped = isStopped
         self.origin = origin
+        self.context = context
     }
 }
 
@@ -76,6 +80,30 @@ public struct Conversation: Codable, Hashable, Identifiable, Sendable {
             .filter { $0.author == .user && $1.author == .assistant && !$1.text.isEmpty }
             .suffix(count)
             .map { Exchange(question: $0.text, answer: $1.text.count > longest ? $1.text.prefix(longest) + "…" : $1.text) }
+    }
+
+    /// The last answer before the newest question.
+    private var lastAnswer: ChatMessage? {
+        let beforeQuestion = messages.last?.author == .user ? messages.dropLast() : messages[...]
+        return beforeQuestion.last { $0.author == .assistant }
+    }
+
+    /// What the last answer was about, for a follow-up.
+    public var lastContext: AnswerContext? { lastAnswer?.context }
+
+    /// The meal ideas that "make it higher in protein" changes: those of the last answer, or of the
+    /// one before when the last only gave their values.
+    public var lastIdeas: [MealIdea] {
+        let beforeQuestion = messages.last?.author == .user ? messages.dropLast() : messages[...]
+        for answer in beforeQuestion.filter({ $0.author == .assistant }).suffix(2).reversed() {
+            let ideas = answer.cards.flatMap { card -> [MealIdea] in
+                guard case .ideas(let ideas, _) = card else { return [] }
+                return ideas
+            }
+            if !ideas.isEmpty { return ideas }
+            guard answer.context?.kind == .suggestion else { return [] }
+        }
+        return []
     }
 
     /// Meals that were suggested since `date`, so that "something else" brings new ones.
